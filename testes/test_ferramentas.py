@@ -9,6 +9,16 @@ def test_lista_so_arquivos_visiveis(pasta, chamar):
     assert not {"sub", "sub/", ".env", "link_sub"} & set(nomes)
 
 
+def test_avisa_que_ha_subpastas_sem_dizer_quais(pasta, chamar):
+    assert chamar("ler_caminho", {"caminho": "."}).endswith("\n(há subpastas, mas elas não são acessíveis)")
+
+
+def test_subpasta_oculta_nao_gera_aviso(pasta, chamar, monkeypatch):
+    (pasta / "nova" / ".git").mkdir(parents=True)
+    monkeypatch.setattr("ferramentas.PASTA", pasta / "nova")
+    assert "subpastas" not in chamar("ler_caminho", {"caminho": "."})
+
+
 def test_pasta_sem_arquivos(pasta, chamar, monkeypatch):
     monkeypatch.setattr("ferramentas.PASTA", pasta / "vazia")
     (pasta / "vazia").mkdir()

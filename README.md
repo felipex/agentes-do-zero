@@ -54,7 +54,7 @@ Para escolher outra pasta, use `--pasta`:
 uv run --env-file .env agente.py --pasta ~/documentos "Resuma os arquivos"
 ```
 
-O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem `--pasta`, vale a pasta atual. Subpastas não são listadas nem lidas. O conteúdo que ele lê é enviado ao provedor do modelo, e o uso pode ser cobrado conforme o modelo escolhido em `MODELO`, no `config.py`.
+O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem `--pasta`, vale a pasta atual. Subpastas não são listadas nem lidas; o modelo só é avisado de que elas existem. O conteúdo que ele lê é enviado ao provedor do modelo, e o uso pode ser cobrado conforme o modelo escolhido em `MODELO`, no `config.py`.
 
 ### Testes
 

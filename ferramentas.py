@@ -29,7 +29,10 @@ def ler_caminho(caminho: str) -> str:
         raise PermissionError("arquivos ocultos são bloqueados")
     if alvo == PASTA:
         nomes = [p.name for p in sorted(PASTA.iterdir()) if p.is_file() and p.name[0] != "."]
-        return "\n".join(nomes) or "(nenhum arquivo)"
+        lista = "\n".join(nomes) or "(nenhum arquivo)"
+        if any(p.is_dir() and p.name[0] != "." for p in PASTA.iterdir()):  # sem nomes: só para o modelo não supor
+            lista += "\n(há subpastas, mas elas não são acessíveis)"
+        return lista
     if len(relativo.parts) > 1 or alvo.is_dir():
         raise PermissionError("subpastas são bloqueadas")
     texto = alvo.read_text(encoding="utf-8")
