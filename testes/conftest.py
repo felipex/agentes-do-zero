@@ -1,5 +1,6 @@
 """Peças comuns aos testes. Nenhum teste chama a API real nem gasta créditos."""
 import json
+import sys
 from types import SimpleNamespace
 
 import pytest
@@ -10,12 +11,13 @@ import ferramentas
 
 
 @pytest.fixture(autouse=True)
-def ambiente_isolado(monkeypatch):
+def ambiente_isolado(monkeypatch, tmp_path):
     """Chave falsa, endereço local sem servidor e limites fixos, seja qual for o config.py."""
     monkeypatch.setenv("LLM_API_KEY", "chave-falsa")
     monkeypatch.setattr(config, "BASE_URL", "http://127.0.0.1:1")
     monkeypatch.setattr(config, "MODELO", "modelo/teste")
     monkeypatch.setattr(config, "JANELA", 1_000_000)
+    monkeypatch.setattr(config, "LOG", tmp_path / "alteracoes.log")
     monkeypatch.setattr(config, "MAX_PASSOS", 10)
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)
     monkeypatch.setattr(config, "MAX_CONTEXTO", 50_000)
@@ -53,6 +55,19 @@ def chamar():
         assert mensagem["role"] == "tool" and mensagem["tool_call_id"] == "c1"
         return mensagem["content"]
     return _chamar
+
+
+@pytest.fixture
+def responder(monkeypatch):
+    """Simula o usuário no terminal, respondendo à confirmação."""
+    def _responder(texto, interativo=True):
+        def entrada(_):
+            if texto is None:
+                raise EOFError
+            return texto
+        monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: interativo))
+        monkeypatch.setattr("builtins.input", entrada)
+    return _responder
 
 
 @pytest.fixture

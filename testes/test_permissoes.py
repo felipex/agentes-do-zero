@@ -1,6 +1,3 @@
-import sys
-from types import SimpleNamespace
-
 import pytest
 
 import ferramentas
@@ -16,22 +13,15 @@ def apagados(monkeypatch):
     return lista
 
 
-@pytest.fixture
-def responder(monkeypatch):
-    """Simula o usuário no terminal."""
-    def _responder(texto, interativo=True):
-        def entrada(_):
-            if texto is None:
-                raise EOFError
-            return texto
-        monkeypatch.setattr(sys, "stdin", SimpleNamespace(isatty=lambda: interativo))
-        monkeypatch.setattr("builtins.input", entrada)
-    return _responder
-
-
 def test_toda_ferramenta_tem_descricao_funcao_e_regra():
     descritas = {f["function"]["name"] for f in ferramentas.FERRAMENTAS}
     assert descritas == set(ferramentas.FUNCOES) == set(permissoes.REGRAS)
+
+
+def test_so_a_leitura_dispensa_confirmacao():
+    livres = {nome for nome, regra in permissoes.REGRAS.items() if regra is Regra.PERMITIR}
+    assert livres == {"ler_caminho", "buscar_texto"}
+    assert set(ferramentas.PREVIAS) == set(permissoes.REGRAS) - livres
 
 
 def test_sem_regra_e_recusada(apagados, chamar):

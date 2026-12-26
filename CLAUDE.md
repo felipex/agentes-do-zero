@@ -25,7 +25,7 @@ Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e
 - **Loop (`agente.py`, `agente`)**: envia o histórico de mensagens, executa as chamadas de ferramenta pedidas, acrescenta os resultados e repete até o modelo parar de pedir ferramentas ou atingir `MAX_PASSOS`.
 - **Conversa (`agente.py`, `conversar`)**: chama `agente` passando sempre a mesma lista de mensagens e o mesmo `Uso`; `agente` altera os dois. Entre perguntas, `contexto.reduzir_contexto` troca resultados antigos de ferramentas se o contexto passou de `MAX_CONTEXTO`.
 - **Medidor (`uso.py`: `Uso`, `registrar_uso`, `mostrar_painel`, `verificar_orcamento`)**: lê `usage` de cada resposta, imprime o painel e interrompe o loop ao atingir `MAX_CUSTO`. `cost` é um campo do OpenRouter, fora do padrão da OpenAI: sem ele, o custo é estimado com `PRECO_ENTRADA` e `PRECO_SAIDA`, se definidos. `JANELA` precisa ser atualizada junto com `MODELO`.
-- **Ferramentas (`ferramentas.py`, `executar`)**: consulta `permissoes.autorizar` e despacha pelo nome em `FUNCOES`. Uma ferramenta nova precisa de três entradas: o esquema em `FERRAMENTAS`, a função em `FUNCOES` e a regra em `permissoes.REGRAS`.
+- **Ferramentas (`ferramentas.py`, `executar`)**: consulta `permissoes.autorizar` e despacha pelo nome em `FUNCOES`. Uma ferramenta nova precisa de três entradas: o esquema em `FERRAMENTAS`, a função em `FUNCOES` e a regra em `permissoes.REGRAS`. Se alterar algo, a regra é `CONFIRMAR` e ela precisa também de uma prévia em `PREVIAS`.
 - **Permissões (`permissoes.py`)**: `PERMITIR`, `CONFIRMAR` ou `RECUSAR` por ferramenta. Sem regra, é recusada.
 
 Comportamentos a preservar:
@@ -37,6 +37,8 @@ Comportamentos a preservar:
 - O orçamento é verificado no início de cada pergunta e antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
 - O pedido de ferramenta é detectado por `message.tool_calls`, não só por `finish_reason`, porque algumas APIs devolvem `stop`. Com outro `finish_reason` (ex.: `length`), o pedido pode estar cortado e não é executado.
 - Pedido e resultados de ferramentas entram juntos no histórico, e um resultado nunca é apagado, só trocado: a API rejeita pedido sem resultado.
+- Escrita: `preparar_*` valida e calcula o resultado sem gravar; a prévia e a gravação usam a mesma função, para que o usuário aprove o que será gravado. Pedido inválido falha antes de perguntar. `gravar` abre o log (`config.LOG`) primeiro: sem log, não altera.
+- Todo texto vindo do modelo mostrado na confirmação passa por `visivel`, para que caracteres de controle não disfarcem o conteúdo.
 - Uma recusa volta ao modelo como `Recusado: ...`. A confirmação vem só do terminal; sem terminal interativo, a ação é recusada.
 - Erros da API são repetidos pelo SDK (`MAX_TENTATIVAS`) e depois viram uma mensagem de uma linha, sem traceback.
 

@@ -11,7 +11,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, duas ferramentas de leitura e um loop, divididos em seis arquivos:
+Um LLM, quatro ferramentas e um loop, divididos em seis arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -32,6 +32,8 @@ Como funciona:
 | --- | --- |
 | `ler_caminho` | Lista os arquivos da pasta escolhida ou lê um deles, sem acessar subpastas nem arquivos ocultos |
 | `buscar_texto` | Procura um trecho em todos os arquivos da pasta e mostra arquivo e linha, com os mesmos bloqueios |
+| `criar_arquivo` | Cria um arquivo novo, com confirmação. Não sobrescreve |
+| `editar_arquivo` | Troca um trecho exato de um arquivo, com confirmação |
 
 ## Como rodar
 
@@ -65,6 +67,10 @@ uv run --env-file .env agente.py --pasta ~/documentos "Resuma os arquivos"
 ```
 
 O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem `--pasta`, vale a pasta atual. Subpastas não são listadas nem lidas; o modelo só é avisado de que elas existem. O conteúdo que ele lê é enviado ao provedor do modelo, e o uso pode ser cobrado conforme o modelo escolhido em `MODELO`, no `config.py`.
+
+### Criar e editar arquivos
+
+O agente pede confirmação antes de cada alteração, então é preciso usar um terminal interativo; sem ele, toda alteração é recusada. Leia a diferença antes de responder `s`. Para experimentar, use `--pasta` com uma pasta de teste: na pasta do projeto, o agente pode propor mudanças no próprio código.
 
 ### Testes
 
@@ -160,20 +166,23 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Já existem
 
-- **Somente leitura**: as ferramentas só listam, leem e buscam em arquivos. Se o usuário pedir para apagar algo, o agente não tem como fazer isso.
+- **Nada muda sem confirmação**: listar, ler e buscar são livres; criar e editar mostram a diferença e perguntam antes. O agente não tem como apagar arquivos.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
-- **Permissão por ferramenta**: cada uma tem uma regra em `permissoes.py`; sem regra, é recusada. A regra de confirmação já funciona, mas nenhuma ferramenta a usa ainda.
+- **Permissão por ferramenta**: cada uma tem uma regra em `permissoes.py`; sem regra, é recusada.
 - **Gasto máximo**: o loop para ao atingir US$ 0,05 por sessão.
 
-### Necessários antes de criar ferramentas que alteram arquivos
+### Regras para ações que alteram arquivos
+
+Criar e editar já seguem estas regras. Apagar e executar comandos ainda não existem.
 
 | Pedido | Resposta do harness |
 | --- | --- |
 | Ler ou listar | Permitido na pasta escolhida, sem subpastas |
-| Criar arquivo | Pede confirmação |
-| Editar ou sobrescrever | Mostra a diferença e pede confirmação |
+| Criar arquivo | Mostra o conteúdo e pede confirmação |
+| Editar | Mostra a diferença e pede confirmação |
+| Sobrescrever um arquivo inteiro | Recusado |
 | Apagar um arquivo | Mostra o caminho exato, pede confirmação e move para uma lixeira, sem exclusão definitiva |
 | Apagar pastas ou vários arquivos de uma vez | Recusado |
 | Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
@@ -184,7 +193,7 @@ Regras gerais:
 - Na dúvida, negar: ferramenta sem regra definida não é executada.
 - A confirmação vem do usuário pelo terminal, nunca do modelo. Sem terminal interativo, a ação é recusada.
 - A recusa volta ao modelo como resultado da ferramenta, para que ele explique ao usuário o que aconteceu.
-- Toda ação que altera arquivos fica registrada em um log.
+- Toda ação que altera arquivos fica registrada em `.alteracoes.log`, na pasta do projeto, com data, ferramenta e arquivo. O log não guarda o conteúdo anterior: para poder desfazer, use git ou uma cópia.
 
 ## Próximos passos
 
@@ -195,6 +204,6 @@ Regras gerais:
 5. [x] Testar as ferramentas, os guardrails e o loop sem chamar a API
 6. [x] Buscar texto nos arquivos
 7. [x] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
-8. [ ] Criar e editar arquivos, com registro em log
+8. [x] Criar e editar arquivos, com registro em log
 9. [ ] Apagar arquivos, usando a lixeira
 10. [ ] Executar comandos permitidos

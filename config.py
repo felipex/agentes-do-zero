@@ -1,4 +1,5 @@
 """Valores que você ajusta. A chave da API não fica aqui: vem de LLM_API_KEY, no ambiente."""
+from pathlib import Path
 
 BASE_URL = "https://openrouter.ai/api/v1"  # qualquer API compatível com o Chat Completions da OpenAI
 MODELO = "deepseek/deepseek-v4.1-flash-1214"  # precisa existir no provedor e ter suporte a ferramentas
@@ -8,7 +9,10 @@ JANELA = 1_048_576  # context_length do MODELO em https://openrouter.ai/api/v1/m
 PRECO_ENTRADA = None
 PRECO_SAIDA = None
 
-SISTEMA = "Você explora uma pasta de arquivos para responder perguntas. Responda em português."
+SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie ou edite arquivos se o usuário pedir. "
+           "Responda em português.")
+
+LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar
 
 MAX_PASSOS = 10  # por pergunta
 MAX_TENTATIVAS = 5  # novas tentativas em erros temporários da API (429, 5xx, conexão), com espera crescente
