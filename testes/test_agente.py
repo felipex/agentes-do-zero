@@ -11,6 +11,8 @@ import pytest
 
 import agente
 import config
+from contexto import REMOVIDO, reduzir_contexto
+from uso import Uso
 
 LER = {"ferramenta": "ler_caminho", "argumentos": '{"caminho": "ok.txt"}'}
 
@@ -126,3 +128,91 @@ def test_linha_de_comando_recusa_antes_de_chamar_a_api(argumentos, chave, mensag
     r = subprocess.run([sys.executable, str(programa), *argumentos], capture_output=True, text=True,
                        env={**os.environ, "LLM_API_KEY": chave})
     assert r.returncode == 2 and mensagem in r.stderr
+
+
+@pytest.fixture
+def digitar(monkeypatch):
+    """Simula o que o usuário digita na conversa. Uma exceção na lista é lançada; no fim, Ctrl+D."""
+    def _digitar(*entradas):
+        fila = [*entradas, EOFError()]
+
+        def entrada(_):
+            item = fila.pop(0)
+            if isinstance(item, BaseException):
+                raise item
+            return item
+        monkeypatch.setattr("builtins.input", entrada)
+    return _digitar
+
+
+def test_executa_ferramenta_mesmo_com_finish_reason_stop(pasta, modelo, criar_resposta):
+    enviadas = modelo(criar_resposta(**LER, motivo="stop"), criar_resposta("pronto"))
+    assert agente.agente("oi") == "pronto"
+    assert enviadas[1][-1]["content"] == "oi"
+
+
+def test_nao_executa_pedido_cortado(pasta, modelo, criar_resposta):
+    enviadas = modelo(criar_resposta(**LER, motivo="length"))
+    assert agente.agente("oi").startswith("[parou: length]")
+    assert len(enviadas) == 1
+
+
+def test_conversa_lembra_e_soma_o_custo(modelo, criar_resposta, digitar, capsys):
+    enviadas = modelo(criar_resposta("r1"), criar_resposta("r2"))
+    digitar("p1", "", "p2", "/sair")
+    agente.conversar()
+    assert [m["content"] for m in enviadas[1]] == [config.SISTEMA, "p1", "r1", "p2"]
+    assert "sessão US$ 0,002000" in capsys.readouterr().out
+
+
+def test_limpar_esquece_a_conversa_mas_nao_o_gasto(modelo, criar_resposta, digitar, capsys):
+    enviadas = modelo(criar_resposta("r1"), criar_resposta("r2"))
+    digitar("p1", "/limpar", "p2")
+    agente.conversar()
+    assert [m["content"] for m in enviadas[1]] == [config.SISTEMA, "p2"]
+    assert "sessão US$ 0,002000" in capsys.readouterr().out
+
+
+def test_conversa_acima_do_limite_nao_chama_mais_a_api(modelo, criar_resposta, digitar, capsys):
+    enviadas = modelo(criar_resposta("r1", custo=0.06))
+    digitar("p1", "p2", "/limpar", "p3")
+    agente.conversar()
+    assert len(enviadas) == 1
+    assert capsys.readouterr().out.count("limite de gasto") == 2
+
+
+def test_conversa_continua_depois_de_erro_da_api(digitar, capsys):
+    digitar("p1", "p2")
+    agente.conversar()
+    assert capsys.readouterr().out.count("[erro da API]") == 2
+
+
+def test_interromper_mantem_o_historico_valido(pasta, modelo, criar_resposta, digitar, monkeypatch):
+    def interromper(_):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(agente, "executar", interromper)
+    enviadas = modelo(criar_resposta(**LER), criar_resposta("r2"))
+    digitar("p1", "p2", KeyboardInterrupt())
+    agente.conversar()
+    assert [m["role"] for m in enviadas[1]] == ["system", "user", "user"]
+
+
+def test_reduz_so_os_resultados_de_ferramentas():
+    longo = "x" * 1_000
+    mensagens = [{"role": "user", "content": longo}, {"role": "tool", "tool_call_id": "c1", "content": longo},
+                 {"role": "tool", "tool_call_id": "c2", "content": "curto"}, {"role": "assistant", "content": longo}]
+    assert reduzir_contexto(mensagens) == 1
+    assert [m["content"] for m in mensagens] == [longo, REMOVIDO, "curto", longo]
+    assert mensagens[1]["tool_call_id"] == "c1"
+
+
+@pytest.mark.parametrize("limite, reduz", [(3_199, True), (3_200, False)])
+def test_reduz_quando_o_contexto_passa_do_limite(pasta, modelo, criar_resposta, monkeypatch, limite, reduz):
+    monkeypatch.setattr(config, "MAX_CONTEXTO", limite)
+    (pasta / "ok.txt").write_text("x" * 1_000)
+    enviadas = modelo(criar_resposta(**LER), criar_resposta("r1"), criar_resposta("r2"))
+    mensagens, uso = [], Uso()
+    agente.agente("p1", mensagens, uso)
+    assert enviadas[1][-1]["content"] == "x" * 1_000  # na própria pergunta, o resultado fica
+    agente.agente("p2", mensagens, uso)
+    assert (enviadas[2][3]["content"] == REMOVIDO) == reduz

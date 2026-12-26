@@ -10,10 +10,11 @@ PRECO_SAIDA = None
 
 SISTEMA = "Você explora uma pasta de arquivos para responder perguntas. Responda em português."
 
-MAX_PASSOS = 10
+MAX_PASSOS = 10  # por pergunta
 MAX_TENTATIVAS = 5  # novas tentativas em erros temporários da API (429, 5xx, conexão), com espera crescente
 MAX_TOKENS_SAIDA = 8_000  # por chamada
+MAX_CONTEXTO = 50_000  # tokens; acima disso, resultados antigos saem do histórico. Mantenha abaixo de JANELA
 MAX_CARACTERES_ARQUIVO = 20_000
 MAX_RESULTADOS_BUSCA = 50  # linhas encontradas
 MAX_CARACTERES_LINHA = 200  # por linha encontrada
-MAX_CUSTO = 0.05  # US$ por sessão (uma execução); conferido após cada chamada, então a última pode ultrapassar
+MAX_CUSTO = 0.05  # US$ por sessão (uma execução, com todas as perguntas); conferido após cada chamada, então a última pode ultrapassar

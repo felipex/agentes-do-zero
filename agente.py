@@ -4,12 +4,14 @@ Fala com qualquer provedor compatível com a OpenAI (veja config.py). Requer LLM
 """
 import argparse
 import os
+import readline  # noqa: F401 - só de importar, input() ganha setas e histórico
 from pathlib import Path
 
 from openai import APIError, APIStatusError, OpenAI
 
 import config
 import ferramentas
+from contexto import reduzir_contexto
 from ferramentas import FERRAMENTAS, executar
 from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
 
@@ -29,11 +31,20 @@ def explicar_erro(erro: APIError) -> str:
 
 
 # O loop: o modelo decide, o código executa, o resultado volta para o modelo.
-def agente(pergunta: str) -> str:
+def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None) -> str:
+    """Responde uma pergunta. Para continuar uma conversa, passe sempre a mesma lista e o mesmo Uso."""
+    mensagens = [] if mensagens is None else mensagens
+    uso = uso or Uso()
+    if motivo := verificar_orcamento(uso):  # a sessão pode ter estourado o limite na pergunta anterior
+        return motivo
+    if not mensagens:
+        mensagens.append({"role": "system", "content": config.SISTEMA})
+    if uso.contexto > config.MAX_CONTEXTO:
+        print(f"[contexto acima de {config.MAX_CONTEXTO} tokens: {reduzir_contexto(mensagens)} resultado(s) antigo(s) "
+              "removido(s). Use /limpar para recomeçar]")
+    mensagens.append({"role": "user", "content": pergunta})
     cliente = OpenAI(base_url=config.BASE_URL, api_key=os.environ["LLM_API_KEY"],
                      max_retries=config.MAX_TENTATIVAS)
-    mensagens = [{"role": "system", "content": config.SISTEMA}, {"role": "user", "content": pergunta}]
-    uso = Uso()
     for passo in range(1, config.MAX_PASSOS + 1):
         try:
             resposta = cliente.chat.completions.create(
@@ -45,19 +56,46 @@ def agente(pergunta: str) -> str:
         registrar_uso(uso, resposta)
         mostrar_painel(uso, passo)
         escolha = resposta.choices[0]
-        if escolha.finish_reason != "tool_calls":  # não pediu ferramenta: terminou (ou foi interrompido)
-            texto = escolha.message.content or ""
-            return texto if escolha.finish_reason == "stop" else f"[parou: {escolha.finish_reason}] {texto}"
+        mensagem, fim = escolha.message, escolha.finish_reason
+        # O pedido está em tool_calls; algumas APIs o enviam com fim "stop". Outro fim indica pedido incompleto.
+        if not mensagem.tool_calls or fim not in ("tool_calls", "stop"):
+            texto = mensagem.content or ""
+            if texto:
+                mensagens.append({"role": "assistant", "content": texto})
+            return texto if fim == "stop" else f"[parou: {fim}] {texto}"
         if motivo := verificar_orcamento(uso):  # antes de executar a ferramenta e pagar outra chamada
             return motivo
-        mensagens.append(escolha.message.model_dump(exclude_none=True))  # preserva também o raciocínio
-        mensagens.extend(executar(c) for c in escolha.message.tool_calls)
+        resultados = [executar(c) for c in mensagem.tool_calls]
+        # Só entram juntos: um pedido sem resultado (Ctrl+C no meio) invalidaria o histórico.
+        mensagens += [mensagem.model_dump(exclude_none=True), *resultados]  # preserva também o raciocínio
     return f"Parei no limite de {config.MAX_PASSOS} passos."
+
+
+def conversar() -> None:
+    mensagens, uso = [], Uso()
+    print("Faça perguntas sobre os arquivos da pasta. /limpar esquece a conversa, /sair termina.")
+    while True:
+        try:
+            pergunta = input("\nvocê> ").strip()
+        except (EOFError, KeyboardInterrupt):  # Ctrl+D ou Ctrl+C
+            print()
+            return
+        if pergunta == "/sair":
+            return
+        if pergunta == "/limpar":
+            mensagens.clear()
+            uso.contexto = 0
+            print("[conversa esquecida; o gasto da sessão continua contando]")
+        elif pergunta:
+            try:
+                print("\n" + agente(pergunta, mensagens, uso))
+            except KeyboardInterrupt:
+                print("\n[interrompido]")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Responde perguntas sobre os arquivos de uma pasta.")
-    parser.add_argument("pergunta", nargs="*")
+    parser.add_argument("pergunta", nargs="*", help="sem pergunta, abre uma conversa")
     parser.add_argument("--pasta", type=Path, default=Path.cwd(), help="pasta que o agente pode ler (padrão: a atual)")
     args = parser.parse_args()
     if not args.pasta.is_dir():
@@ -65,4 +103,7 @@ if __name__ == "__main__":
     if not os.environ.get("LLM_API_KEY"):
         parser.error("defina LLM_API_KEY no ambiente ou use: uv run --env-file .env agente.py")
     ferramentas.PASTA = args.pasta.resolve()
-    print(agente(" ".join(args.pergunta) or "O que há nesta pasta e para que serve cada arquivo?"))
+    if args.pergunta:
+        print(agente(" ".join(args.pergunta)))
+    else:
+        conversar()

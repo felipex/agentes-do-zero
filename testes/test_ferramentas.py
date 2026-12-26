@@ -53,7 +53,7 @@ def test_erro_vira_texto_para_o_modelo(pasta, chamar, argumentos):
 def test_busca_mostra_arquivo_e_linha(pasta, chamar):
     (pasta / "notas.txt").write_text("primeira\n  Ação aqui\n")
     (pasta / "outro.txt").write_text("AÇÃO")
-    assert chamar("buscar_texto", {"texto": "ação"}) == "notas.txt:2: Ação aqui\noutro.txt:1: AÇÃO"
+    assert chamar("buscar_texto", {"texto": "ação"}) == "notas.txt:2: Ação aqui\noutro.txt:1: AÇÃO\n(2 linha(s) no total)"
 
 
 def test_busca_nao_le_arquivos_bloqueados(pasta, chamar):
@@ -76,7 +76,7 @@ def test_busca_limita_resultados_e_linhas(pasta, chamar, monkeypatch):
 
 def test_busca_ignora_binario_e_avisa(pasta, chamar):
     (pasta / "foto.bin").write_bytes(b"oi\xff\xfe")
-    assert chamar("buscar_texto", {"texto": "oi"}) == "ok.txt:1: oi\n(1 arquivo(s) que não são texto foram ignorados)"
+    assert chamar("buscar_texto", {"texto": "oi"}) == "ok.txt:1: oi\n(1 linha(s) no total)\n(1 arquivo(s) que não são texto foram ignorados)"
 
 
 @pytest.mark.parametrize("texto", ["", "  "])

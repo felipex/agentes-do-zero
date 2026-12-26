@@ -8,7 +8,7 @@ O projeto usa `uv` e requer Python >= 3.14.
 
 ```bash
 uv sync                                              # instala as dependências
-uv run --env-file .env agente.py "sua pergunta"      # roda o agente (sem argumento: usa uma pergunta padrão)
+uv run --env-file .env agente.py "sua pergunta"      # roda o agente (sem pergunta: abre uma conversa)
 uv run --env-file .env agente.py --pasta DIR "..."    # lê outra pasta (padrão: a atual)
 uv run pytest                                        # todos os testes; não chamam a API nem gastam créditos
 uv run pytest testes/test_uso.py::test_orcamento     # um único teste (ou -k "parte do nome")
@@ -23,6 +23,7 @@ Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e
 
 - **Configuração (`config.py`)**: provedor (`BASE_URL`), modelo, prompt de sistema e limites. Os outros módulos usam `import config` e leem `config.X` no momento do uso, o que permite trocar valores em testes.
 - **Loop (`agente.py`, `agente`)**: envia o histórico de mensagens, executa as chamadas de ferramenta pedidas, acrescenta os resultados e repete até o modelo parar de pedir ferramentas ou atingir `MAX_PASSOS`.
+- **Conversa (`agente.py`, `conversar`)**: chama `agente` passando sempre a mesma lista de mensagens e o mesmo `Uso`; `agente` altera os dois. Entre perguntas, `contexto.reduzir_contexto` troca resultados antigos de ferramentas se o contexto passou de `MAX_CONTEXTO`.
 - **Medidor (`uso.py`: `Uso`, `registrar_uso`, `mostrar_painel`, `verificar_orcamento`)**: lê `usage` de cada resposta, imprime o painel e interrompe o loop ao atingir `MAX_CUSTO`. `cost` é um campo do OpenRouter, fora do padrão da OpenAI: sem ele, o custo é estimado com `PRECO_ENTRADA` e `PRECO_SAIDA`, se definidos. `JANELA` precisa ser atualizada junto com `MODELO`.
 - **Ferramentas (`ferramentas.py`, `executar`)**: consulta `permissoes.autorizar` e despacha pelo nome em `FUNCOES`. Uma ferramenta nova precisa de três entradas: o esquema em `FERRAMENTAS`, a função em `FUNCOES` e a regra em `permissoes.REGRAS`.
 - **Permissões (`permissoes.py`)**: `PERMITIR`, `CONFIRMAR` ou `RECUSAR` por ferramenta. Sem regra, é recusada.
@@ -33,7 +34,9 @@ Comportamentos a preservar:
 - Exceções da ferramenta voltam para o modelo como texto `Erro: ...`, para que ele possa tentar outra coisa; elas não interrompem o loop.
 - A mensagem do assistente é acrescentada com `model_dump(exclude_none=True)` para manter campos específicos do provedor, como o raciocínio.
 - O OpenRouter pode devolver um erro do provedor com HTTP 200 e sem `choices`, por isso esse caso é verificado antes de acessar o índice.
-- O orçamento é verificado antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
+- O orçamento é verificado no início de cada pergunta e antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
+- O pedido de ferramenta é detectado por `message.tool_calls`, não só por `finish_reason`, porque algumas APIs devolvem `stop`. Com outro `finish_reason` (ex.: `length`), o pedido pode estar cortado e não é executado.
+- Pedido e resultados de ferramentas entram juntos no histórico, e um resultado nunca é apagado, só trocado: a API rejeita pedido sem resultado.
 - Uma recusa volta ao modelo como `Recusado: ...`. A confirmação vem só do terminal; sem terminal interativo, a ação é recusada.
 - Erros da API são repetidos pelo SDK (`MAX_TENTATIVAS`) e depois viram uma mensagem de uma linha, sem traceback.
 

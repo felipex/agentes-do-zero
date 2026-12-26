@@ -11,13 +11,14 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, duas ferramentas de leitura e um loop, divididos em cinco arquivos:
+Um LLM, duas ferramentas de leitura e um loop, divididos em seis arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `agente.py` | O loop e a entrada do programa |
+| `agente.py` | O loop, a conversa e a entrada do programa |
 | `ferramentas.py` | O que o agente sabe fazer |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `contexto.py` | Redução do histórico quando ele fica grande |
 | `uso.py` | Tokens, custo e painel |
 | `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
 
@@ -48,6 +49,14 @@ Instale as dependências e faça uma pergunta:
 uv sync
 uv run --env-file .env agente.py "O que há nesta pasta?"
 ```
+
+Sem pergunta, abre uma conversa, em que o modelo lembra das perguntas anteriores:
+
+```bash
+uv run --env-file .env agente.py
+```
+
+Na conversa, `/limpar` esquece o histórico e `/sair` (ou Ctrl+D) termina. Ctrl+C interrompe uma resposta em andamento.
 
 Para escolher outra pasta, use `--pasta`:
 
@@ -108,7 +117,7 @@ Referências: [contabilização de uso](https://openrouter.ai/docs/guides/admini
 | `mostrar_painel(uso, passo)` | Imprimir o mini dashboard após cada chamada | Pronta |
 | `consultar_chave()` | Buscar o gasto e o limite restante da chave | Prevista |
 | `verificar_orcamento(uso)` | Parar o loop ao atingir o gasto máximo da sessão | Pronta |
-| `reduzir_contexto(mensagens)` | Encurtar ou resumir resultados antigos quando a janela estiver enchendo | Prevista |
+| `reduzir_contexto(mensagens)` | Trocar resultados antigos por um aviso quando o contexto passar do limite | Pronta |
 
 ### Mini dashboard
 
@@ -123,9 +132,13 @@ Exemplo do painel após cada chamada (valores ilustrativos):
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
+### Limite de contexto
+
+Numa conversa, se a última chamada passou de `MAX_CONTEXTO` tokens, os resultados antigos de ferramentas são trocados por um aviso curto antes da próxima pergunta. Perguntas e respostas ficam, e o modelo pode chamar a ferramenta de novo se precisar. É só uma redução: ela não impede que uma única pergunta ultrapasse o valor.
+
 ### Limite de gasto
 
-`MAX_CUSTO`, no `config.py`, define o máximo por sessão: US$ 0,05. Hoje, uma sessão é uma execução do programa. O custo só é conhecido depois da resposta, então a última chamada pode ultrapassar um pouco o limite. Se o custo não for informado nem puder ser estimado, o agente para em vez de continuar sem controle.
+`MAX_CUSTO`, no `config.py`, define o máximo por sessão: US$ 0,05. Uma sessão é uma execução do programa, com todas as perguntas da conversa. O custo só é conhecido depois da resposta, então a última chamada pode ultrapassar um pouco o limite. Se o custo não for informado nem puder ser estimado, o agente para em vez de continuar sem controle.
 
 ### Erros da API
 
@@ -181,7 +194,7 @@ Regras gerais:
 4. [x] Implementar os guardrails: permissões por ferramenta e confirmação do usuário
 5. [x] Testar as ferramentas, os guardrails e o loop sem chamar a API
 6. [x] Buscar texto nos arquivos
-7. [ ] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
+7. [x] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
 8. [ ] Criar e editar arquivos, com registro em log
 9. [ ] Apagar arquivos, usando a lixeira
 10. [ ] Executar comandos permitidos

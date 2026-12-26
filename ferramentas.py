@@ -80,6 +80,8 @@ def buscar_texto(texto: str) -> str:
     resultado = "\n".join(achados[:config.MAX_RESULTADOS_BUSCA]) or "(nada encontrado)"
     if len(achados) > config.MAX_RESULTADOS_BUSCA:
         resultado += f"\n[... mostrando {config.MAX_RESULTADOS_BUSCA} de {len(achados)} linhas; use um trecho mais específico]"
+    elif achados:
+        resultado += f"\n({len(achados)} linha(s) no total)"  # para o modelo não precisar contar
     if ignorados:
         resultado += f"\n({ignorados} arquivo(s) que não são texto foram ignorados)"
     return resultado
