@@ -19,6 +19,8 @@ def ambiente_isolado(monkeypatch):
     monkeypatch.setattr(config, "MAX_PASSOS", 10)
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)
     monkeypatch.setattr(config, "MAX_CARACTERES_ARQUIVO", 20_000)
+    monkeypatch.setattr(config, "MAX_RESULTADOS_BUSCA", 50)
+    monkeypatch.setattr(config, "MAX_CARACTERES_LINHA", 200)
     monkeypatch.setattr(config, "MAX_CUSTO", 0.05)
     monkeypatch.setattr(config, "PRECO_ENTRADA", None)
     monkeypatch.setattr(config, "PRECO_SAIDA", None)

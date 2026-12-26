@@ -48,3 +48,37 @@ def test_corta_arquivo_grande(pasta, chamar, monkeypatch):
 @pytest.mark.parametrize("argumentos", ["isto não é json", "[]", "{}", '{"outro": 1}', '{"caminho": "nao_existe"}'])
 def test_erro_vira_texto_para_o_modelo(pasta, chamar, argumentos):
     assert chamar("ler_caminho", argumentos).startswith("Erro:")
+
+
+def test_busca_mostra_arquivo_e_linha(pasta, chamar):
+    (pasta / "notas.txt").write_text("primeira\n  Ação aqui\n")
+    (pasta / "outro.txt").write_text("AÇÃO")
+    assert chamar("buscar_texto", {"texto": "ação"}) == "notas.txt:2: Ação aqui\noutro.txt:1: AÇÃO"
+
+
+def test_busca_nao_le_arquivos_bloqueados(pasta, chamar):
+    (pasta / "link_oculto").symlink_to(pasta / ".env")
+    assert chamar("buscar_texto", {"texto": "segredo"}) == "(nada encontrado)"
+
+
+def test_busca_trata_o_texto_como_literal(pasta, chamar):
+    assert chamar("buscar_texto", {"texto": "o."}) == "(nada encontrado)"
+
+
+def test_busca_limita_resultados_e_linhas(pasta, chamar, monkeypatch):
+    monkeypatch.setattr(config, "MAX_RESULTADOS_BUSCA", 2)
+    monkeypatch.setattr(config, "MAX_CARACTERES_LINHA", 5)
+    (pasta / "muitos.txt").write_text("alvo-comprido\n" * 3)
+    linhas = chamar("buscar_texto", {"texto": "alvo"}).splitlines()
+    assert linhas[:2] == ["muitos.txt:1: alvo-", "muitos.txt:2: alvo-"]
+    assert "2 de 3" in linhas[2] and len(linhas) == 3
+
+
+def test_busca_ignora_binario_e_avisa(pasta, chamar):
+    (pasta / "foto.bin").write_bytes(b"oi\xff\xfe")
+    assert chamar("buscar_texto", {"texto": "oi"}) == "ok.txt:1: oi\n(1 arquivo(s) que não são texto foram ignorados)"
+
+
+@pytest.mark.parametrize("texto", ["", "  "])
+def test_busca_vazia_e_erro(pasta, chamar, texto):
+    assert chamar("buscar_texto", {"texto": texto}).startswith("Erro:")

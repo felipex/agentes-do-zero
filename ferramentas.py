@@ -19,22 +19,40 @@ FERRAMENTAS = [{
             "required": ["caminho"],
         },
     },
+}, {
+    "type": "function",
+    "function": {
+        "name": "buscar_texto",
+        "description": "Procura um trecho em todos os arquivos da pasta, sem diferenciar maiúsculas de minúsculas. "
+                       "Devolve arquivo:linha: conteúdo. Não acessa subpastas nem arquivos ocultos.",
+        "parameters": {
+            "type": "object",
+            "properties": {"texto": {"type": "string", "description": "Trecho literal de uma linha (não é regex)"}},
+            "required": ["texto"],
+        },
+    },
 }]
 
 
-def ler_caminho(caminho: str) -> str:
+def resolver(caminho: str) -> Path:
+    """Os bloqueios de todas as ferramentas: devolve o caminho real ou dá erro se ele não for permitido."""
     alvo = (PASTA / caminho).resolve()
     relativo = alvo.relative_to(PASTA)  # dá erro se o caminho sair da pasta
     if any(parte.startswith(".") for parte in relativo.parts):
         raise PermissionError("arquivos ocultos são bloqueados")
+    if len(relativo.parts) > 1 or (alvo != PASTA and alvo.is_dir()):
+        raise PermissionError("subpastas são bloqueadas")
+    return alvo
+
+
+def ler_caminho(caminho: str) -> str:
+    alvo = resolver(caminho)
     if alvo == PASTA:
         nomes = [p.name for p in sorted(PASTA.iterdir()) if p.is_file() and p.name[0] != "."]
         lista = "\n".join(nomes) or "(nenhum arquivo)"
         if any(p.is_dir() and p.name[0] != "." for p in PASTA.iterdir()):  # sem nomes: só para o modelo não supor
             lista += "\n(há subpastas, mas elas não são acessíveis)"
         return lista
-    if len(relativo.parts) > 1 or alvo.is_dir():
-        raise PermissionError("subpastas são bloqueadas")
     texto = alvo.read_text(encoding="utf-8")
     limite = config.MAX_CARACTERES_ARQUIVO
     if len(texto) <= limite:
@@ -42,7 +60,33 @@ def ler_caminho(caminho: str) -> str:
     return texto[:limite] + f"\n[... arquivo cortado em {limite:,} caracteres]".replace(",", ".")
 
 
-FUNCOES = {"ler_caminho": ler_caminho}  # nome que o modelo usa -> função; a regra fica em permissoes.py
+def buscar_texto(texto: str) -> str:
+    if not texto.strip():
+        raise ValueError("informe o texto a procurar")
+    procurado, achados, ignorados = texto.casefold(), [], 0
+    for arquivo in sorted(PASTA.iterdir()):
+        try:
+            alvo = resolver(arquivo.name)
+            if not alvo.is_file():
+                continue
+            linhas = alvo.read_text(encoding="utf-8").splitlines()
+        except UnicodeDecodeError:
+            ignorados += 1
+            continue
+        except (OSError, ValueError):  # bloqueado (oculto, subpasta, link para fora) ou ilegível
+            continue
+        achados += [f"{arquivo.name}:{n}: {linha.strip()[:config.MAX_CARACTERES_LINHA]}"
+                    for n, linha in enumerate(linhas, 1) if procurado in linha.casefold()]
+    resultado = "\n".join(achados[:config.MAX_RESULTADOS_BUSCA]) or "(nada encontrado)"
+    if len(achados) > config.MAX_RESULTADOS_BUSCA:
+        resultado += f"\n[... mostrando {config.MAX_RESULTADOS_BUSCA} de {len(achados)} linhas; use um trecho mais específico]"
+    if ignorados:
+        resultado += f"\n({ignorados} arquivo(s) que não são texto foram ignorados)"
+    return resultado
+
+
+# Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
+FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto}
 
 
 def executar(chamada) -> dict:

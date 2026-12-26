@@ -11,7 +11,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, uma ferramenta e um loop, divididos em cinco arquivos:
+Um LLM, duas ferramentas de leitura e um loop, divididos em cinco arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -30,6 +30,7 @@ Como funciona:
 | Ferramenta | O que faz |
 | --- | --- |
 | `ler_caminho` | Lista os arquivos da pasta escolhida ou lê um deles, sem acessar subpastas nem arquivos ocultos |
+| `buscar_texto` | Procura um trecho em todos os arquivos da pasta e mostra arquivo e linha, com os mesmos bloqueios |
 
 ## Como rodar
 
@@ -146,7 +147,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Já existem
 
-- **Somente leitura**: a única ferramenta lista e lê arquivos. Se o usuário pedir para apagar algo, o agente não tem como fazer isso.
+- **Somente leitura**: as ferramentas só listam, leem e buscam em arquivos. Se o usuário pedir para apagar algo, o agente não tem como fazer isso.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
@@ -179,7 +180,7 @@ Regras gerais:
 3. [x] Escolher a função pelo nome, para aceitar mais de uma ferramenta
 4. [x] Implementar os guardrails: permissões por ferramenta e confirmação do usuário
 5. [x] Testar as ferramentas, os guardrails e o loop sem chamar a API
-6. [ ] Buscar texto nos arquivos
+6. [x] Buscar texto nos arquivos
 7. [ ] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
 8. [ ] Criar e editar arquivos, com registro em log
 9. [ ] Apagar arquivos, usando a lixeira

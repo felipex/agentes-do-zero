@@ -19,7 +19,7 @@ uv run pytest testes/test_uso.py::test_orcamento     # um único teste (ou -k "p
 
 ## Arquitetura
 
-Um agente propositalmente mínimo e sem framework: um LLM, uma ferramenta e um loop. Usa o SDK `openai` (Chat Completions) apontado para `config.BASE_URL` (hoje, o OpenRouter), então `config.MODELO` precisa ser o ID de um modelo desse provedor com suporte a ferramentas.
+Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e um loop. Usa o SDK `openai` (Chat Completions) apontado para `config.BASE_URL` (hoje, o OpenRouter), então `config.MODELO` precisa ser o ID de um modelo desse provedor com suporte a ferramentas.
 
 - **Configuração (`config.py`)**: provedor (`BASE_URL`), modelo, prompt de sistema e limites. Os outros módulos usam `import config` e leem `config.X` no momento do uso, o que permite trocar valores em testes.
 - **Loop (`agente.py`, `agente`)**: envia o histórico de mensagens, executa as chamadas de ferramenta pedidas, acrescenta os resultados e repete até o modelo parar de pedir ferramentas ou atingir `MAX_PASSOS`.
@@ -29,7 +29,7 @@ Um agente propositalmente mínimo e sem framework: um LLM, uma ferramenta e um l
 
 Comportamentos a preservar:
 
-- `ferramentas.PASTA` é o diretório de trabalho no momento da execução (não o do script), ou o valor de `--pasta`. `ler_caminho` só acessa arquivos diretamente nela: rejeita subpastas, caminhos que apontem para fora e qualquer componente oculto no caminho; é isso que impede o envio do `.env` ao modelo.
+- `ferramentas.PASTA` é o diretório de trabalho no momento da execução (não o do script), ou o valor de `--pasta`. `resolver` concentra os bloqueios, e toda ferramenta que recebe ou percorre caminhos deve passar por ele. Só permite arquivos diretamente em `PASTA`: rejeita subpastas, caminhos que apontem para fora e qualquer componente oculto no caminho; é isso que impede o envio do `.env` ao modelo.
 - Exceções da ferramenta voltam para o modelo como texto `Erro: ...`, para que ele possa tentar outra coisa; elas não interrompem o loop.
 - A mensagem do assistente é acrescentada com `model_dump(exclude_none=True)` para manter campos específicos do provedor, como o raciocínio.
 - O OpenRouter pode devolver um erro do provedor com HTTP 200 e sem `choices`, por isso esse caso é verificado antes de acessar o índice.

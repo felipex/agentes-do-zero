@@ -1,4 +1,4 @@
-"""Meu primeiro agente: um LLM, uma ferramenta e um loop. Sem framework.
+"""Meu primeiro agente: um LLM, algumas ferramentas e um loop. Sem framework.
 
 Fala com qualquer provedor compatível com a OpenAI (veja config.py). Requer LLM_API_KEY no ambiente.
 """

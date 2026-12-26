@@ -11,6 +11,7 @@ class Regra(Enum):
 
 REGRAS = {
     "ler_caminho": Regra.PERMITIR,
+    "buscar_texto": Regra.PERMITIR,
 }
 
 
