@@ -11,7 +11,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, cinco ferramentas e um loop, divididos em sete arquivos:
+Um LLM, seis ferramentas e um loop, divididos em sete arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -36,6 +36,7 @@ Como funciona:
 | `criar_arquivo` | Cria um arquivo novo, com confirmação. Não sobrescreve |
 | `editar_arquivo` | Troca um trecho exato de um arquivo, com confirmação |
 | `listar_municipios` | Consulta o IBGE e devolve os nomes de todos os municípios de uma UF |
+| `salvar_municipios_csv` | Grava um CSV novo com os municípios das UFs pedidas, com confirmação. Os nomes vão do IBGE direto para o arquivo, sem passar pelo modelo |
 
 ## Como rodar
 

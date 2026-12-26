@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import config
-from ibge import UFS, listar_municipios
+from ibge import UFS, listar_municipios, montar_csv, municipios_por_uf
 from permissoes import autorizar, visivel
 
 PASTA = Path.cwd().resolve()  # o agente só enxerga os arquivos desta pasta; --pasta troca o valor
@@ -74,6 +74,22 @@ FERRAMENTAS = [{
             "type": "object",
             "properties": {"uf": {"type": "string", "enum": list(UFS), "description": "Sigla do estado, ex.: 'CE'"}},
             "required": ["uf"],
+        },
+    },
+}, {
+    "type": "function",
+    "function": {
+        "name": "salvar_municipios_csv",
+        "description": "Consulta o IBGE e grava um CSV novo (colunas uf,municipio) com todos os municípios dos estados "
+                       "pedidos. Prefira esta ferramenta a criar_arquivo para isso. O usuário precisa confirmar.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "ufs": {"type": "array", "items": {"type": "string", "enum": list(UFS)},
+                        "description": "Siglas dos estados, ex.: ['CE', 'BA']"},
+                "nome": {"type": "string", "description": "Nome do arquivo, terminado em .csv"},
+            },
+            "required": ["ufs", "nome"],
         },
     },
 }]
@@ -188,14 +204,38 @@ def editar_arquivo(nome: str, trecho: str, novo: str) -> str:
     return gravar("editar_arquivo", alvo, depois, "w")
 
 
+def preparar_csv(ufs: list[str], nome: str) -> tuple[Path, str, str]:
+    """Valida o pedido sem gravar nada. Devolve o arquivo, o conteúdo e um resumo das quantidades."""
+    if not nome.lower().endswith(".csv"):
+        raise ValueError("o nome deve terminar em .csv")
+    alvo, _, _ = preparar_criacao(nome, "")  # antes da consulta: não adianta buscar se não der para gravar
+    municipios = municipios_por_uf(ufs)
+    total = sum(map(len, municipios.values()))
+    resumo = f"{total} municípios (" + ", ".join(f"{uf}: {len(n)}" for uf, n in municipios.items()) + ")"
+    return alvo, montar_csv(municipios), resumo
+
+
+def mostrar_csv(ufs: list[str], nome: str) -> str:
+    alvo, texto, resumo = preparar_csv(ufs, nome)
+    linhas = texto.splitlines()
+    inicio = linhas[:6] + (["..."] if len(linhas) > 6 else [])  # podem ser milhares de linhas
+    return "\n".join([f"arquivo: {alvo}", resumo, "", *inicio])
+
+
+def salvar_municipios_csv(ufs: list[str], nome: str) -> str:
+    alvo, texto, resumo = preparar_csv(ufs, nome)
+    return f"{gravar('salvar_municipios_csv', alvo, texto, 'x')} {resumo}"
+
+
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
 FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
-           "listar_municipios": listar_municipios}
+           "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
-           "editar_arquivo": lambda **args: mostrar_diferenca(*preparar_edicao(**args))}
+           "editar_arquivo": lambda **args: mostrar_diferenca(*preparar_edicao(**args)),
+           "salvar_municipios_csv": mostrar_csv}
 
 
 def executar(chamada) -> dict:

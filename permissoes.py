@@ -15,6 +15,7 @@ REGRAS = {
     "buscar_texto": Regra.PERMITIR,
     "criar_arquivo": Regra.CONFIRMAR,
     "editar_arquivo": Regra.CONFIRMAR,
+    "salvar_municipios_csv": Regra.CONFIRMAR,
     "listar_municipios": Regra.PERMITIR,  # só envia a sigla da UF, sempre para o mesmo endereço público
 }
 
