@@ -11,12 +11,13 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, quatro ferramentas e um loop, divididos em seis arquivos:
+Um LLM, cinco ferramentas e um loop, divididos em sete arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `agente.py` | O loop, a conversa e a entrada do programa |
 | `ferramentas.py` | O que o agente sabe fazer |
+| `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
 | `contexto.py` | Redução do histórico quando ele fica grande |
 | `uso.py` | Tokens, custo e painel |
@@ -34,6 +35,7 @@ Como funciona:
 | `buscar_texto` | Procura um trecho em todos os arquivos da pasta e mostra arquivo e linha, com os mesmos bloqueios |
 | `criar_arquivo` | Cria um arquivo novo, com confirmação. Não sobrescreve |
 | `editar_arquivo` | Troca um trecho exato de um arquivo, com confirmação |
+| `listar_municipios` | Consulta o IBGE e devolve os nomes de todos os municípios de uma UF |
 
 ## Como rodar
 
@@ -166,7 +168,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Já existem
 
-- **Nada muda sem confirmação**: listar, ler e buscar são livres; criar e editar mostram a diferença e perguntam antes. O agente não tem como apagar arquivos.
+- **Nada muda sem confirmação**: listar, ler, buscar e consultar o IBGE são livres; criar e editar mostram a diferença e perguntam antes. O agente não tem como apagar arquivos.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.

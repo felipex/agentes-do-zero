@@ -21,4 +21,5 @@ MAX_CONTEXTO = 50_000  # tokens; acima disso, resultados antigos saem do histór
 MAX_CARACTERES_ARQUIVO = 20_000
 MAX_RESULTADOS_BUSCA = 50  # linhas encontradas
 MAX_CARACTERES_LINHA = 200  # por linha encontrada
+TEMPO_LIMITE_HTTP = 15  # segundos, nas ferramentas que acessam a internet
 MAX_CUSTO = 0.05  # US$ por sessão (uma execução, com todas as perguntas); conferido após cada chamada, então a última pode ultrapassar

@@ -26,6 +26,7 @@ Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e
 - **Conversa (`agente.py`, `conversar`)**: chama `agente` passando sempre a mesma lista de mensagens e o mesmo `Uso`; `agente` altera os dois. Entre perguntas, `contexto.reduzir_contexto` troca resultados antigos de ferramentas se o contexto passou de `MAX_CONTEXTO`.
 - **Medidor (`uso.py`: `Uso`, `registrar_uso`, `mostrar_painel`, `verificar_orcamento`)**: lê `usage` de cada resposta, imprime o painel e interrompe o loop ao atingir `MAX_CUSTO`. `cost` é um campo do OpenRouter, fora do padrão da OpenAI: sem ele, o custo é estimado com `PRECO_ENTRADA` e `PRECO_SAIDA`, se definidos. `JANELA` precisa ser atualizada junto com `MODELO`.
 - **Ferramentas (`ferramentas.py`, `executar`)**: consulta `permissoes.autorizar` e despacha pelo nome em `FUNCOES`. Uma ferramenta nova precisa de três entradas: o esquema em `FERRAMENTAS`, a função em `FUNCOES` e a regra em `permissoes.REGRAS`. Se alterar algo, a regra é `CONFIRMAR` e ela precisa também de uma prévia em `PREVIAS`.
+- **IBGE (`ibge.py`)**: única ferramenta que acessa a internet. Endereço fixo e UF validada contra uma lista, por isso dispensa confirmação; uma ferramenta que aceite URL ou texto livre deve usar `CONFIRMAR`, porque poderia enviar o conteúdo dos arquivos para fora. Nos testes, a internet é bloqueada em `conftest.py`.
 - **Permissões (`permissoes.py`)**: `PERMITIR`, `CONFIRMAR` ou `RECUSAR` por ferramenta. Sem regra, é recusada.
 
 Comportamentos a preservar:

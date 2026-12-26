@@ -8,11 +8,13 @@ from openai.types.chat import ChatCompletion
 
 import config
 import ferramentas
+import ibge
 
 
 @pytest.fixture(autouse=True)
 def ambiente_isolado(monkeypatch, tmp_path):
     """Chave falsa, endereço local sem servidor e limites fixos, seja qual for o config.py."""
+    monkeypatch.setattr(ibge, "urlopen", lambda *_, **__: pytest.fail("teste tentou acessar a internet"))
     monkeypatch.setenv("LLM_API_KEY", "chave-falsa")
     monkeypatch.setattr(config, "BASE_URL", "http://127.0.0.1:1")
     monkeypatch.setattr(config, "MODELO", "modelo/teste")

@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 import config
+from ibge import UFS, listar_municipios
 from permissoes import autorizar, visivel
 
 PASTA = Path.cwd().resolve()  # o agente só enxerga os arquivos desta pasta; --pasta troca o valor
@@ -62,6 +63,17 @@ FERRAMENTAS = [{
                 "novo": {"type": "string", "description": "Texto que entra no lugar. Vazio remove o trecho"},
             },
             "required": ["nome", "trecho", "novo"],
+        },
+    },
+}, {
+    "type": "function",
+    "function": {
+        "name": "listar_municipios",
+        "description": "Consulta o IBGE e devolve o total e os nomes de todos os municípios (cidades) de um estado.",
+        "parameters": {
+            "type": "object",
+            "properties": {"uf": {"type": "string", "enum": list(UFS), "description": "Sigla do estado, ex.: 'CE'"}},
+            "required": ["uf"],
         },
     },
 }]
@@ -178,7 +190,8 @@ def editar_arquivo(nome: str, trecho: str, novo: str) -> str:
 
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
 FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
-           "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo}
+           "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
+           "listar_municipios": listar_municipios}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
