@@ -1,0 +1,186 @@
+# Agentes de IA do zero
+
+Projeto de estudo sobre a criação de agentes de IA desde o zero, sem frameworks.
+
+## Intenção
+
+- **Entender como um agente funciona por dentro**, escrevendo cada parte em vez de escondê-la atrás de uma biblioteca.
+- **Evoluir o harness aos poucos**, acrescentando as ferramentas necessárias uma de cada vez.
+
+*Harness* é todo o código em volta do modelo: o loop, as ferramentas, os limites de segurança, o tratamento de erros e o histórico de mensagens. O modelo decide o que fazer; o harness executa e devolve o resultado.
+
+## Estado atual
+
+Um LLM, uma ferramenta e um loop, divididos em cinco arquivos:
+
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `agente.py` | O loop e a entrada do programa |
+| `ferramentas.py` | O que o agente sabe fazer |
+| `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `uso.py` | Tokens, custo e painel |
+| `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
+
+Como funciona:
+
+1. A pergunta é enviada ao modelo com a descrição das ferramentas disponíveis.
+2. Se o modelo pede uma ferramenta, o código a executa e devolve o resultado.
+3. O ciclo se repete até o modelo responder ou atingir o limite de 10 passos.
+
+| Ferramenta | O que faz |
+| --- | --- |
+| `ler_caminho` | Lista os arquivos da pasta escolhida ou lê um deles, sem acessar subpastas nem arquivos ocultos |
+
+## Como rodar
+
+Você precisa do [uv](https://docs.astral.sh/uv/), do Python 3.14 ou superior e de uma chave do provedor configurado, hoje o [OpenRouter](https://openrouter.ai/).
+
+Crie um arquivo `.env` na raiz do projeto:
+
+```
+LLM_API_KEY=sua-chave
+```
+
+Instale as dependências e faça uma pergunta:
+
+```bash
+uv sync
+uv run --env-file .env agente.py "O que há nesta pasta?"
+```
+
+Para escolher outra pasta, use `--pasta`:
+
+```bash
+uv run --env-file .env agente.py --pasta ~/documentos "Resuma os arquivos"
+```
+
+O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem `--pasta`, vale a pasta atual. Subpastas não são listadas nem lidas. O conteúdo que ele lê é enviado ao provedor do modelo, e o uso pode ser cobrado conforme o modelo escolhido em `MODELO`, no `config.py`.
+
+### Testes
+
+```bash
+uv run pytest
+```
+
+Os testes simulam as respostas do modelo: não precisam de chave, não chamam a API e não gastam créditos.
+
+## Contexto e custo
+
+O agente mostra um painel de tokens e custo após cada chamada e para ao atingir o gasto máximo da sessão.
+
+### Por que o contexto cresce
+
+O modelo não guarda memória entre chamadas. A cada passo, o harness reenvia o histórico inteiro: instruções, perguntas, respostas e tudo o que as ferramentas devolveram. Um arquivo lido no passo 1 volta a ser enviado, e contado como entrada, em todos os passos seguintes. Em consultas sucessivas, o efeito se acumula.
+
+São duas medidas diferentes:
+
+- **Contexto atual**: tokens de entrada da *última* chamada. Mostra quanto da janela do modelo está ocupado.
+- **Consumo acumulado**: soma dos tokens de *todas* as chamadas. É o que explica a cobrança.
+
+### De onde vêm os números
+
+O OpenRouter já devolve o uso em cada resposta, no objeto `usage`, sem parâmetro extra:
+
+| Campo | Significado |
+| --- | --- |
+| `prompt_tokens` | Tokens de entrada (o contexto enviado) |
+| `completion_tokens` | Tokens de saída |
+| `prompt_tokens_details.cached_tokens` | Parte da entrada lida do cache |
+| `completion_tokens_details.reasoning_tokens` | Tokens de raciocínio |
+| `cost` | Valor cobrado pela chamada, em créditos (1 crédito = US$ 1) |
+
+Outras consultas úteis:
+
+| Endpoint | Para que serve |
+| --- | --- |
+| `GET /api/v1/key` | Gasto da chave (total, diário, semanal e mensal) e limite restante |
+| `GET /api/v1/credits` | Créditos comprados e usados na conta; pode exigir uma chave com mais permissões |
+| `GET /api/v1/models` | Preço por token e tamanho da janela (`context_length`) de cada modelo |
+
+Referências: [contabilização de uso](https://openrouter.ai/docs/guides/administration/usage-accounting) e [limites](https://openrouter.ai/docs/api/reference/limits).
+
+### Funções
+
+| Função | Responsabilidade | Situação |
+| --- | --- | --- |
+| `registrar_uso(uso, resposta)` | Ler `usage` e somar aos totais da sessão | Pronta |
+| `mostrar_painel(uso, passo)` | Imprimir o mini dashboard após cada chamada | Pronta |
+| `consultar_chave()` | Buscar o gasto e o limite restante da chave | Prevista |
+| `verificar_orcamento(uso)` | Parar o loop ao atingir o gasto máximo da sessão | Pronta |
+| `reduzir_contexto(mensagens)` | Encurtar ou resumir resultados antigos quando a janela estiver enchendo | Prevista |
+
+### Mini dashboard
+
+Exemplo do painel após cada chamada (valores ilustrativos):
+
+```
+┌─ passo 2 · deepseek/deepseek-v4.1-flash-1214 ─────────────────────────┐
+│ contexto   3.200 / 1.048.576 tokens (0,3%)                            │
+│ chamada    entrada 3.200 (cache 0) | saída 180                        │
+│ sessão     entrada 3.550 | saída 240                                  │
+│ custo      chamada US$ 0,000082 | sessão US$ 0,000095 de US$ 0,050000 │
+└───────────────────────────────────────────────────────────────────────┘
+```
+
+### Limite de gasto
+
+`MAX_CUSTO`, no `config.py`, define o máximo por sessão: US$ 0,05. Hoje, uma sessão é uma execução do programa. O custo só é conhecido depois da resposta, então a última chamada pode ultrapassar um pouco o limite. Se o custo não for informado nem puder ser estimado, o agente para em vez de continuar sem controle.
+
+### Erros da API
+
+Erros temporários, como limite de requisições (429), são repetidos até `MAX_TENTATIVAS` vezes, com espera crescente. Se o erro persistir, o agente mostra o motivo em uma linha e para.
+
+### Trocar de modelo ou provedor
+
+Funciona com qualquer provedor compatível com o Chat Completions da OpenAI. No `config.py`, ajuste:
+
+- `BASE_URL` e `MODELO`;
+- `JANELA`, o tamanho da janela de contexto usado no painel;
+- `PRECO_ENTRADA` e `PRECO_SAIDA`, em US$ por milhão de tokens, se o provedor não informar o custo. O painel marca o valor como estimado. Para um modelo local e gratuito, use `0`.
+
+Ao mudar `BASE_URL`, troque também a `LLM_API_KEY` no `.env`, para não enviar a chave de um provedor a outro.
+
+## Guardrails
+
+O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt ajuda, mas não é proteção, porque o modelo pode ignorá-la ou ser induzido por um texto malicioso dentro de um arquivo. As regras que importam ficam no código.
+
+### Já existem
+
+- **Somente leitura**: a única ferramenta lista e lê arquivos. Se o usuário pedir para apagar algo, o agente não tem como fazer isso.
+- **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
+- **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
+- **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
+- **Permissão por ferramenta**: cada uma tem uma regra em `permissoes.py`; sem regra, é recusada. A regra de confirmação já funciona, mas nenhuma ferramenta a usa ainda.
+- **Gasto máximo**: o loop para ao atingir US$ 0,05 por sessão.
+
+### Necessários antes de criar ferramentas que alteram arquivos
+
+| Pedido | Resposta do harness |
+| --- | --- |
+| Ler ou listar | Permitido na pasta escolhida, sem subpastas |
+| Criar arquivo | Pede confirmação |
+| Editar ou sobrescrever | Mostra a diferença e pede confirmação |
+| Apagar um arquivo | Mostra o caminho exato, pede confirmação e move para uma lixeira, sem exclusão definitiva |
+| Apagar pastas ou vários arquivos de uma vez | Recusado |
+| Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
+| Executar comandos | Só comandos de uma lista permitida, com confirmação |
+
+Regras gerais:
+
+- Na dúvida, negar: ferramenta sem regra definida não é executada.
+- A confirmação vem do usuário pelo terminal, nunca do modelo. Sem terminal interativo, a ação é recusada.
+- A recusa volta ao modelo como resultado da ferramenta, para que ele explique ao usuário o que aconteceu.
+- Toda ação que altera arquivos fica registrada em um log.
+
+## Próximos passos
+
+1. [x] Mostrar tokens e custo a cada chamada (mini dashboard)
+2. [x] Limitar o gasto por sessão
+3. [x] Escolher a função pelo nome, para aceitar mais de uma ferramenta
+4. [x] Implementar os guardrails: permissões por ferramenta e confirmação do usuário
+5. [x] Testar as ferramentas, os guardrails e o loop sem chamar a API
+6. [ ] Buscar texto nos arquivos
+7. [ ] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
+8. [ ] Criar e editar arquivos, com registro em log
+9. [ ] Apagar arquivos, usando a lixeira
+10. [ ] Executar comandos permitidos

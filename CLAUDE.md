@@ -1,0 +1,46 @@
+# CLAUDE.md
+
+Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar com o código deste repositório.
+
+## Comandos
+
+O projeto usa `uv` e requer Python >= 3.14.
+
+```bash
+uv sync                                              # instala as dependências
+uv run --env-file .env agente.py "sua pergunta"      # roda o agente (sem argumento: usa uma pergunta padrão)
+uv run --env-file .env agente.py --pasta DIR "..."    # lê outra pasta (padrão: a atual)
+uv run pytest                                        # todos os testes; não chamam a API nem gastam créditos
+uv run pytest testes/test_uso.py::test_orcamento     # um único teste (ou -k "parte do nome")
+./teste.sh                                           # teste rápido com uma pergunta fixa; chama a API real
+```
+
+`LLM_API_KEY` precisa estar definida. O código não carrega o `.env` sozinho, por isso o `--env-file`. Não há linter nem etapa de build configurados.
+
+## Arquitetura
+
+Um agente propositalmente mínimo e sem framework: um LLM, uma ferramenta e um loop. Usa o SDK `openai` (Chat Completions) apontado para `config.BASE_URL` (hoje, o OpenRouter), então `config.MODELO` precisa ser o ID de um modelo desse provedor com suporte a ferramentas.
+
+- **Configuração (`config.py`)**: provedor (`BASE_URL`), modelo, prompt de sistema e limites. Os outros módulos usam `import config` e leem `config.X` no momento do uso, o que permite trocar valores em testes.
+- **Loop (`agente.py`, `agente`)**: envia o histórico de mensagens, executa as chamadas de ferramenta pedidas, acrescenta os resultados e repete até o modelo parar de pedir ferramentas ou atingir `MAX_PASSOS`.
+- **Medidor (`uso.py`: `Uso`, `registrar_uso`, `mostrar_painel`, `verificar_orcamento`)**: lê `usage` de cada resposta, imprime o painel e interrompe o loop ao atingir `MAX_CUSTO`. `cost` é um campo do OpenRouter, fora do padrão da OpenAI: sem ele, o custo é estimado com `PRECO_ENTRADA` e `PRECO_SAIDA`, se definidos. `JANELA` precisa ser atualizada junto com `MODELO`.
+- **Ferramentas (`ferramentas.py`, `executar`)**: consulta `permissoes.autorizar` e despacha pelo nome em `FUNCOES`. Uma ferramenta nova precisa de três entradas: o esquema em `FERRAMENTAS`, a função em `FUNCOES` e a regra em `permissoes.REGRAS`.
+- **Permissões (`permissoes.py`)**: `PERMITIR`, `CONFIRMAR` ou `RECUSAR` por ferramenta. Sem regra, é recusada.
+
+Comportamentos a preservar:
+
+- `ferramentas.PASTA` é o diretório de trabalho no momento da execução (não o do script), ou o valor de `--pasta`. `ler_caminho` só acessa arquivos diretamente nela: rejeita subpastas, caminhos que apontem para fora e qualquer componente oculto no caminho; é isso que impede o envio do `.env` ao modelo.
+- Exceções da ferramenta voltam para o modelo como texto `Erro: ...`, para que ele possa tentar outra coisa; elas não interrompem o loop.
+- A mensagem do assistente é acrescentada com `model_dump(exclude_none=True)` para manter campos específicos do provedor, como o raciocínio.
+- O OpenRouter pode devolver um erro do provedor com HTTP 200 e sem `choices`, por isso esse caso é verificado antes de acessar o índice.
+- O orçamento é verificado antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
+- Uma recusa volta ao modelo como `Recusado: ...`. A confirmação vem só do terminal; sem terminal interativo, a ação é recusada.
+- Erros da API são repetidos pelo SDK (`MAX_TENTATIVAS`) e depois viram uma mensagem de uma linha, sem traceback.
+
+## Testes
+
+`testes/conftest.py` isola todos os testes do `config.py` real e do `.env` (chave falsa, endereço local, limites fixos). Fixtures principais: `pasta` (arquivos, links e segredos para testar bloqueios), `chamar` (executa uma ferramenta como o modelo pediria) e `criar_resposta` (monta respostas da API). Um teste exige que toda ferramenta tenha esquema, função e regra; ao criar uma, inclua também os casos de recusa.
+
+## Convenções
+
+Identificadores, comentários, prompts e saída são em português.

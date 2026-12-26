@@ -1,0 +1,71 @@
+"""Peças comuns aos testes. Nenhum teste chama a API real nem gasta créditos."""
+import json
+from types import SimpleNamespace
+
+import pytest
+from openai.types.chat import ChatCompletion
+
+import config
+import ferramentas
+
+
+@pytest.fixture(autouse=True)
+def ambiente_isolado(monkeypatch):
+    """Chave falsa, endereço local sem servidor e limites fixos, seja qual for o config.py."""
+    monkeypatch.setenv("LLM_API_KEY", "chave-falsa")
+    monkeypatch.setattr(config, "BASE_URL", "http://127.0.0.1:1")
+    monkeypatch.setattr(config, "MODELO", "modelo/teste")
+    monkeypatch.setattr(config, "JANELA", 1_000_000)
+    monkeypatch.setattr(config, "MAX_PASSOS", 10)
+    monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)
+    monkeypatch.setattr(config, "MAX_CARACTERES_ARQUIVO", 20_000)
+    monkeypatch.setattr(config, "MAX_CUSTO", 0.05)
+    monkeypatch.setattr(config, "PRECO_ENTRADA", None)
+    monkeypatch.setattr(config, "PRECO_SAIDA", None)
+
+
+@pytest.fixture
+def pasta(tmp_path, monkeypatch):
+    """Uma pasta com arquivo comum, oculto, subpasta e links, com um segredo do lado de fora."""
+    raiz = tmp_path / "raiz"
+    (raiz / "sub").mkdir(parents=True)
+    (raiz / "ok.txt").write_text("oi")
+    (raiz / ".env").write_text("segredo")
+    (raiz / "sub" / "dentro.txt").write_text("segredo")
+    (tmp_path / "fora.txt").write_text("segredo")
+    (raiz / "link_fora").symlink_to(tmp_path / "fora.txt")
+    (raiz / "link_sub").symlink_to(raiz / "sub")
+    (raiz / "link_dentro").symlink_to(raiz / "sub" / "dentro.txt")
+    monkeypatch.setattr(ferramentas, "PASTA", raiz.resolve())
+    return raiz
+
+
+@pytest.fixture
+def chamar():
+    """Executa uma ferramenta como o modelo pediria e devolve o texto que ele receberia."""
+    def _chamar(nome, argumentos):
+        texto = argumentos if isinstance(argumentos, str) else json.dumps(argumentos)
+        chamada = SimpleNamespace(id="c1", function=SimpleNamespace(name=nome, arguments=texto))
+        mensagem = ferramentas.executar(chamada)
+        assert mensagem["role"] == "tool" and mensagem["tool_call_id"] == "c1"
+        return mensagem["content"]
+    return _chamar
+
+
+@pytest.fixture
+def criar_resposta():
+    """Monta uma resposta da API. Com `ferramenta`, o modelo pede para usá-la; sem, ele responde."""
+    def _criar(texto="fim", ferramenta=None, argumentos="{}", custo=0.001, motivo=None, com_uso=True):
+        mensagem = {"role": "assistant", "content": texto}
+        if ferramenta:
+            mensagem = {"role": "assistant", "content": None, "tool_calls": [
+                {"id": "c1", "type": "function", "function": {"name": ferramenta, "arguments": argumentos}}]}
+        dados = {"id": "r1", "object": "chat.completion", "created": 1, "model": "modelo/teste", "choices": [
+            {"index": 0, "finish_reason": motivo or ("tool_calls" if ferramenta else "stop"), "message": mensagem}]}
+        if com_uso:
+            dados["usage"] = {"prompt_tokens": 3200, "completion_tokens": 180, "total_tokens": 3380,
+                              "prompt_tokens_details": {"cached_tokens": 256}}
+            if custo is not None:
+                dados["usage"]["cost"] = custo
+        return ChatCompletion.model_validate(dados)
+    return _criar

@@ -1,0 +1,9 @@
+# Segredos
+.env
+.env.*
+!.env.example
+
+# Gerados
+.venv/
+__pycache__/
+.pytest_cache/

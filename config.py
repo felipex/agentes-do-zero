@@ -1,0 +1,17 @@
+"""Valores que você ajusta. A chave da API não fica aqui: vem de LLM_API_KEY, no ambiente."""
+
+BASE_URL = "https://openrouter.ai/api/v1"  # qualquer API compatível com o Chat Completions da OpenAI
+MODELO = "deepseek/deepseek-v4.1-flash-1214"  # precisa existir no provedor e ter suporte a ferramentas
+JANELA = 1_048_576  # context_length do MODELO em https://openrouter.ai/api/v1/models; troque junto com ele
+
+# US$ por milhão de tokens. Só são usados se o provedor não informar o custo; None = sem estimativa.
+PRECO_ENTRADA = None
+PRECO_SAIDA = None
+
+SISTEMA = "Você explora uma pasta de arquivos para responder perguntas. Responda em português."
+
+MAX_PASSOS = 10
+MAX_TENTATIVAS = 5  # novas tentativas em erros temporários da API (429, 5xx, conexão), com espera crescente
+MAX_TOKENS_SAIDA = 8_000  # por chamada
+MAX_CARACTERES_ARQUIVO = 20_000
+MAX_CUSTO = 0.05  # US$ por sessão (uma execução); conferido após cada chamada, então a última pode ultrapassar
