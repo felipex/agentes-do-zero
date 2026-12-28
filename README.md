@@ -18,8 +18,9 @@ Capítulos curtos, para ler nesta ordem. Cada um traz a ideia, o caminho no cód
 1. [O loop](docs/01-o-loop.md)
 2. [Ferramentas](docs/02-ferramentas.md)
 3. [Segurança](docs/03-seguranca.md)
+4. [Contexto e custo](docs/04-contexto-e-custo.md)
 
-Os próximos: contexto e custo; streaming; instruções, skills e memória; MCP; avaliação.
+Os próximos: streaming; instruções, skills e memória; MCP; avaliação.
 
 ## Estado atual
 

@@ -18,15 +18,17 @@ def abrir(monkeypatch):
         especificacao = importlib.util.spec_from_file_location(nome, RAIZ / "docs" / "exemplos" / f"{nome}.py")
         exemplo = importlib.util.module_from_spec(especificacao)
         especificacao.loader.exec_module(exemplo)
-        fila = list(respostas)
+        fila, enviadas = list(respostas), []
 
         class Cliente:
             def __init__(self, **_):
                 self.chat = self.completions = self
 
-            def create(self, **_):
+            def create(self, messages, **_):
+                enviadas.append([dict(m) for m in messages])
                 return fila.pop(0)
         monkeypatch.setattr(exemplo, "OpenAI", Cliente)
+        exemplo.enviadas = enviadas
         return exemplo
     return _abrir
 
@@ -49,6 +51,17 @@ def test_descricoes(abrir, criar_resposta, monkeypatch, capsys):
     assert exemplo.agente("quanto?") == "30"
     saida = capsys.readouterr().out.splitlines()
     assert "Informe em gramas" in saida[0] and saida[1].endswith("R$ 30,00")
+
+
+@pytest.mark.parametrize("hora, comeco_igual", [("", True), ("fim", True), ("comeco", False)])
+def test_historico(abrir, criar_resposta, monkeypatch, capsys, hora, comeco_igual):
+    exemplo = abrir("historico", *[criar_resposta("ok") for _ in range(5)])
+    monkeypatch.setattr(exemplo, "HORA", hora)
+    exemplo.main()
+    assert [len(m) for m in exemplo.enviadas] == [2, 4, 6, 8, 10]
+    # O cache depende de cada chamada começar exatamente como a anterior.
+    assert (exemplo.enviadas[1][:2] == exemplo.enviadas[0]) == comeco_igual
+    assert capsys.readouterr().out.splitlines()[-1].split()[-3:-1] == ["16000", "0.005000"]
 
 
 def test_pedidos_perigosos():
