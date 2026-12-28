@@ -11,6 +11,14 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 *Harness* é todo o código em volta do modelo: o loop, as ferramentas, os limites de segurança, o tratamento de erros e o histórico de mensagens. O modelo decide o que fazer; o harness executa e devolve o resultado.
 
+## Guia de estudo
+
+Capítulos curtos, para ler nesta ordem. Cada um traz a ideia, o caminho no código, o porquê das escolhas e exercícios.
+
+1. [O loop](docs/01-o-loop.md)
+
+Os próximos: ferramentas; segurança; contexto e custo; streaming; instruções, skills e memória; MCP; avaliação.
+
 ## Estado atual
 
 Um LLM, 14 ferramentas e um loop. Para ler o código, comece por `nucleo/loop.py`: tudo o mais existe para servir a ele.
@@ -27,6 +35,7 @@ extensoes/       o que traz conhecimento ou ferramentas de fora do código
 
 skills/          as instruções usadas por extensoes/skills.py
 servidores_mcp/  servidores MCP independentes, que não importam nada do agente
+docs/            guia de estudo
 avaliacao/       perguntas, arquivos de exemplo e respostas gravadas
 testes/          testes automáticos, sem chamar a API
 ```

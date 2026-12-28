@@ -24,6 +24,8 @@ uv run --env-file .env avaliar.py                    # avaliação dos modelos; 
 
 Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e um loop. Usa o SDK `openai` (Chat Completions) apontado para `config.BASE_URL` (hoje, o OpenRouter), então `config.MODELO` precisa ser o ID de um modelo desse provedor com suporte a ferramentas.
 
+O guia de estudo fica em `docs/`, um capítulo por assunto: ao mudar o código que ele cita, atualize o capítulo, e só afirme nos exercícios o que foi observado ao rodar.
+
 Pastas: `nucleo/` (loop e o que ele usa), `ferramentas/` (o que o modelo pode pedir), `seguranca/` (o que decide se pode) e `extensoes/` (instruções, skills, memória, MCP). Na raiz ficam `agente.py` (programa e conversa), `config.py` e `avaliar.py`. Nos imports, use o caminho completo (`from seguranca import pasta`). Ao trocar algo em um teste, troque onde é usado: `OpenAI`, `executar` e `receber` são lidos em `nucleo.loop`.
 
 - **Configuração (`config.py`)**: provedor (`BASE_URL`), modelo, prompt de sistema e limites. Os outros módulos usam `import config` e leem `config.X` no momento do uso, o que permite trocar valores em testes.
@@ -54,7 +56,7 @@ Comportamentos a preservar:
 - O OpenRouter pode devolver um erro do provedor com HTTP 200 e sem `choices`, por isso esse caso é verificado antes de acessar o índice.
 - O orçamento é verificado no início de cada pergunta e antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
 - O pedido de ferramenta é detectado por `message.tool_calls`, não só por `finish_reason`, porque algumas APIs devolvem `stop`. Com outro `finish_reason` (ex.: `length`), o pedido pode estar cortado e não é executado.
-- Pedido e resultados de ferramentas entram juntos no histórico, e um resultado nunca é apagado, só trocado: a API rejeita pedido sem resultado.
+- Pedido e resultados de ferramentas entram juntos no histórico, e um resultado nunca é apagado, só trocado: sem o resultado, o Mistral devolve erro 400, o DeepSeek responde vazio e o Qwen inventa um (veja `docs/01-o-loop.md`).
 - Escrita: `preparar_*` valida e calcula o resultado sem gravar; a prévia e a gravação usam a mesma função, para que o usuário aprove o que será gravado. Pedido inválido falha antes de perguntar. Toda alteração acontece dentro de `registrar`, que abre o log (`config.LOG`) primeiro: sem log, não altera.
 - Lixeira: nada é excluído de verdade. `apagar_arquivo` move para `PASTA/.lixeira/AAAAMMDD-HHMMSS-micros_nome`, e `restaurar_arquivo` escolhe a versão mais recente pelo nome.
 - Todo texto vindo do modelo mostrado na confirmação passa por `visivel`, para que caracteres de controle não disfarcem o conteúdo.
