@@ -16,8 +16,9 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 Capítulos curtos, para ler nesta ordem. Cada um traz a ideia, o caminho no código, o porquê das escolhas e exercícios.
 
 1. [O loop](docs/01-o-loop.md)
+2. [Ferramentas](docs/02-ferramentas.md)
 
-Os próximos: ferramentas; segurança; contexto e custo; streaming; instruções, skills e memória; MCP; avaliação.
+Os próximos: segurança; contexto e custo; streaming; instruções, skills e memória; MCP; avaliação.
 
 ## Estado atual
 
