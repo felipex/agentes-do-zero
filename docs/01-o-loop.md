@@ -105,21 +105,18 @@ O arquivo é lido, mas a saída é `Parei no limite de 1 passos.` Ler foi o prim
 
 ### 3. O resultado que sumiu
 
-No `loop_minimo.py`, troque a linha que acrescenta o resultado (`mensagens.append({"role": "tool", ...})`) por `pass`. O modelo faz o pedido, mas nunca recebe a resposta. Rode com cada um destes valores em `MODELO`:
-
-- `deepseek/deepseek-v4.1-flash-1214`
-- `qwen/qwen4-35b-a3b`
-- `mistralai/mistral-5-flash`
+No `loop_minimo.py`, troque a linha que acrescenta o resultado (`mensagens.append({"role": "tool", ...})`) por `pass`. O modelo faz o pedido, mas nunca recebe a resposta. O que você acha que acontece?
 
 <details><summary>O que observar</summary>
 
-Em 28/12/2026, três tentativas com cada um deram sempre o mesmo:
+Com o DeepSeek, o modelo do exemplo, a resposta vem vazia, sem nenhum erro.
 
-- **DeepSeek:** resposta vazia, sem nenhum erro.
-- **Mistral:** erro 400, e o programa para.
-- **Qwen:** respondeu "5 e 5" como se tivesse recebido o resultado.
+A reação depende do modelo. Em 28/12/2026, testei também outros dois, três vezes cada:
 
-O terceiro é o mais perigoso. O número estava certo, mas não veio da ferramenta, e nada na resposta avisa disso. Um histórico errado nem sempre causa um erro visível, então cabe ao programa mantê-lo correto.
+- **Mistral 5 Flash:** erro 400, e o programa para.
+- **Qwen4 35B:** respondeu "5 e 5" como se tivesse recebido o resultado.
+
+O último é o mais perigoso. O número estava certo, mas não veio da ferramenta, e nada na resposta avisa disso. Um histórico errado nem sempre causa um erro visível, então cabe ao programa mantê-lo correto.
 </details>
 
 ### 4. Outra ferramenta

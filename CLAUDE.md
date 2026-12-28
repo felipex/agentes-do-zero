@@ -24,7 +24,7 @@ uv run --env-file .env avaliar.py                    # avaliação dos modelos; 
 
 Um agente propositalmente mínimo e sem framework: um LLM, algumas ferramentas e um loop. Usa o SDK `openai` (Chat Completions) apontado para `config.BASE_URL` (hoje, o OpenRouter), então `config.MODELO` precisa ser o ID de um modelo desse provedor com suporte a ferramentas.
 
-O guia de estudo fica em `docs/`, um capítulo por assunto: ao mudar o código que ele cita, atualize o capítulo, e só afirme nos exercícios o que foi observado ao rodar.
+O guia de estudo fica em `docs/`, um capítulo por assunto: ao mudar o código que ele cita, atualize o capítulo, e só afirme nos exercícios o que foi observado ao rodar. Exemplos, exercícios e experiências usam um modelo só, o de `config.MODELO`; vários modelos, só na avaliação (`avaliar.py`).
 
 Pastas: `nucleo/` (loop e o que ele usa), `ferramentas/` (o que o modelo pode pedir), `seguranca/` (o que decide se pode) e `extensoes/` (instruções, skills, memória, MCP). Na raiz ficam `agente.py` (programa e conversa), `config.py` e `avaliar.py`. Nos imports, use o caminho completo (`from seguranca import pasta`). Ao trocar algo em um teste, troque onde é usado: `OpenAI`, `executar` e `receber` são lidos em `nucleo.loop`.
 
