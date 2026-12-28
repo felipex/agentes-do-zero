@@ -1,4 +1,5 @@
 import json
+import os
 import stat
 
 import pytest
@@ -118,6 +119,14 @@ def test_falha_ao_salvar_so_avisa(pasta, modelo, criar_resposta, digitar, capsys
     digitar("p1", "p2")
     agente.conversar()
     assert len(enviadas) == 2 and "não foi salva" in capsys.readouterr().out
+
+
+def test_gravadas_no_mesmo_instante_a_criada_depois_vem_primeiro(pasta):
+    for titulo in ("p1", "p2", "p3"):
+        conversas.salvar(conversas.Conversa(titulo, mensagens=[{"role": "user", "content": "oi"}]))
+    for arquivo in salvas():
+        os.utime(arquivo, ns=(1, 1))
+    assert [c.titulo for c in conversas.listar()] == ["p3", "p2", "p1"]
 
 
 def test_conversa_vazia_nao_cria_arquivo(pasta, digitar):

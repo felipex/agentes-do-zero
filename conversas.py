@@ -55,7 +55,9 @@ def ler(arquivo: Path) -> Conversa:
 def listar() -> list[Conversa]:
     """As últimas conversas desta pasta, da mais recente para a mais antiga. As de outras pastas não aparecem."""
     achadas = []
-    for arquivo in sorted(config.PASTA_CONVERSAS.glob("*.json"), key=lambda a: a.stat().st_mtime_ns, reverse=True):
+    # O nome, que tem a data de criação, desempata arquivos gravados no mesmo instante.
+    arquivos = sorted(config.PASTA_CONVERSAS.glob("*.json"), key=lambda a: (a.stat().st_mtime_ns, a.name), reverse=True)
+    for arquivo in arquivos:
         try:
             conversa = ler(arquivo)
         except (OSError, ValueError, KeyError, TypeError):
