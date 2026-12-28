@@ -107,7 +107,8 @@ def test_sem_conexao():
 
 
 @pytest.mark.parametrize("argumentos, chave, mensagem", [
-    (["--pasta", "/nao/existe", "oi"], "chave-falsa", "a pasta não existe"), (["oi"], "", "defina LLM_API_KEY")])
+    (["--pasta", "/nao/existe", "oi"], "chave-falsa", "a pasta não existe"), (["oi"], "", "defina LLM_API_KEY"),
+    (["--continuar", "oi"], "chave-falsa", "--continuar abre uma conversa")])
 def test_linha_de_comando_recusa_antes_de_chamar_a_api(argumentos, chave, mensagem):
     programa = Path(agente.__file__)
     r = subprocess.run([sys.executable, str(programa), *argumentos], capture_output=True, text=True,

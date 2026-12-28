@@ -11,6 +11,7 @@ __pycache__/
 # Registro de alterações feitas pelo agente
 .alteracoes.log
 .memoria.md
+.conversas/
 .lixeira/
 
 # Dados locais

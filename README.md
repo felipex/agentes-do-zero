@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `conversas.py` | Salvar e retomar conversas |
 | `transmissao.py` | Mostra a resposta enquanto ela chega e monta a mensagem completa |
 | `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
 | `tarefas.py` | A lista de tarefas |
@@ -86,7 +87,24 @@ Sem pergunta, abre uma conversa, em que o modelo lembra das perguntas anteriores
 uv run --env-file .env agente.py
 ```
 
-Na conversa, `/limpar` esquece o histórico e `/sair` (ou Ctrl+D) termina. Ctrl+C interrompe uma resposta em andamento.
+As conversas são salvas. Para continuar a última, na mesma pasta:
+
+```bash
+uv run --env-file .env agente.py --continuar
+```
+
+| Comando | O que faz |
+| --- | --- |
+| `/limpar` | Começa outra conversa. A anterior continua salva |
+| `/conversas` | Mostra as últimas 10 desta pasta |
+| `/retomar N` | Continua a conversa de número N da lista |
+| `/sair` ou Ctrl+D | Termina |
+
+- Os arquivos ficam em `.conversas/`, na pasta do projeto e fora do git. **Eles contêm o texto dos arquivos que o agente leu**; para excluir uma conversa, apague o arquivo.
+- O limite de gasto recomeça em cada execução. Ao retomar, o agente mostra quanto a conversa já custou, mas isso não entra no novo limite. O histórico é reenviado, então continuar uma conversa longa custa mais do que começar outra.
+- As regras, skills e lembranças usadas são as de agora, não as de quando a conversa foi salva.
+
+Ctrl+C interrompe uma resposta em andamento.
 
 O texto aparece enquanto o modelo escreve (streaming), e o painel de custo vem logo depois, porque o custo só chega no fim. Por isso, o custo de uma resposta interrompida não entra na conta da sessão, embora o provedor possa cobrar o que já foi escrito.
 

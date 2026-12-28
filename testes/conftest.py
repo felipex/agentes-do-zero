@@ -30,6 +30,8 @@ def ambiente_isolado(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "JANELA", 1_000_000)
     monkeypatch.setattr(config, "LOG", tmp_path / "alteracoes.log")
     monkeypatch.setattr(config, "MEMORIA", tmp_path / "memoria.md")
+    monkeypatch.setattr(config, "PASTA_CONVERSAS", tmp_path / ".conversas")
+    monkeypatch.setattr(config, "MAX_CONVERSAS_LISTADAS", 10)
     monkeypatch.setattr(config, "MAX_CARACTERES_LEMBRANCA", 300)
     monkeypatch.setattr(config, "MAX_CARACTERES_MEMORIA", 4_000)
     monkeypatch.setattr(config, "TEMPO_LIMITE_MCP", 15)

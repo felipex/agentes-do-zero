@@ -15,6 +15,8 @@ SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só cr
 PASTA_SKILLS = Path(__file__).parent / "skills"
 LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar
 MEMORIA = Path(__file__).parent / ".memoria.md"  # oculto pelo mesmo motivo; você pode editar
+PASTA_CONVERSAS = Path(__file__).parent / ".conversas"
+MAX_CONVERSAS_LISTADAS = 10
 
 MAX_PASSOS = 10  # por pergunta
 MAX_TENTATIVAS = 5  # novas tentativas em erros temporários da API (429, 5xx, conexão), com espera crescente
