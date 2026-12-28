@@ -10,7 +10,7 @@ from pathlib import Path
 from openai import APIError, APIStatusError, OpenAI
 
 import config
-import ferramentas
+import pasta
 from contexto import reduzir_contexto
 from ferramentas import FERRAMENTAS, executar
 from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
@@ -102,7 +102,7 @@ if __name__ == "__main__":
         parser.error(f"a pasta não existe: {args.pasta}")
     if not os.environ.get("LLM_API_KEY"):
         parser.error("defina LLM_API_KEY no ambiente ou use: uv run --env-file .env agente.py")
-    ferramentas.PASTA = args.pasta.resolve()
+    pasta.PASTA = args.pasta.resolve()
     if args.pergunta:
         print(agente(" ".join(args.pergunta)))
     else:

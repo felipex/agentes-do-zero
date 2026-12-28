@@ -44,7 +44,7 @@ def pasta(tmp_path, monkeypatch):
     (raiz / "link_fora").symlink_to(tmp_path / "fora.txt")
     (raiz / "link_sub").symlink_to(raiz / "sub")
     (raiz / "link_dentro").symlink_to(raiz / "sub" / "dentro.txt")
-    monkeypatch.setattr(ferramentas, "PASTA", raiz.resolve())
+    monkeypatch.setattr("pasta.PASTA", raiz.resolve())
     return raiz
 
 

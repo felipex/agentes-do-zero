@@ -15,12 +15,12 @@ def test_avisa_que_ha_subpastas_sem_dizer_quais(pasta, chamar):
 
 def test_subpasta_oculta_nao_gera_aviso(pasta, chamar, monkeypatch):
     (pasta / "nova" / ".git").mkdir(parents=True)
-    monkeypatch.setattr("ferramentas.PASTA", pasta / "nova")
+    monkeypatch.setattr("pasta.PASTA", pasta / "nova")
     assert "subpastas" not in chamar("ler_caminho", {"caminho": "."})
 
 
 def test_pasta_sem_arquivos(pasta, chamar, monkeypatch):
-    monkeypatch.setattr("ferramentas.PASTA", pasta / "vazia")
+    monkeypatch.setattr("pasta.PASTA", pasta / "vazia")
     (pasta / "vazia").mkdir()
     assert chamar("ler_caminho", {"caminho": "."}) == "(nenhum arquivo)"
 

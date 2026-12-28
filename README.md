@@ -11,12 +11,16 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, oito ferramentas e um loop, divididos em sete arquivos:
+Um LLM, oito ferramentas e um loop, divididos em poucos arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `agente.py` | O loop, a conversa e a entrada do programa |
-| `ferramentas.py` | O que o agente sabe fazer |
+| `ferramentas.py` | O registro das ferramentas: descrição, função e execução |
+| `pasta.py` | A pasta que o agente enxerga e os bloqueios de caminho |
+| `leitura.py` | Listar, ler e buscar |
+| `escrita.py` | Criar, editar, gravar CSV e registrar no log |
+| `lixeira.py` | Apagar e restaurar |
 | `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
 | `contexto.py` | Redução do histórico quando ele fica grande |
