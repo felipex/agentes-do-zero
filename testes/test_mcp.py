@@ -203,7 +203,7 @@ def test_limite_de_tamanho_proprio_do_servidor(pasta, conectar, chamar, responde
 def test_servidor_de_exemplo_recusa_cliente_antigo():
     import subprocess
     pedido = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-    r = subprocess.run(EXEMPLO.comando, input=pedido + "\n", capture_output=True, text=True, timeout=15)
+    r = subprocess.run(EXEMPLO.acesso, input=pedido + "\n", capture_output=True, text=True, timeout=15)
     erro = json.loads(r.stdout)["error"]
     assert erro["code"] == -32022 and erro["data"]["supported"] == ["2026-07-28"] and r.returncode == 0
 
@@ -235,4 +235,4 @@ def test_servidores_de_terceiros_tem_versao_fixa_e_lista_de_ferramentas():
     for nome, permitido in cliente_mcp.SERVIDORES.items():
         if nome not in ("exemplo", "siorg_mcp"):  # os nossos
             assert permitido.ferramentas, nome
-            assert any("@" in parte for parte in permitido.comando), nome
+            assert any("@" in parte for parte in permitido.acesso), nome

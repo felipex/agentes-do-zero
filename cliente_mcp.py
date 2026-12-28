@@ -1,6 +1,7 @@
-"""Cliente MCP mínimo, escrito à mão: usa ferramentas de outros programas, por entrada e saída padrão.
+"""Cliente MCP mínimo, escrito à mão: usa ferramentas de outros programas, locais ou na web.
 
-Cada mensagem é um JSON por linha. Só fala a versão 2026-07-28 do protocolo, sem sessão: todo pedido leva a versão.
+Com um servidor local, cada mensagem é um JSON por linha, pela entrada e saída padrão (`Servidor`). Com um na web, cada
+pedido é um POST (`ServidorWeb`); respostas aos poucos (SSE), login e x-mcp-header não são suportados. Só fala a versão 2026-07-28 do protocolo, sem sessão: todo pedido leva a versão.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
 """
 import itertools
@@ -14,8 +15,11 @@ import sys
 import threading
 import time
 from contextlib import suppress
+from http.client import HTTPException
 from pathlib import Path
 from typing import NamedTuple
+from urllib.error import HTTPError
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import config
 
@@ -23,17 +27,17 @@ RAIZ = Path(__file__).parent
 
 
 class Permitido(NamedTuple):
-    comando: list[str]
+    acesso: list[str] | str  # o comando que inicia um servidor local, ou o endereço de um que já está no ar
     ferramentas: tuple[str, ...] | None  # as aceitas; o modelo não vê as outras. None = todas: só para servidores nossos
     fixos: dict = {}  # argumentos que o harness preenche e o modelo não vê nem muda
     limite: int | None = None  # caracteres de cada resultado. None = config.MAX_CARACTERES_SAIDA
 
 
-# Os únicos servidores que o agente inicia. Um servidor é um programa com acesso à sua máquina, fora dos bloqueios de
-# pasta.py: só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
+# Os únicos servidores que o agente usa. Um servidor local é um programa com acesso à sua máquina, fora dos bloqueios de
+# pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
-    "siorg_mcp": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")], None,
+    "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: python servidores_mcp/siorg_web.py
                            limite=100_000),  # cabe a AGU, com 1.222 unidades
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
@@ -52,11 +56,21 @@ META = {
 AMBIENTE = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "TMPDIR")
 
 
+MAX_BYTES_WEB = 5_000_000
+
+
 class ErroMCP(RuntimeError):
     pass
 
 
+class ForaDoAr(ErroMCP):
+    pass
+
+
 class Servidor:
+    """Um servidor local: um programa que o agente inicia e encerra."""
+    origem = "programa externo"
+
     def __init__(self, nome: str, permitido: Permitido):
         self.nome, self.permitido = nome, permitido
         self.ids = itertools.count(1)
@@ -64,7 +78,7 @@ class Servidor:
 
     def iniciar(self) -> None:
         self.processo = subprocess.Popen(
-            self.permitido.comando, env={k: os.environ[k] for k in AMBIENTE if k in os.environ}, stdin=subprocess.PIPE,
+            self.permitido.acesso, env={k: os.environ[k] for k in AMBIENTE if k in os.environ}, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
             start_new_session=True)  # sessão própria: Ctrl+C no agente não derruba o servidor
         self.linhas: queue.SimpleQueue[str | None] = queue.SimpleQueue()
@@ -91,23 +105,25 @@ class Servidor:
                 os.killpg(processo.pid, signal.SIGKILL)
             processo.wait()
 
-    def pedir(self, metodo: str, **parametros) -> dict:
+    def trocar(self, pedido: dict, fim: float) -> dict:
+        """Envia o pedido e devolve a resposta. É a única parte que depende de como se fala com o servidor."""
         if self.processo is None or self.processo.poll() is not None:  # caiu ou foi encerrado: inicia de novo
             self.encerrar()
             self.iniciar()
-        id_pedido = next(self.ids)
-        pedido = {"jsonrpc": "2.0", "id": id_pedido, "method": metodo, "params": {**parametros, "_meta": META}}
-        fim = time.monotonic() + config.TEMPO_LIMITE_MCP
         try:
             self.processo.stdin.write(json.dumps(pedido) + "\n")
             self.processo.stdin.flush()
-            resposta = self._esperar(id_pedido, fim)
+            return self._esperar(pedido["id"], fim)
         except queue.Empty:
             self.encerrar(espera=0)
             raise ErroMCP(f"o servidor {self.nome} não respondeu em {config.TEMPO_LIMITE_MCP} segundos") from None
         except OSError:
             self.encerrar(espera=0)
             raise ErroMCP(f"o servidor {self.nome} encerrou sem responder") from None
+
+    def pedir(self, metodo: str, **parametros) -> dict:
+        pedido = {"jsonrpc": "2.0", "id": next(self.ids), "method": metodo, "params": {**parametros, "_meta": META}}
+        resposta = self.trocar(pedido, time.monotonic() + config.TEMPO_LIMITE_MCP)
         if "error" in resposta:
             raise ErroMCP(f"o servidor {self.nome} respondeu com erro: {resposta['error'].get('message')}")
         resultado = resposta["result"]
@@ -130,6 +146,8 @@ class Servidor:
         """Confere a versão e devolve as ferramentas do servidor."""
         try:
             descoberta = self.pedir("server/discover")
+        except ForaDoAr:
+            raise
         except ErroMCP as erro:
             raise ErroMCP(f"{erro} (ele pode usar uma versão antiga do protocolo; este cliente só fala {VERSAO})") from None
         if VERSAO not in descoberta["supportedVersions"]:
@@ -156,6 +174,52 @@ class Servidor:
         if resultado.get("isError"):
             raise ErroMCP(texto)
         return texto
+
+
+class SemRedirecionar(HTTPRedirectHandler):
+    def redirect_request(self, *_):
+        return None  # vira erro: o pedido só vai para o endereço que está na lista
+
+
+class ServidorWeb(Servidor):
+    """Um servidor que já está no ar: o agente não o inicia nem encerra, só envia pedidos."""
+
+    def __init__(self, nome: str, permitido: Permitido):
+        super().__init__(nome, permitido)
+        self.origem = f"na web: {permitido.acesso}"
+
+    def trocar(self, pedido: dict, fim: float) -> dict:
+        cabecalhos = {"Content-Type": "application/json", "Accept": "application/json, text/event-stream",
+                      "MCP-Protocol-Version": VERSAO, "Mcp-Method": pedido["method"]}
+        if pedido["method"] == "tools/call":
+            cabecalhos["Mcp-Name"] = pedido["params"]["name"]  # `descrever` só aceita nomes que cabem num cabeçalho
+        envio = Request(self.permitido.acesso, json.dumps(pedido).encode(), cabecalhos)
+        dados = b""
+        try:
+            try:
+                resposta = build_opener(SemRedirecionar).open(envio, timeout=config.TEMPO_LIMITE_MCP)
+            except HTTPError as erro:  # o corpo pode trazer um erro do protocolo, que explica melhor
+                resposta = erro
+            with resposta:
+                while parte := resposta.read1(65_536):
+                    dados += parte
+                    if time.monotonic() > fim:  # o timeout acima vale para cada leitura, não para o total
+                        raise TimeoutError
+                    if len(dados) > MAX_BYTES_WEB:
+                        raise ErroMCP(f"a resposta do servidor {self.nome} é grande demais")
+        except (OSError, HTTPException) as erro:
+            if isinstance(erro, TimeoutError) or isinstance(getattr(erro, "reason", None), TimeoutError):
+                raise ErroMCP(f"o servidor {self.nome} não respondeu em {config.TEMPO_LIMITE_MCP} segundos") from None
+            raise ForaDoAr(f"o servidor {self.nome} não está no ar em {self.permitido.acesso}") from None
+        with suppress(ValueError, RecursionError):
+            mensagem = json.loads(dados)
+            if isinstance(mensagem, dict) and ("error" in mensagem or mensagem.get("id") == pedido["id"]):
+                return mensagem
+        raise ErroMCP(f"o servidor {self.nome} respondeu HTTP {resposta.status} num formato que este cliente não lê")
+
+
+def abrir(nome: str, permitido: Permitido) -> Servidor:
+    return (ServidorWeb if isinstance(permitido.acesso, str) else Servidor)(nome, permitido)
 
 
 def descrever(servidor: Servidor, ferramenta: dict) -> dict:

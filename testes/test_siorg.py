@@ -8,7 +8,8 @@ import pytest
 import cliente_mcp
 import ferramentas
 
-SIORG = cliente_mcp.SERVIDORES["siorg_mcp"]
+# A entrada local; a web, que o agente usa, está em test_siorg_web.py.
+SIORG = cliente_mcp.Permitido([sys.executable, str(cliente_mcp.RAIZ / "servidores_mcp" / "siorg_mcp.py")], None)
 CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
 sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
 import siorg as logica  # noqa: E402
@@ -21,7 +22,7 @@ META = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
 def enviar(*linhas):
     """Fala direto com o servidor, sem o nosso cliente."""
     entrada = "".join((x if isinstance(x, str) else json.dumps(x)) + "\n" for x in linhas)
-    r = subprocess.run(SIORG.comando, input=entrada, capture_output=True, text=True, timeout=15)
+    r = subprocess.run(SIORG.acesso, input=entrada, capture_output=True, text=True, timeout=15)
     assert r.returncode == 0, r.stderr
     return [json.loads(linha) for linha in r.stdout.splitlines()]
 

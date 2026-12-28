@@ -166,7 +166,7 @@ regras_mcp: set[str] = set()  # as que não foram definidas em permissoes.py
 def conectar_mcp() -> None:
     """Inicia os servidores da lista e registra as ferramentas deles junto das nossas. Um que falhe não impede os outros."""
     for nome, permitido in cliente_mcp.SERVIDORES.items():
-        servidor = Servidor(nome, permitido)
+        servidor = cliente_mcp.abrir(nome, permitido)
         try:
             encontradas = servidor.listar()
             if permitido.ferramentas is not None:
@@ -202,7 +202,7 @@ def registrar_mcp(servidor: Servidor, ferramenta: dict) -> bool:
 
     def mostrar(**argumentos) -> str:
         linhas = "\n".join(f"  {chave!r}: {valor!r}" for chave, valor in servidor.completar(argumentos).items())
-        return f"servidor MCP: {servidor.nome} (programa externo)\nferramenta: {original}\n{linhas or '  (sem argumentos)'}"
+        return f"servidor MCP: {servidor.nome} ({servidor.origem})\nferramenta: {original}\n{linhas or '  (sem argumentos)'}"
 
     FERRAMENTAS.append(descrita)
     FUNCOES[nome], PREVIAS[nome] = chamar, mostrar

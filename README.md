@@ -113,12 +113,12 @@ description: O que a skill faz e quando usar
 
 ### MCP
 
-MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são três:
+MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente se conecta aos que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são três:
 
 | Servidor | O que oferece |
 | --- | --- |
 | `exemplo` | Nosso, para estudo: soma números e diz a data de hoje |
-| `siorg_mcp` | Nosso: recebe o código de uma unidade do governo federal e devolve a sigla e o nome dela, ou a lista das unidades do órgão com os códigos que mostram a hierarquia, consultando a [API do SIORG](https://estruturaorganizacional.dados.gov.br) |
+| `siorg_mcp` | Nosso: recebe o código de uma unidade do governo federal e devolve a sigla e o nome dela, ou a lista das unidades do órgão com os códigos que mostram a hierarquia, consultando a [API do SIORG](https://estruturaorganizacional.dados.gov.br). Roda na web e precisa ser aberto antes (veja abaixo) |
 | `git` | O [`mcp-server-git`](https://github.com/modelcontextprotocol/servers/tree/main/src/git), do projeto oficial do MCP: histórico, commits e diferenças deste repositório, só para leitura. É baixado pelo `uvx` no primeiro uso |
 
 ```bash
@@ -129,26 +129,28 @@ uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 - Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia, com a versão fixa e a lista das ferramentas aceitas.
 - O histórico do git inclui arquivos que já foram retirados do repositório, e o modelo pode vê-los.
 - Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
-- O servidor não recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
-- O cliente só fala a versão 2026-07-28 do protocolo, por entrada e saída padrão. Servidores mais antigos são recusados com um aviso.
+- Nenhum servidor recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
+- O cliente só fala a versão 2026-07-28 do protocolo, com servidores locais (entrada e saída padrão) ou na web (HTTP, sem login nem respostas aos poucos). Servidores mais antigos são recusados com um aviso.
 
 #### O siorg_mcp na web
 
-O mesmo servidor também funciona por HTTP: fica sempre no ar e atende vários clientes. Por enquanto, só neste computador, e o nosso agente ainda usa a versão local.
+É a versão que o agente usa. O servidor fica sempre no ar e atende vários clientes, por enquanto só neste computador. Abra-o antes do agente:
 
 ```bash
 python3 servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
 ```
 
-Cada chamada recebida aparece nesse terminal: quem chamou, a ferramenta, o código, o resultado e o tempo.
+Cada chamada recebida aparece nesse terminal: quem chamou, a ferramenta, o código, o resultado e o tempo. As do agente têm `cliente='agentes-do-zero'`. Se o servidor não estiver aberto, o agente avisa e segue sem ele; depois de abri-lo, inicie o agente de novo.
 
-Em outro terminal:
+Para chamar sem o agente, em outro terminal:
 
 ```bash
 curl http://127.0.0.1:8765/mcp -H 'Content-Type: application/json' -H 'MCP-Protocol-Version: 2026-07-28' \
   -H 'Mcp-Method: tools/call' -H 'Mcp-Name: consultar_unidade' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"consultar_unidade","arguments":{"codigo":"122391"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}'
 ```
+
+Para usar a versão local, que o próprio agente inicia, troque o endereço em `SERVIDORES` por `[sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")]`.
 
 Não o publique na internet como está: faltam controle de acesso, limite de uso e HTTPS.
 
