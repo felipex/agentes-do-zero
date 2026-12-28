@@ -157,4 +157,4 @@ Para cada ferramenta imaginária, escolha `PERMITIR` ou `CONFIRMAR`. Pense no qu
 4. Só comparando com a fonte. A contagem não acusaria. É mais fácil não deixar o modelo copiar os dados.
 </details>
 
-**O problema que ficou:** o agente cria arquivos, mas não consegue apagar um que ficou errado, nem rodar um teste para conferir o que fez. São as duas ações mais perigosas até aqui, e o assunto do capítulo 8.
+**O problema que ficou:** o agente cria arquivos, mas não consegue apagar um que ficou errado, nem rodar um teste para conferir o que fez. São as duas ações mais perigosas até aqui, e o assunto do [capítulo 8](08-apagar-e-rodar-comandos.md).

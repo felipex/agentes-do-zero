@@ -2,8 +2,6 @@
 
 O que sobrou do antigo capítulo sobre ferramentas. O resto foi para o [capítulo 4](../04-mais-ferramentas.md).
 
-**Para o capítulo 8 (comandos).** Os argumentos aceitam o mínimo: `executar_comando` recebe o nome de um comando de uma lista, não um texto livre.
-
 **Para o capítulo 14 (hooks).** `executar`, sem os detalhes:
 
 ```python

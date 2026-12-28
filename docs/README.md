@@ -15,7 +15,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [5. Conversa](05-conversa.md) | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
 | [6. Criar e editar](06-criar-e-editar.md) | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
 | [7. Internet](07-internet.md) | Faltavam dados de fora | IBGE e CSV | `etapa-07` |
-| 8. Apagar e rodar comandos | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
+| [8. Apagar e rodar comandos](08-apagar-e-rodar-comandos.md) | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
 | **Parte 3: ensinar sem mudar o código** | | | |
 | 9. Rules e skills | Repetir instruções toda vez | `AGENTS.md` e `skills/` | `etapa-09` |
 | 10. Cliente MCP | Usar ferramentas dos outros | Exemplo e git | `etapa-10` |
