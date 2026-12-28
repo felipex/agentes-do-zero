@@ -1,13 +1,16 @@
 """O registro das ferramentas: o que o modelo vê (descrição), qual função roda e como ela é executada."""
 import json
 
+import cliente_mcp
+import pasta
+from cliente_mcp import ErroMCP, Servidor
 from comandos import COMANDOS, executar_comando, mostrar_comando
 from escrita import (criar_arquivo, editar_arquivo, mostrar_csv, mostrar_diferenca, preparar_criacao, preparar_edicao,
-                     salvar_municipios_csv)
+                     registrar, salvar_municipios_csv)
 from ibge import UFS, listar_municipios
 from leitura import buscar_texto, ler_caminho
 from lixeira import apagar_arquivo, mostrar_exclusao, mostrar_restauracao, restaurar_arquivo
-from permissoes import autorizar, visivel
+from permissoes import REGRAS, Regra, autorizar, visivel
 from skills import carregar_skill
 
 FERRAMENTAS = [{
@@ -154,6 +157,68 @@ PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(*
            "salvar_municipios_csv": mostrar_csv,
            "apagar_arquivo": mostrar_exclusao, "restaurar_arquivo": mostrar_restauracao,
            "executar_comando": mostrar_comando}
+
+
+conexoes: list[Servidor] = []
+regras_mcp: set[str] = set()  # as que não foram definidas em permissoes.py
+
+
+def conectar_mcp() -> None:
+    """Inicia os servidores da lista e registra as ferramentas deles junto das nossas. Um que falhe não impede os outros."""
+    for nome, argumentos in cliente_mcp.SERVIDORES.items():
+        servidor = Servidor(nome, argumentos)
+        try:
+            encontradas = servidor.listar()
+            total = sum(registrar_mcp(servidor, ferramenta) for ferramenta in encontradas)
+        except (ErroMCP, OSError) as erro:
+            motivo = str(erro)
+        except (AttributeError, KeyError, TypeError):  # faltou um campo ou veio com o tipo errado
+            motivo = "resposta fora do protocolo"
+        else:
+            conexoes.append(servidor)
+            print(f"[MCP {nome}: {total} ferramenta(s)]")
+            continue
+        servidor.encerrar()
+        print(f"[MCP {nome} não conectou: {visivel(motivo)}]")
+
+
+def registrar_mcp(servidor: Servidor, ferramenta: dict) -> bool:
+    original = ferramenta["name"]
+    try:
+        descrita = cliente_mcp.descrever(servidor.nome, ferramenta)
+    except (KeyError, ValueError) as erro:
+        print(f"[MCP {servidor.nome}: ferramenta {visivel(str(original))[:80]} ignorada: {erro}]")
+        return False
+    nome = descrita["function"]["name"]
+
+    def chamar(**argumentos) -> str:
+        with registrar(nome, pasta.PASTA):  # não sabemos o que ela altera, então toda chamada vai para o log
+            pass
+        return servidor.chamar(original, argumentos)
+
+    def mostrar(**argumentos) -> str:
+        linhas = "\n".join(f"  {chave!r}: {valor!r}" for chave, valor in argumentos.items())
+        return f"servidor MCP: {servidor.nome} (programa externo)\nferramenta: {original}\n{linhas or '  (sem argumentos)'}"
+
+    FERRAMENTAS.append(descrita)
+    FUNCOES[nome], PREVIAS[nome] = chamar, mostrar
+    if nome not in REGRAS:
+        REGRAS[nome] = Regra.CONFIRMAR
+        regras_mcp.add(nome)
+    return True
+
+
+def desconectar_mcp() -> None:
+    for servidor in conexoes:
+        servidor.encerrar()
+    conexoes.clear()
+    FERRAMENTAS[:] = [f for f in FERRAMENTAS if not f["function"]["name"].startswith("mcp__")]
+    for registro in (FUNCOES, PREVIAS):
+        for nome in [n for n in registro if n.startswith("mcp__")]:
+            del registro[nome]
+    for nome in regras_mcp:
+        del REGRAS[nome]
+    regras_mcp.clear()
 
 
 def executar(chamada) -> dict:

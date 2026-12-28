@@ -24,6 +24,8 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `comandos.py` | A lista de comandos que o agente pode rodar |
 | `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `cliente_mcp.py` | Cliente MCP e a lista de servidores permitidos |
+| `servidores_mcp/exemplo.py` | Um servidor MCP mínimo, para estudo |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
 | `contexto.py` | Redução do histórico quando ele fica grande |
@@ -105,6 +107,19 @@ description: O que a skill faz e quando usar
 
 1. Primeiro passo
 ```
+
+### MCP
+
+MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. O servidor de exemplo soma números e diz a data de hoje:
+
+```bash
+uv run --env-file .env agente.py   # e pergunte: que dia é hoje?
+```
+
+- Toda ferramenta de MCP pede confirmação. Para liberar uma de só leitura, acrescente o nome completo dela a `REGRAS`, no `permissoes.py`.
+- Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia.
+- O servidor não recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
+- O cliente só fala a versão 2026-07-28 do protocolo, por entrada e saída padrão. Servidores mais antigos são recusados com um aviso.
 
 ### Criar e editar arquivos
 
@@ -213,7 +228,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos mostram o que vai acontecer e perguntam antes.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos e usar ferramentas de MCP mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.

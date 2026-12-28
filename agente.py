@@ -10,6 +10,7 @@ from pathlib import Path
 from openai import APIError, APIStatusError, OpenAI
 
 import config
+import ferramentas
 import pasta
 from contexto import reduzir_contexto
 from ferramentas import FERRAMENTAS, executar
@@ -104,7 +105,11 @@ if __name__ == "__main__":
     if not os.environ.get("LLM_API_KEY"):
         parser.error("defina LLM_API_KEY no ambiente ou use: uv run --env-file .env agente.py")
     pasta.PASTA = args.pasta.resolve()
-    if args.pergunta:
-        print(agente(" ".join(args.pergunta)))
-    else:
-        conversar()
+    try:
+        ferramentas.conectar_mcp()
+        if args.pergunta:
+            print(agente(" ".join(args.pergunta)))
+        else:
+            conversar()
+    finally:
+        ferramentas.desconectar_mcp()
