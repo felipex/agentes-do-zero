@@ -71,6 +71,24 @@ def test_devolve_sigla_e_nome(api, sigla, nome, esperado):
     assert enderecos == ["https://estruturaorganizacional.dados.gov.br/doc/unidade-organizacional/122391"]
 
 
+def test_lista_as_unidades_do_orgao(api):
+    enderecos = api({"servico": {"codigoErro": 0}, "unidades": [
+        {"sigla": "UFCA", "nome": "Universidade Federal do Cariri "}, {"sigla": "DCOM", "nome": "Diretoria de Comunicação"},
+        {"sigla": None, "nome": "Sem Sigla"}]})
+    resposta = json.loads(siorg_mcp.responder(json.dumps(
+        pedido("tools/call", name="listar_unidades", arguments={"codigo": "122391"}))))
+    assert resposta["result"]["content"][0]["text"] == (
+        "3 unidade(s):\nDCOM - Diretoria de Comunicação\nSem Sigla\nUFCA - Universidade Federal do Cariri")
+    assert enderecos == ["https://estruturaorganizacional.dados.gov.br/doc/estrutura-organizacional/resumida?codigoPoder=1"
+                         "&codigoEsfera=1&retornarOrgaoEntidadeVinculados=NAO&codigoUnidade=122391"]
+
+
+def test_listar_repassa_o_motivo_da_recusa(api):
+    api({"servico": {"codigoErro": 119, "mensagem": "Este IP tem uma requisição em andamento"}, "unidades": None})
+    with pytest.raises(ValueError, match="requisição em andamento"):
+        logica.listar_unidades("122391")
+
+
 def test_unidade_que_nao_existe(api):
     api({"servico": {"codigoErro": 102, "mensagem": "Unidade não encontrada."}, "unidade": None})
     with pytest.raises(ValueError, match="99: Unidade não encontrada"):
@@ -109,7 +127,7 @@ def test_pedido_ruim_recebe_erro_e_nao_derruba_o_servidor():
         ({"id": [1], "method": "tools/list"}, -32600), ({"id": 1, "method": "tools/list", "params": []}, -32602),
         ({"id": 1, "method": "tools/list", "params": {"_meta": 1}}, -32602),
         ({"id": 1, "method": "initialize"}, -32022), (pedido("outro"), -32601),
-        (pedido("tools/call", name="outra"), -32602),
+        (pedido("tools/call", name="outra"), -32602), (pedido("tools/call", name=[]), -32602),
         (pedido("tools/call", name="consultar_unidade", arguments=[]), -32602),
     ]
     *erros, ultima = enviar(*(p for p, _ in ruins), pedido("tools/list"))

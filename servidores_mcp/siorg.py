@@ -1,7 +1,10 @@
-"""A lógica do siorg_mcp: recebe o código de uma unidade e devolve "sigla - nome". Não sabe nada de MCP.
+"""A lógica do siorg_mcp: consulta unidades do governo federal pelo código. Não sabe nada de MCP.
 
-Usa a API pública do SIORG, a estrutura organizacional do governo federal, que não precisa de chave.
-Para testar sozinha: python servidores_mcp/siorg.py 122391
+Usa a API pública do SIORG, a estrutura organizacional do governo federal, que não precisa de chave. Ela só aceita uma
+consulta por vez de cada IP e devolve HTTP 200 também nos erros, como o de unidade que não existe.
+Para testar sozinha:
+    python servidores_mcp/siorg.py consultar_unidade 122391
+    python servidores_mcp/siorg.py listar_unidades 122391
 """
 import json
 import re
@@ -9,31 +12,46 @@ import sys
 from http.client import HTTPException
 from urllib.request import urlopen
 
-URL = "https://estruturaorganizacional.dados.gov.br/doc/unidade-organizacional/"
+API = "https://estruturaorganizacional.dados.gov.br/doc/"
 TEMPO_LIMITE = 15  # segundos; menor que o do cliente, para que ele receba o nosso erro em vez de desistir antes
-MAX_BYTES = 1_000_000  # uma resposta normal tem cerca de 1.000
+MAX_BYTES = 10_000_000  # a estrutura da AGU, com 1.222 unidades, tem 1,2 milhão
 
 
 def consultar_unidade(codigo: str) -> str:
-    # Pode vir de qualquer um e vai para o endereço: só algarismos impedem consultar outra página.
+    return consultar("unidade-organizacional/{}", codigo, lambda dados: descrever(dados["unidade"]))
+
+
+def listar_unidades(codigo: str) -> str:
+    """Todas as unidades do órgão, que é uma delas. Sem os órgãos e entidades vinculados."""
+    def montar(dados: dict) -> str:
+        unidades = sorted(descrever(unidade) for unidade in dados["unidades"])  # a API não segue uma ordem
+        return f"{len(unidades)} unidade(s):\n" + "\n".join(unidades)
+
+    return consultar("estrutura-organizacional/resumida?codigoPoder=1&codigoEsfera=1"  # Executivo, federal
+                     "&retornarOrgaoEntidadeVinculados=NAO&codigoUnidade={}", codigo, montar)
+
+
+def descrever(unidade: dict) -> str:
+    # split e join tiram os espaços que sobram em alguns nomes. A sigla pode faltar.
+    return " - ".join(" ".join(unidade[campo].split()) for campo in ("sigla", "nome") if unidade[campo])
+
+
+def consultar(caminho: str, codigo: str, montar) -> str:
+    # O código pode vir de qualquer um e vai para o endereço: só algarismos impedem consultar outra página.
     # [0-9], e não \d, que aceitaria algarismos de outros alfabetos.
     if not isinstance(codigo, str) or not re.fullmatch(r"[0-9]{1,10}", codigo):
         raise ValueError("o código precisa ter de 1 a 10 algarismos")
     try:
-        with urlopen(URL + codigo, timeout=TEMPO_LIMITE) as resposta:
+        with urlopen(API + caminho.format(codigo), timeout=TEMPO_LIMITE) as resposta:
             dados = json.loads(resposta.read(MAX_BYTES))
-        servico, unidade = dados["servico"], dados["unidade"]
-        if servico["codigoErro"] == 0:
-            # split e join tiram os espaços que sobram em alguns nomes. A sigla pode faltar.
-            partes = [" ".join(unidade[campo].split()) for campo in ("sigla", "nome") if unidade[campo]]
-            return " - ".join(partes)
-        motivo = str(servico["mensagem"])
+        if dados["servico"]["codigoErro"] == 0:
+            return montar(dados)
+        motivo = str(dados["servico"]["mensagem"])
     except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as erro:
         print(f"siorg: {erro!r}", file=sys.stderr)  # o detalhe fica aqui; quem chamou recebe só o aviso
         raise RuntimeError("a API do SIORG não respondeu como esperado") from erro
-    # A API devolve HTTP 200 também nos erros, como o de unidade que não existe.
     raise ValueError(f"o SIORG recusou o código {codigo}: {motivo}")
 
 
 if __name__ == "__main__":
-    print(consultar_unidade(sys.argv[1]))
+    print({"consultar_unidade": consultar_unidade, "listar_unidades": listar_unidades}[sys.argv[1]](sys.argv[2]))

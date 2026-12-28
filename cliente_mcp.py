@@ -26,13 +26,15 @@ class Permitido(NamedTuple):
     comando: list[str]
     ferramentas: tuple[str, ...] | None  # as aceitas; o modelo não vê as outras. None = todas: só para servidores nossos
     fixos: dict = {}  # argumentos que o harness preenche e o modelo não vê nem muda
+    limite: int | None = None  # caracteres de cada resultado. None = config.MAX_CARACTERES_SAIDA
 
 
 # Os únicos servidores que o agente inicia. Um servidor é um programa com acesso à sua máquina, fora dos bloqueios de
 # pasta.py: só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
-    "siorg_mcp": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")], None),
+    "siorg_mcp": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")], None,
+                           limite=60_000),  # cabe a AGU, com 1.222 unidades
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
                      ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",
@@ -148,7 +150,7 @@ class Servidor:
         resultado = self.pedir("tools/call", name=ferramenta, arguments=self.completar(argumentos))
         partes = [item["text"] if item["type"] == "text" else f"[conteúdo do tipo {item['type']} não suportado]"
                   for item in resultado["content"]]
-        texto, limite = "\n".join(partes) or "(sem conteúdo)", config.MAX_CARACTERES_SAIDA
+        texto, limite = "\n".join(partes) or "(sem conteúdo)", self.permitido.limite or config.MAX_CARACTERES_SAIDA
         if len(texto) > limite:
             texto = texto[:limite] + f"\n[... cortado em {limite} caracteres]"
         if resultado.get("isError"):

@@ -192,6 +192,14 @@ def test_outros_tipos_de_conteudo_pedidos_extras_e_corte(pasta, conectar, chamar
     assert "cortado em 60" in chamar("mcp__longo__f", {})
 
 
+def test_limite_de_tamanho_proprio_do_servidor(pasta, conectar, chamar, responder, monkeypatch):
+    monkeypatch.setattr(config, "MAX_CARACTERES_SAIDA", 10)
+    codigo = FALSO % "def chamar(p): return texto('x' * 100)"
+    conectar(longo=Permitido([sys.executable, "-c", codigo], None, limite=50))
+    responder("s")
+    assert chamar("mcp__longo__f", {}) == "x" * 50 + "\n[... cortado em 50 caracteres]"
+
+
 def test_servidor_de_exemplo_recusa_cliente_antigo():
     import subprocess
     pedido = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})

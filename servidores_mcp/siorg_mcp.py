@@ -7,21 +7,26 @@ Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
 import json
 import sys
 
-from siorg import consultar_unidade
+from siorg import consultar_unidade, listar_unidades
 
 VERSAO = "2026-07-28"
 IDENTIDADE = {"io.modelcontextprotocol/serverInfo": {"name": "siorg_mcp", "version": "0.1.0"}}
 
-# O que o modelo lê para decidir quando e como usar a ferramenta.
-FERRAMENTA = {
-    "name": "consultar_unidade",
-    "description": "Devolve a sigla e o nome de uma unidade do governo federal, a partir do código dela no SIORG",
-    "inputSchema": {
-        "type": "object",
-        "properties": {"codigo": {"type": "string", "description": "Só algarismos, por exemplo: 122391"}},
-        "required": ["codigo"],
-        "additionalProperties": False,
-    },
+ESQUEMA = {
+    "type": "object",
+    "properties": {"codigo": {"type": "string", "description": "Só algarismos, por exemplo: 122391"}},
+    "required": ["codigo"],
+    "additionalProperties": False,
+}
+# Nome: (função, descrição). A descrição é o que o modelo lê para decidir quando usar cada uma.
+FERRAMENTAS = {
+    "consultar_unidade": (
+        consultar_unidade,
+        "Devolve a sigla e o nome de uma unidade do governo federal, a partir do código dela no SIORG"),
+    "listar_unidades": (
+        listar_unidades,
+        "Devolve a sigla e o nome de todas as unidades de um órgão ou entidade do governo federal, a partir do código "
+        "do órgão no SIORG. A lista pode ser longa: para saber só o nome do órgão, use consultar_unidade"),
 }
 
 
@@ -48,13 +53,17 @@ def executar(metodo: str, parametros: dict) -> dict:
         return {"supportedVersions": [VERSAO], "capabilities": {"tools": {}}, "ttlMs": 0, "cacheScope": "private"}
     # 3. "Quais são as ferramentas?"
     if metodo == "tools/list":
-        return {"tools": [FERRAMENTA], "ttlMs": 0, "cacheScope": "private"}
+        lista = [{"name": nome, "description": descricao, "inputSchema": ESQUEMA}
+                 for nome, (_, descricao) in FERRAMENTAS.items()]
+        return {"tools": lista, "ttlMs": 0, "cacheScope": "private"}
     # 4. "Use esta ferramenta."
     if metodo == "tools/call":
-        if parametros.get("name") != FERRAMENTA["name"]:
+        nome = parametros.get("name")
+        if not isinstance(nome, str) or nome not in FERRAMENTAS:
             raise ErroDoProtocolo(-32602, "Ferramenta desconhecida")
+        funcao = FERRAMENTAS[nome][0]
         try:
-            texto, falhou = consultar_unidade(objeto(parametros.get("arguments", {})).get("codigo")), False
+            texto, falhou = funcao(objeto(parametros.get("arguments", {})).get("codigo")), False
         except (ValueError, RuntimeError) as erro:  # erro da ferramenta, não do protocolo: o modelo lê e pode corrigir
             texto, falhou = str(erro), True
         return {"content": [{"type": "text", "text": texto}], "isError": falhou}
