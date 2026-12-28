@@ -1,8 +1,6 @@
 # Rascunho: segurança
 
-O que sobrou do antigo capítulo sobre segurança. O resto foi para os capítulos [3](../03-primeiros-guardrails.md), [6](../06-criar-e-editar.md), [7](../07-internet.md) e [8](../08-apagar-e-rodar-comandos.md).
-
-**Para o capítulo 10 (cliente MCP).** Servidores MCP de terceiros são programas de outra pessoa. Eles não passam por `resolver`. Só acrescente os que você confia.
+O que sobrou do antigo capítulo sobre segurança. O resto foi para os capítulos [3](../03-primeiros-guardrails.md), [6](../06-criar-e-editar.md), [7](../07-internet.md), [8](../08-apagar-e-rodar-comandos.md) e [10](../10-cliente-mcp.md).
 
 **Para o capítulo 14 (hooks).** Hook que falha impede a ação. A visão completa das camadas:
 

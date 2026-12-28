@@ -216,4 +216,4 @@ Onde você colocaria cada coisa?
 4. A descrição, para dizer também quando não usar.
 </details>
 
-**O problema que ficou:** com texto, você ensina o agente a usar melhor as ferramentas que ele já tem. Para dar a ele uma ferramenta nova, ainda é preciso programar, mesmo que alguém já tenha feito uma igual. É o assunto do capítulo 10.
+**O problema que ficou:** com texto, você ensina o agente a usar melhor as ferramentas que ele já tem. Para dar a ele uma ferramenta nova, ainda é preciso programar, mesmo que alguém já tenha feito uma igual. É o assunto do [capítulo 10](10-cliente-mcp.md).

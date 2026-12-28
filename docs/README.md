@@ -18,7 +18,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [8. Apagar e rodar comandos](08-apagar-e-rodar-comandos.md) | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
 | **Parte 3: ensinar sem mudar o código** | | | |
 | [9. Rules e skills](09-rules-e-skills.md) | Repetir instruções toda vez | `AGENTS.md` e `skills/` | `etapa-09` |
-| 10. Cliente MCP | Usar ferramentas dos outros | Exemplo e git | `etapa-10` |
+| [10. Cliente MCP](10-cliente-mcp.md) | Usar ferramentas dos outros | Exemplo e git | `etapa-10` |
 | 11. Servidor MCP | Oferecer as nossas | `siorg_mcp`, local e web | `etapa-11` |
 | **Parte 4: trabalhos maiores** | | | |
 | 12. Avaliação | Não sabíamos se ele respondia bem | `avaliar.py` | `etapa-12` |
