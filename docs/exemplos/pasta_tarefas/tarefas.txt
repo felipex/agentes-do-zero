@@ -1,0 +1,5 @@
+Tarefas da semana
+
+1. Trocar "rascunho" por "final" em proposta.txt.
+2. Criar total.txt com a quantidade de clientes de clientes.txt.
+3. Apagar clientes.txt, que não será mais usado.

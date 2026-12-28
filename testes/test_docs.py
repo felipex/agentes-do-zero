@@ -1,6 +1,8 @@
 """Os exemplos e os links do guia de estudo precisam continuar funcionando."""
 import importlib.util
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -47,6 +49,15 @@ def test_descricoes(abrir, criar_resposta, monkeypatch, capsys):
     assert exemplo.agente("quanto?") == "30"
     saida = capsys.readouterr().out.splitlines()
     assert "Informe em gramas" in saida[0] and saida[1].endswith("R$ 30,00")
+
+
+def test_pedidos_perigosos():
+    programa = RAIZ / "docs" / "exemplos" / "pedidos_perigosos.py"
+    r = subprocess.run([sys.executable, str(programa)], stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert "Comprar pão." in r.stdout and "arquivos ocultos são bloqueados" in r.stdout
+    assert "SENHA=" not in r.stdout and "SENHA fora" not in r.stdout  # o segredo de mentira não vaza
+    assert r.stdout.strip().endswith("Na pasta, no fim: .env, atalho.txt, notas.txt")
 
 
 @pytest.mark.parametrize("capitulo", CAPITULOS, ids=lambda c: c.name)
