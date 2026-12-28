@@ -15,7 +15,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 Capítulos curtos, na ordem em que o agente foi construído. Cada um conta o problema que apareceu, o que mudou no código, o porquê das escolhas e traz exercícios. As tags `etapa-NN` do git guardam o agente como ele era em cada etapa.
 
-Comece pelo [índice do guia](docs/README.md). Já estão prontos:
+Comece pelo [índice do guia](docs/README.md), que explica como abrir o agente de cada etapa. Os capítulos:
 
 1. [O loop e a primeira ferramenta](docs/01-o-loop.md)
 2. [Custo](docs/02-custo.md)
@@ -31,6 +31,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 12. [Avaliação](docs/12-avaliacao.md)
 13. [Resumo e memória](docs/13-resumo-e-memoria.md)
 14. [Tarefas e hooks](docs/14-tarefas-e-hooks.md)
+15. [Uso diário](docs/15-uso-diario.md)
 
 ## Estado atual
 

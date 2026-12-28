@@ -96,7 +96,7 @@ Melhorou, mas não virou regra. O projeto atual também se sai melhor, e mudou e
 
 ## O que mudou depois
 
-O resultado passou a terminar com o total, como `(3 linha(s) no total)`, porque modelos erram ao contar listas. E o `ferramentas.py` foi dividido em vários arquivos quando ficou grande (capítulo 8).
+O resultado passou a terminar com o total, como `(3 linha(s) no total)`, porque modelos erram ao contar listas. E o `ferramentas.py` foi dividido em vários arquivos quando ficou grande ([capítulo 8](08-apagar-e-rodar-comandos.md)).
 
 Vieram outras 12 ferramentas, e a descrição de todas vai em **toda** chamada, sejam usadas ou não. Um simples "oi" ao modelo atual:
 
@@ -122,7 +122,7 @@ Depois, mude a descrição de `buscar_texto` para que o modelo evite ler o arqui
 
 <details><summary>O que observar</summary>
 
-Veja se aparece `ler_caminho({"caminho": "salas.txt"})`. O resultado varia de uma execução para outra, então uma só não prova nada. É o motivo de existir uma avaliação automática, no capítulo 12.
+Veja se aparece `ler_caminho({"caminho": "salas.txt"})`. O resultado varia de uma execução para outra, então uma só não prova nada. É o motivo de existir uma avaliação automática, no [capítulo 12](12-avaliacao.md).
 </details>
 
 ### 2. A descrição errada

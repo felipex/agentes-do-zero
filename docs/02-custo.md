@@ -21,7 +21,7 @@ A cobrança é por **token**, um pedaço de texto em geral um pouco menor que um
 
 ## Veja funcionando
 
-A mesma pergunta do capítulo 1, agora com os painéis:
+A mesma pergunta do [capítulo 1](01-o-loop.md), agora com os painéis:
 
 ```
 ┌─ passo 1 · deepseek/deepseek-v4.1-flash-1214 ─────────────────────────┐
@@ -84,7 +84,7 @@ if uso.total_custo >= config.MAX_CUSTO:
 
 ## O que mudou depois
 
-O painel e o limite são praticamente os mesmos até hoje. Quando o agente passou a manter uma conversa (capítulo 5), o limite passou a valer para todas as perguntas da sessão. No capítulo 15, surgiu o comando `/gasto`, que mostra o total da chave.
+O painel e o limite são praticamente os mesmos até hoje. Quando o agente passou a manter uma conversa ([capítulo 5](05-conversa.md)), o limite passou a valer para todas as perguntas da sessão. No [capítulo 15](15-uso-diario.md), surgiu o comando `/gasto`, que mostra o total da chave.
 
 ## Exercícios
 

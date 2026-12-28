@@ -24,9 +24,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [12. Avaliação](12-avaliacao.md) | Não sabíamos se ele respondia bem | `avaliar.py` | `etapa-12` |
 | [13. Resumo e memória](13-resumo-e-memoria.md) | Conversas longas, e fatos perdidos entre elas | Resumo e lembranças | `etapa-13` |
 | [14. Tarefas e hooks](14-tarefas-e-hooks.md) | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
-| 15. Uso diário | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
-
-O capítulo sem link ainda não foi escrito.
+| [15. Uso diário](15-uso-diario.md) | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
 
 ## Como abrir o agente de cada etapa
 

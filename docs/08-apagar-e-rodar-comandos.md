@@ -118,7 +118,7 @@ O que salvou o arquivo foi o programa, que mostrou o pedido e perguntou. E, se e
 
 ## O que mudou depois
 
-As duas ferramentas são quase as mesmas. O comando passou a rodar também sem as chaves dos servidores MCP. E, no capítulo 14, os hooks permitiram proibir algo de vez, como "nunca apague este arquivo", sem depender nem da sua confirmação.
+As duas ferramentas são quase as mesmas. O comando passou a rodar também sem as chaves dos servidores MCP. E, no [capítulo 14](14-tarefas-e-hooks.md), os hooks permitiram proibir algo de vez, como "nunca apague este arquivo", sem depender nem da sua confirmação.
 
 ## Exercícios
 

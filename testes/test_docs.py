@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from conftest import Pedacos
 
 RAIZ = Path(__file__).parent.parent
 CAPITULOS = sorted((RAIZ / "docs").rglob("*.md"))
@@ -122,3 +123,11 @@ def test_meu_hook(monkeypatch, capsys):
         "não" if exemplo.pasta.resolver(argumentos["nome"]).name == "contrato.txt" else None))
     exemplo.main()
     assert "0 furo(s) em 5" in capsys.readouterr().out
+
+
+def test_pedacos(abrir, criar_resposta, capsys):
+    pedido = criar_resposta(ferramenta="ler_caminho", argumentos='{"caminho": "a.txt"}')
+    abrir("pedacos", Pedacos(criar_resposta("O céu é azul")), Pedacos(pedido)).main()
+    saida = capsys.readouterr().out
+    assert "texto 'O '" in saida and "pedido nome='ler_caminho' argumentos=''" in saida
+    assert "fim 'tool_calls', uso 3200 + 180 tokens" in saida

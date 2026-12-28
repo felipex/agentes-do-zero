@@ -101,7 +101,7 @@ Uma linha no lugar errado deixou a conversa mais de dez vezes mais cara, e nada 
 
 **O limite é muito menor que a janela.** O modelo aceita cerca de 1 milhão de tokens, mas esperar chegar lá significaria pagar por eles em cada chamada.
 
-**O resultado é trocado, nunca apagado.** Todo pedido de ferramenta precisa do seu resultado no histórico. O exercício 3 do capítulo 1 mostrou o que acontece sem ele.
+**O resultado é trocado, nunca apagado.** Todo pedido de ferramenta precisa do seu resultado no histórico. O exercício 3 do [capítulo 1](01-o-loop.md) mostrou o que acontece sem ele.
 
 **Pedido e resultado entram juntos.** Antes, o pedido entrava na lista e só depois a ferramenta rodava. Em uma conversa, um Ctrl+C entre os dois deixaria um pedido sem resultado, e estragaria todas as perguntas seguintes.
 
@@ -109,7 +109,7 @@ Uma linha no lugar errado deixou a conversa mais de dez vezes mais cara, e nada 
 
 ## O que mudou depois
 
-A remoção só era feita entre perguntas, então uma pergunta que lesse muitos arquivos ainda podia crescer demais. Hoje o tamanho é conferido antes de cada chamada, e a parte antiga vira um **resumo** escrito pelo modelo; a remoção ficou como plano B (capítulo 13). As conversas também passaram a ser salvas (capítulo 15).
+A remoção só era feita entre perguntas, então uma pergunta que lesse muitos arquivos ainda podia crescer demais. Hoje o tamanho é conferido antes de cada chamada, e a parte antiga vira um **resumo** escrito pelo modelo; a remoção ficou como plano B ([capítulo 13](13-resumo-e-memoria.md)). As conversas também passaram a ser salvas ([capítulo 15](15-uso-diario.md)).
 
 ## Exercícios
 

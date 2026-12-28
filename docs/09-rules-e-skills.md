@@ -134,7 +134,7 @@ Eu esperava que o risco fosse o modelo esquecer a skill. Foi o contrário: ele a
 
 ## O que mudou depois
 
-O mecanismo é o mesmo. O prompt de sistema ganhou mais uma parte, as lembranças (capítulo 13), e o projeto, uma segunda skill, que consulta a estrutura de órgãos públicos (capítulo 11).
+O mecanismo é o mesmo. O prompt de sistema ganhou mais uma parte, as lembranças ([capítulo 13](13-resumo-e-memoria.md)), e o projeto, uma segunda skill, que consulta a estrutura de órgãos públicos ([capítulo 11](11-servidor-mcp.md)).
 
 ## Exercícios
 
@@ -197,8 +197,8 @@ Onde você colocaria cada coisa?
 
 1. Rule. Vale para qualquer pergunta sobre a pasta.
 2. Skill. É um passo a passo, usado uma vez por mês.
-3. Código. Uma rule ajuda, mas "nunca" é uma garantia, e texto não garante. O capítulo 14 mostra como.
-4. Ferramenta. Copiar e contar dados é trabalho para o programa (capítulo 7).
+3. Código. Uma rule ajuda, mas "nunca" é uma garantia, e texto não garante. O [capítulo 14](14-tarefas-e-hooks.md) mostra como.
+4. Ferramenta. Copiar e contar dados é trabalho para o programa ([capítulo 7](07-internet.md)).
 </details>
 
 ## Para conferir se entendeu

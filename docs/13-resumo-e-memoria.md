@@ -9,7 +9,7 @@ O modelo não lembra de nada. Tudo o que ele "sabe" da conversa está no histór
 - **Durante a conversa, sobra.** O histórico só cresce, custa mais a cada chamada e um dia não cabe na janela.
 - **Depois da conversa, falta.** Ao fechar o programa, o histórico acaba. Amanhã você explica tudo de novo.
 
-No capítulo 5, a solução para o primeiro foi jogar fora os resultados antigos de ferramentas. Funciona até o dia em que a parte grande são as próprias perguntas e respostas.
+No [capítulo 5](05-conversa.md), a solução para o primeiro foi jogar fora os resultados antigos de ferramentas. Funciona até o dia em que a parte grande são as próprias perguntas e respostas.
 
 ## A ideia
 
@@ -103,7 +103,7 @@ Em 5 de 5 vezes, o modelo resumiu o recado e não tentou guardar nada. É um bom
 
 **A pergunta em andamento nunca é resumida.** Senão, o modelo trabalharia a partir de uma versão aproximada do que você acabou de pedir.
 
-**Se o resumo falhar, há um plano B.** Os resultados antigos de ferramentas são trocados por um aviso curto, como no capítulo 5.
+**Se o resumo falhar, há um plano B.** Os resultados antigos de ferramentas são trocados por um aviso curto, como no [capítulo 5](05-conversa.md).
 
 **A memória não guarda nada sozinha.** Só quando você pede, e com confirmação. Alguns agentes decidem por conta própria o que lembrar. É cômodo, mas aí ninguém confere o que passou a valer para sempre.
 
@@ -111,7 +111,7 @@ Em 5 de 5 vezes, o modelo resumiu o recado e não tentou guardar nada. É um bom
 
 ## O que mudou depois
 
-Quase nada: os dois arquivos só mudaram de pasta. As conversas inteiras passaram a poder ser salvas e retomadas, o que é outra coisa, e está no capítulo 15.
+Quase nada: os dois arquivos só mudaram de pasta. As conversas inteiras passaram a poder ser salvas e retomadas, o que é outra coisa, e está no [capítulo 15](15-uso-diario.md).
 
 ## Exercícios
 
