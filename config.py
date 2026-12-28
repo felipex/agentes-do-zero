@@ -9,7 +9,7 @@ JANELA = 1_048_576  # context_length do MODELO em https://openrouter.ai/api/v1/m
 PRECO_ENTRADA = None
 PRECO_SAIDA = None
 
-SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie, edite, apague ou restaure arquivos se o usuário pedir. "
+SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie, edite, apague ou restaure arquivos, ou rode comandos, se o usuário pedir. "
            "Responda em português.")
 
 LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar
@@ -21,5 +21,7 @@ MAX_CONTEXTO = 50_000  # tokens; acima disso, resultados antigos saem do histór
 MAX_CARACTERES_ARQUIVO = 20_000
 MAX_RESULTADOS_BUSCA = 50  # linhas encontradas
 MAX_CARACTERES_LINHA = 200  # por linha encontrada
+TEMPO_LIMITE_COMANDO = 120  # segundos
+MAX_CARACTERES_SAIDA = 10_000  # da saída de um comando; guarda o fim
 TEMPO_LIMITE_HTTP = 15  # segundos, nas ferramentas que acessam a internet
 MAX_CUSTO = 0.05  # US$ por sessão (uma execução, com todas as perguntas); conferido após cada chamada, então a última pode ultrapassar

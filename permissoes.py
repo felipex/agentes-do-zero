@@ -17,6 +17,7 @@ REGRAS = {
     "editar_arquivo": Regra.CONFIRMAR,
     "apagar_arquivo": Regra.CONFIRMAR,
     "restaurar_arquivo": Regra.CONFIRMAR,
+    "executar_comando": Regra.CONFIRMAR,  # a lista de comandos fica em comandos.py
     "salvar_municipios_csv": Regra.CONFIRMAR,
     "listar_municipios": Regra.PERMITIR,  # só envia a sigla da UF, sempre para o mesmo endereço público
 }

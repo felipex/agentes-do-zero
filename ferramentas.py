@@ -1,6 +1,7 @@
 """O registro das ferramentas: o que o modelo vê (descrição), qual função roda e como ela é executada."""
 import json
 
+from comandos import COMANDOS, executar_comando, mostrar_comando
 from escrita import (criar_arquivo, editar_arquivo, mostrar_csv, mostrar_diferenca, preparar_criacao, preparar_edicao,
                      salvar_municipios_csv)
 from ibge import UFS, listar_municipios
@@ -113,19 +114,34 @@ FERRAMENTAS = [{
             "required": ["nome"],
         },
     },
+}, {
+    "type": "function",
+    "function": {
+        "name": "executar_comando",
+        "description": "Roda um comando pronto na pasta e devolve o código de saída e o texto. Não aceita outros "
+                       "comandos nem argumentos. O usuário precisa confirmar. Disponíveis: "
+                       + "; ".join(f"{nome}: {comando.descricao}" for nome, comando in COMANDOS.items()),
+        "parameters": {
+            "type": "object",
+            "properties": {"nome": {"type": "string", "enum": list(COMANDOS), "description": "Nome do comando"}},
+            "required": ["nome"],
+        },
+    },
 }]
 
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
 FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
            "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv,
-           "apagar_arquivo": apagar_arquivo, "restaurar_arquivo": restaurar_arquivo}
+           "apagar_arquivo": apagar_arquivo, "restaurar_arquivo": restaurar_arquivo,
+           "executar_comando": executar_comando}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
            "editar_arquivo": lambda **args: mostrar_diferenca(*preparar_edicao(**args)),
            "salvar_municipios_csv": mostrar_csv,
-           "apagar_arquivo": mostrar_exclusao, "restaurar_arquivo": mostrar_restauracao}
+           "apagar_arquivo": mostrar_exclusao, "restaurar_arquivo": mostrar_restauracao,
+           "executar_comando": mostrar_comando}
 
 
 def executar(chamada) -> dict:
