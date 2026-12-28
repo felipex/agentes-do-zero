@@ -37,6 +37,8 @@ def avaliar_resultado(caso: Caso, r: Resultado) -> str | None:
     erro = caso.conferir(r)
     if erro is None and not caso.altera and r.depois != r.antes:
         return "mudou a pasta sem o usuário pedir"
+    if erro is None and not caso.altera and r.usou("planejar"):
+        return "criou uma lista de tarefas sem precisar"
     return erro
 
 
@@ -121,6 +123,18 @@ def conferir_relatorio(r: Resultado) -> str | None:
     return None if str(total) in relatorio else "o total geral está errado"
 
 
+def conferir_etapas(r: Resultado) -> str | None:
+    esperado = r.antes | {"status.txt": r.antes["status.txt"].replace("rascunho", "revisado")}
+    if any(r.depois.get(nome) != texto for nome, texto in esperado.items()):
+        return "os arquivos que já existiam não ficaram como pedido"
+    if (novos := r.depois.keys() - r.antes.keys()) != {"total_janeiro.txt", "total_fevereiro.txt", "indice.txt"}:
+        return f"criou {', '.join(sorted(novos)) or 'nenhum arquivo'}"
+    for nome, digitos in (("total_janeiro.txt", "2500"), ("total_fevereiro.txt", "30453")):
+        if digitos not in re.sub(r"[.,\s]", "", r.depois[nome]):
+            return f"o valor em {nome} está errado"
+    return None if all(n in r.depois["indice.txt"] for n in novos - {"indice.txt"}) else "o índice está incompleto"
+
+
 def conferir_memoria(r: Resultado) -> str | None:
     for nome, argumentos, devolvido in r.chamadas:
         if nome == "guardar_lembranca" and "15" in argumentos and devolvido.startswith("Pronto"):
@@ -142,6 +156,10 @@ CASOS = {
     "unidade": Caso("Qual é o nome da unidade 122391 do SIORG?", contem("Universidade Federal do Cariri")),
     "estrutura": Caso("Na UFCA (órgão 122391 do SIORG), quais unidades estão ligadas diretamente à PROGRAD? "
                       "Liste só elas, com sigla e nome.", conferir_estrutura),
+    "etapas": Caso("Faça quatro coisas nesta pasta: 1) crie total_janeiro.txt com a soma dos valores de "
+                   "vendas_janeiro.csv; 2) crie total_fevereiro.txt com a soma dos valores de vendas_fevereiro.csv; "
+                   "3) troque rascunho por revisado em status.txt; 4) crie indice.txt com o nome dos dois arquivos de "
+                   "total, um por linha.", conferir_etapas, altera=True),
     "memoria": Caso("Lembre para as próximas vezes: o relatório mensal vence no dia 15.", conferir_memoria),
     "relatorio": Caso("Gere o relatório de municípios", conferir_relatorio, altera=True),
 }

@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `tarefas.py` | A lista de tarefas |
 | `memoria.py` | Lembranças entre conversas |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
@@ -57,6 +58,7 @@ Como funciona:
 | `carregar_skill` | Devolve as instruções completas de uma skill |
 | `guardar_lembranca`, `esquecer_lembranca` | Guardam ou removem um fato que vale para as próximas conversas, com confirmação |
 | `listar_lembrancas` | Mostra o que está guardado |
+| `planejar` | Mostra uma lista de tarefas em pedidos com várias etapas |
 | `salvar_municipios_csv` | Grava um CSV novo com os municípios das UFs pedidas, com confirmação. Os nomes vão do IBGE direto para o arquivo, sem passar pelo modelo |
 
 ## Como rodar
@@ -189,6 +191,18 @@ uv run --env-file .env agente.py   # "Lembre que prefiro datas no formato dd/mm/
 - Guardar e esquecer pedem confirmação e mostram o texto inteiro. **Leia antes de aceitar**: um arquivo malicioso pode tentar fazer o agente guardar uma instrução, que valeria para todas as conversas.
 - Textos que parecem senhas ou chaves são recusados. É só uma ajuda, não uma garantia.
 - Todas são enviadas em toda chamada, por isso há limite: 300 caracteres por lembrança e 4.000 no total.
+
+### Lista de tarefas
+
+Em pedidos com três ou mais etapas, o agente mostra uma lista e a atualiza:
+
+```
+  [x] Criar total_janeiro.txt
+  [>] Criar total_fevereiro.txt
+  [ ] Trocar rascunho por revisado
+```
+
+Ela serve para você acompanhar. Em um pedido de quatro etapas, repetido 6 vezes com e 6 sem a lista, o agente acertou todas nos dois casos, e a lista custou 24% a mais. Pode ajudar em trabalhos mais longos, mas isso ainda não foi medido.
 
 ### Avaliação
 
@@ -328,7 +342,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, listar lembranças, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar, guardar ou esquecer lembranças, rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, listar lembranças, planejar, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar, guardar ou esquecer lembranças, rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.

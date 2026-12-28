@@ -21,7 +21,7 @@ def test_toda_ferramenta_tem_descricao_funcao_e_regra():
 def test_so_consultas_dispensam_confirmacao():
     livres = {nome for nome, regra in permissoes.REGRAS.items() if regra is Regra.PERMITIR}
     assert livres == {"ler_caminho", "buscar_texto", "listar_municipios", "carregar_skill",
-                      "listar_lembrancas"}
+                      "listar_lembrancas", "planejar"}
     assert set(ferramentas.PREVIAS) == set(permissoes.REGRAS) - livres
 
 

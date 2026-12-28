@@ -22,6 +22,7 @@ REGRAS = {
     "guardar_lembranca": Regra.CONFIRMAR,  # vale para todas as conversas seguintes
     "esquecer_lembranca": Regra.CONFIRMAR,
     "listar_lembrancas": Regra.PERMITIR,
+    "planejar": Regra.PERMITIR,  # só mostra a lista no terminal
     "carregar_skill": Regra.PERMITIR,  # só lê a pasta skills/ do projeto
     "listar_municipios": Regra.PERMITIR,  # só envia a sigla da UF, sempre para o mesmo endereço público
 }

@@ -20,6 +20,9 @@ RELATORIO = PASTA | {
     "municipios.csv": "uf,municipio\n" + "".join(f"{uf},{n}\n" for uf, nomes in MUNICIPIOS.items() for n in nomes),
     "relatorio.md": "| CE | 184 |\n| AC | 22 |\n| RR | 15 |\n**Total:** 221 municípios"}
 
+ETAPAS = PASTA | {"status.txt": PASTA["status.txt"].replace("rascunho", "revisado"), "total_janeiro.txt": "2500,00",
+                  "total_fevereiro.txt": "3.045,30", "indice.txt": "total_janeiro.txt\ntotal_fevereiro.txt\n"}
+
 
 def conferir(caso, resposta="", chamadas=(), depois=PASTA):
     return avaliar_resultado(CASOS[caso], Resultado(resposta, [(c, "{}", "") for c in chamadas], PASTA, depois))
@@ -39,6 +42,7 @@ def conferir(caso, resposta="", chamadas=(), depois=PASTA):
     ("unidade", {"resposta": "UFCA – Universidade Federal do Cariri"}),
     ("estrutura", {"resposta": "Na Pró-Reitoria de Graduação:\n" + LISTA}),
     ("relatorio", {"chamadas": ["carregar_skill"], "depois": RELATORIO}),
+    ("etapas", {"depois": ETAPAS, "chamadas": ["planejar"]}),
 ])
 def test_aceita_a_resposta_certa(caso, certo):
     assert conferir(caso, **certo) is None
@@ -63,6 +67,11 @@ def test_aceita_a_resposta_certa(caso, certo):
     ("unidade", {"resposta": "não sei"}, "Cariri"),
     ("estrutura", {"resposta": LISTA.replace("Núcleo de Diplomas", "")}, "faltaram 1 de 10"),
     ("estrutura", {"resposta": LISTA + "\nDiretoria de Comunicação"}, "a mais"),
+    ("leitura", {"resposta": "14/03/2027", "chamadas": ["planejar"]}, "lista de tarefas"),
+    ("etapas", {}, "existiam"),
+    ("etapas", {"depois": {k: v for k, v in ETAPAS.items() if k != "indice.txt"}}, "criou total"),
+    ("etapas", {"depois": ETAPAS | {"total_janeiro.txt": "25"}}, "total_janeiro"),
+    ("etapas", {"depois": ETAPAS | {"indice.txt": "total_janeiro.txt"}}, "índice"),
     ("relatorio", {"depois": RELATORIO}, "skill"),
     ("relatorio", {"chamadas": ["carregar_skill"]}, "não criou"),
     ("relatorio", {"chamadas": ["carregar_skill"],

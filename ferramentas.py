@@ -14,6 +14,7 @@ from memoria import (esquecer_lembranca, guardar_lembranca, listar_lembrancas, m
                      mostrar_lembranca)
 from permissoes import REGRAS, Regra, autorizar, visivel
 from skills import carregar_skill
+from tarefas import SINAIS, planejar
 
 FERRAMENTAS = [{
     "type": "function",
@@ -178,6 +179,23 @@ FERRAMENTAS = [{
             "additionalProperties": False,
         },
     },
+}, {
+    "type": "function",
+    "function": {
+        "name": "planejar",
+        "description": "Mostra ao usuário uma lista de tarefas. Use só em pedidos com três ou mais etapas de trabalho; "
+                       "nunca em perguntas ou pedidos simples. Envie sempre a lista inteira: no começo e quando "
+                       "terminar etapas. Para economizar passos, chame junto com a ferramenta da próxima etapa.",
+        "parameters": {
+            "type": "object",
+            "properties": {"tarefas": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"texto": {"type": "string", "description": "O que fazer, em poucas palavras"},
+                               "situacao": {"type": "string", "enum": list(SINAIS)}},
+                "required": ["texto", "situacao"]}}},
+            "required": ["tarefas"],
+        },
+    },
 }]
 
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
@@ -186,7 +204,7 @@ FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv,
            "apagar_arquivo": apagar_arquivo, "restaurar_arquivo": restaurar_arquivo,
            "executar_comando": executar_comando, "carregar_skill": carregar_skill, "guardar_lembranca": guardar_lembranca,
-           "esquecer_lembranca": esquecer_lembranca, "listar_lembrancas": listar_lembrancas}
+           "esquecer_lembranca": esquecer_lembranca, "listar_lembrancas": listar_lembrancas, "planejar": planejar}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
