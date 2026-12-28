@@ -8,7 +8,7 @@ Cada skill é uma pasta com um SKILL.md, que começa com um cabeçalho:
 
 Ela pode ter também arquivos de consulta, em referencias/ e modelos/, e programas próprios, em scripts/. Um script roda
 FORA dos bloqueios de seguranca/pasta.py: como um servidor MCP local, ele pode abrir qualquer arquivo seu. Só ponha aqui
-os que você leu. Veja docs/16-skills-com-scripts.md.
+os que você leu. Veja docs/09-rules-e-skills.md e docs/16-skills-com-scripts.md.
 """
 import os
 import re

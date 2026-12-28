@@ -1,6 +1,7 @@
 """Streaming: a resposta chega em pedaços. Mostra o texto na hora e monta a resposta completa para o loop.
 
 O loop recebe o mesmo formato de uma resposta comum. O uso e o custo só vêm no último pedaço.
+Veja docs/15-uso-diario.md.
 """
 from types import SimpleNamespace
 
@@ -80,7 +81,7 @@ def receber(pedacos, tela: Tela | None = None):
             tela.terminar()
     if base is None:
         return SimpleNamespace(choices=[], usage=uso, error=erro or "resposta vazia")
-    for campo in ("tool_calls", "reasoning_details"):
+    for campo in ("tool_calls", "reasoning_details"):  # `juntar` os guarda por index; aqui viram listas, em ordem
         if campo in mensagem:
             mensagem[campo] = [mensagem[campo][indice] for indice in sorted(mensagem[campo])]
     # Sem o motivo do fim, a resposta foi interrompida: "length" faz o loop tratá-la como incompleta.

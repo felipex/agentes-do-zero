@@ -1,6 +1,7 @@
 """A lista de tarefas que o modelo mantém em pedidos longos.
 
 A lista inteira vem em cada chamada e fica no histórico, então nada é guardado aqui: a ferramenta só confere e mostra.
+Veja docs/14-tarefas-e-hooks.md.
 """
 from seguranca.permissoes import visivel
 

@@ -3,6 +3,7 @@
 `responder` trata um pedido e não sabe como ele chegou. `main` é a entrada local: um JSON por linha na entrada padrão,
 uma resposta por linha na saída padrão. A entrada web fica em siorg_web.py e usa o mesmo `responder`.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
+Veja docs/11-servidor-mcp.md.
 """
 import json
 import sys

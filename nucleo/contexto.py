@@ -1,7 +1,7 @@
 """O tamanho do histórico: tudo o que está nele é reenviado, e cobrado, a cada chamada.
 
 Quando ele passa do limite, a parte antiga é trocada por um resumo feito pelo modelo. Se isso não der certo, só os
-resultados antigos de ferramentas são descartados.
+resultados antigos de ferramentas são descartados. Veja docs/05-conversa.md e docs/13-resumo-e-memoria.md.
 """
 import json
 
@@ -28,8 +28,8 @@ def tamanho(mensagem: dict) -> int:
 def achar_corte(mensagens: list[dict]) -> int:
     """O índice da primeira mensagem recente, que será mantida inteira.
 
-    Nunca separa um pedido de ferramenta dos resultados dele, porque a API rejeitaria o histórico. O último grupo é sempre
-    mantido, seja qual for o tamanho.
+    Nunca separa um pedido de ferramenta dos resultados dele: conforme o modelo, a API recusaria o histórico, ou ele
+    responderia vazio ou inventaria o resultado. O último grupo é sempre mantido, seja qual for o tamanho.
     """
     corte, soma = len(mensagens), 0
     for i in range(len(mensagens) - 1, 0, -1):  # 0 é o prompt de sistema
@@ -107,7 +107,7 @@ def avisar_descarte(trocados: int, uso: Uso) -> None:
 def reduzir_contexto(mensagens: list[dict]) -> int:
     """Troca os resultados de ferramentas por um aviso curto e devolve quantos trocou.
 
-    Perguntas e respostas ficam. As mensagens também ficam, porque a API exige um resultado para cada chamada.
+    Perguntas e respostas ficam. As mensagens também ficam, só com outro texto: todo pedido precisa ter um resultado.
     """
     trocados = 0
     for mensagem in mensagens:

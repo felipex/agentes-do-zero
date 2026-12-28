@@ -1,4 +1,4 @@
-"""Consulta à API pública do IBGE, que não precisa de chave."""
+"""Consulta à API pública do IBGE, que não precisa de chave. Veja docs/07-internet.md."""
 import csv
 import io
 import json

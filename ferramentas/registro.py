@@ -1,4 +1,7 @@
-"""O registro das ferramentas: o que o modelo vê (descrição), qual função roda e como ela é executada."""
+"""O registro das ferramentas: o que o modelo vê (descrição), qual função roda e como ela é executada.
+
+Veja docs/04-mais-ferramentas.md.
+"""
 import json
 
 from extensoes import cliente_mcp
@@ -244,7 +247,7 @@ PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(*
 
 
 conexoes: list[Servidor] = []
-regras_mcp: set[str] = set()  # as que não foram definidas em seguranca/permissoes.py
+regras_mcp: set[str] = set()  # as criadas ao conectar, para desfazer depois; as de seguranca/permissoes.py ficam
 
 
 def conectar_mcp() -> None:

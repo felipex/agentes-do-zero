@@ -1,4 +1,7 @@
-"""O loop: o modelo decide, o código executa, o resultado volta para o modelo. É o centro do projeto."""
+"""O loop: o modelo decide, o código executa, o resultado volta para o modelo. É o centro do projeto.
+
+Veja docs/01-o-loop.md.
+"""
 import os
 
 from openai import APIConnectionError, APIError, APIStatusError, OpenAI
@@ -68,6 +71,6 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None,
         if motivo := verificar_orcamento(uso):  # antes de executar a ferramenta e pagar outra chamada
             return motivo
         resultados = [executar(c) for c in mensagem.tool_calls]
-        # Só entram juntos: um pedido sem resultado (Ctrl+C no meio) invalidaria o histórico.
+        # Só entram juntos: um pedido sem resultado (Ctrl+C no meio) estragaria o histórico para as próximas chamadas.
         mensagens += [mensagem.model_dump(exclude_none=True), *resultados]  # preserva também o raciocínio
     return f"Parei no limite de {config.MAX_PASSOS} passos."

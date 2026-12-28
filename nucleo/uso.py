@@ -1,4 +1,4 @@
-"""O medidor: quanto contexto foi enviado e quanto custou."""
+"""O medidor: quanto contexto foi enviado e quanto custou. Veja docs/02-custo.md."""
 from dataclasses import dataclass
 
 import config
@@ -62,7 +62,7 @@ def mostrar_painel(uso: Uso, passo: int) -> None:
 
 def verificar_orcamento(uso: Uso) -> str | None:
     """Devolve o motivo para parar, ou None se o loop pode continuar."""
-    if uso.custo is None:
+    if uso.custo is None:  # sem saber quanto custa, o limite não protegeria
         return "Parei: o provedor não informou o custo. Defina PRECO_ENTRADA e PRECO_SAIDA no config.py para estimá-lo."
     if uso.total_custo >= config.MAX_CUSTO:
         return f"Parei: a sessão atingiu o limite de gasto de US$ {config.MAX_CUSTO}."

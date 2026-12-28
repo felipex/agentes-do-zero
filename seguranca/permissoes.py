@@ -1,4 +1,7 @@
-"""O modelo pede, o harness decide: cada ferramenta tem uma regra, e sem regra ela não roda."""
+"""O modelo pede, o harness decide: cada ferramenta tem uma regra, e sem regra ela não roda.
+
+Veja docs/03-primeiros-guardrails.md.
+"""
 import sys
 from collections.abc import Callable
 from enum import Enum

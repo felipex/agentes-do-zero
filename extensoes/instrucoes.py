@@ -1,6 +1,7 @@
 """O prompt de sistema: o texto do config, as skills disponíveis, as lembranças e as rules.
 
-Rules são instruções do projeto, lidas do AGENTS.md da pasta. O arquivo é texto de fora: influencia o modelo, mas não muda permissões, que ficam no código.
+Rules são instruções do projeto, lidas do AGENTS.md da pasta. O arquivo é texto de fora: influencia o modelo, mas não
+muda permissões, que ficam no código. Veja docs/09-rules-e-skills.md.
 """
 import config
 from extensoes.memoria import resumir_lembrancas

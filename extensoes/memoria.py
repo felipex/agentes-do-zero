@@ -1,14 +1,15 @@
 """Lembranças entre conversas: fatos curtos que o usuário confirmou guardar, um por linha, em um arquivo de texto.
 
 É uma memória só, para qualquer pasta. O usuário pode ler e editar o arquivo (config.MEMORIA); o agente só o altera por
-aqui, com confirmação, porque o que entra nele vale para todas as conversas seguintes.
+aqui, com confirmação, porque o que entra nele vale para todas as conversas seguintes. Veja docs/13-resumo-e-memoria.md.
 """
 import re
 
 import config
 from ferramentas.escrita import registrar
 
-# Uma rede de segurança, não uma garantia: quem decide é o usuário, que vê o texto inteiro antes de confirmar.
+# Acha "senha: x" e parecidos, ou uma sequência longa que misture letras e números, como a de uma chave. É uma rede de
+# segurança, não uma garantia: quem decide é o usuário, que vê o texto inteiro antes de confirmar.
 SEGREDO = re.compile(r"\b(senha|password|token|secret|segredo|chave|api[ _-]?key)\b[^:=]{0,30}(:|=|\bé\b)\s*\S"
                      r"|(?=[\w-]*[0-9])(?=[\w-]*[A-Za-z])[\w-]{24,}", re.IGNORECASE)
 

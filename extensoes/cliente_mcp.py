@@ -4,6 +4,7 @@ Com um servidor local, cada mensagem é um JSON por linha, pela entrada e saída
 pedido é um POST (`ServidorWeb`), com uma chave se ele exigir; respostas aos poucos (SSE), login por OAuth e
 x-mcp-header não são suportados. Só fala a versão 2026-07-28 do protocolo, sem sessão: todo pedido leva a versão.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
+Veja docs/10-cliente-mcp.md e, para a parte web, docs/11-servidor-mcp.md.
 """
 import itertools
 import json
@@ -38,7 +39,9 @@ class Permitido(NamedTuple):
 
 
 # Os únicos servidores que o agente usa. Um servidor local é um programa com acesso à sua máquina, fora dos bloqueios de
-# seguranca/pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
+# seguranca/pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente aqueles em que você confia, com
+# a versão fixa, para que uma atualização não troque o programa sem você saber. O nome aparece nas ferramentas:
+# mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None, confiavel=True),
     "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: servidores_mcp/siorg_web.py
@@ -57,11 +60,11 @@ META = {
     "io.modelcontextprotocol/clientInfo": {"name": "agentes-do-zero", "version": "0.1.0"},
     "io.modelcontextprotocol/clientCapabilities": {},
 }
-# O servidor recebe só isto do ambiente: nem a LLM_API_KEY nem outros segredos que estejam nele.
+# Um servidor local recebe só isto do ambiente: nem a LLM_API_KEY nem outros segredos. Vale também para scripts de skills.
 AMBIENTE = ("PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "TMPDIR")
 
 
-MAX_BYTES_WEB = 5_000_000
+MAX_BYTES_WEB = 5_000_000  # de uma resposta; sem limite, um servidor poderia encher a memória
 
 
 class ErroMCP(RuntimeError):
@@ -69,7 +72,7 @@ class ErroMCP(RuntimeError):
 
 
 class SemAcesso(ErroMCP):
-    """Fora do ar, chave recusada ou pedidos demais: não tem a ver com a versão do protocolo."""
+    """Fora do ar, chave recusada ou pedidos demais. Separado para `listar` não culpar a versão do protocolo."""
 
 
 class Servidor:

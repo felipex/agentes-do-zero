@@ -3,6 +3,7 @@
 Lê um pedido JSON por linha na entrada padrão e escreve uma resposta por linha na saída padrão. Nada mais pode ir para
 a saída padrão; mensagens de depuração vão para sys.stderr.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
+Veja docs/10-cliente-mcp.md.
 """
 import json
 import sys

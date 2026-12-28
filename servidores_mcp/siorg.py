@@ -5,6 +5,7 @@ consulta por vez de cada IP e devolve HTTP 200 também nos erros, como o de unid
 Para testar sozinha:
     python servidores_mcp/siorg.py consultar_unidade 122391
     python servidores_mcp/siorg.py listar_unidades 122391
+Veja docs/11-servidor-mcp.md.
 """
 import json
 import re

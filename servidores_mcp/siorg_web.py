@@ -5,6 +5,7 @@ Só atende quem envia a chave: "Authorization: Bearer <chave>". Ela vem de SIORG
 Atende apenas este computador (127.0.0.1). Para publicar, falta HTTPS.
     uv run --env-file .env.siorg servidores_mcp/siorg_web.py          # Ctrl+C encerra
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
+Veja docs/11-servidor-mcp.md.
 """
 import base64
 import hmac

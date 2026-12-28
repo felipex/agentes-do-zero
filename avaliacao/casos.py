@@ -1,7 +1,7 @@
 """As perguntas da avaliação e como conferir cada resposta.
 
 Cada conferência recebe um Resultado e devolve o que está errado, ou None se está certo. Elas são código, não opinião:
-por isso as perguntas têm resposta exata.
+por isso as perguntas têm resposta exata. Veja docs/12-avaliacao.md.
 """
 import csv
 import json

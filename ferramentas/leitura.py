@@ -1,4 +1,4 @@
-"""Ferramentas que só leem: listar, ler e buscar."""
+"""Ferramentas que só leem: listar, ler e buscar. Veja docs/04-mais-ferramentas.md."""
 import config
 from seguranca import pasta
 from seguranca.pasta import resolver

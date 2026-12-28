@@ -4,6 +4,7 @@ Chama a API de verdade e gasta créditos, até --limite.
     uv run --env-file .env avaliar.py                                     # os MODELOS abaixo, 3 rodadas
     uv run --env-file .env avaliar.py --modelos X --casos soma --rodadas 1
     uv run --env-file .env avaliar.py --casos dificeis
+Veja docs/12-avaliacao.md.
 """
 import argparse
 import contextlib

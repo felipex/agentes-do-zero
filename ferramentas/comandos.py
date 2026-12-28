@@ -1,4 +1,7 @@
-"""Os comandos que o agente pode rodar. Ele escolhe um pelo nome; não escreve comandos nem acrescenta argumentos."""
+"""Os comandos que o agente pode rodar. Ele escolhe um pelo nome; não escreve comandos nem acrescenta argumentos.
+
+Veja docs/08-apagar-e-rodar-comandos.md.
+"""
 import os
 import shlex
 import signal
@@ -39,7 +42,7 @@ def mostrar_comando(nome: str) -> str:
 def executar_comando(nome: str) -> str:
     comando = preparar_comando(nome)
     chaves = {"LLM_API_KEY", *(permitido.chave for permitido in cliente_mcp.SERVIDORES.values())}
-    ambiente = {k: v for k, v in os.environ.items() if k not in chaves}  # a saída vai para o modelo
+    ambiente = {k: v for k, v in os.environ.items() if k not in chaves}  # sem elas: a saída vai para o modelo
     return rodar(f"executar_comando:{nome}", pasta.PASTA, comando.argumentos, ambiente)
 
 

@@ -1,7 +1,7 @@
 """Hooks: código que roda sempre antes ou depois de uma ferramenta, sem depender de o modelo lembrar.
 
 São definidos aqui, por você. Nem o modelo nem o AGENTS.md podem criá-los ou desligá-los. Eles não substituem as
-permissões: uma ação que passa pelos hooks ainda pede confirmação.
+permissões: uma ação que passa pelos hooks ainda segue a regra dela. Veja docs/14-tarefas-e-hooks.md.
 """
 import ast
 import copy
@@ -24,6 +24,7 @@ class Hook(NamedTuple):
 def recusar_segredos(ferramenta: str, argumentos: dict) -> str | None:
     """Impede gravar em um arquivo comum algo com o formato de uma chave de acesso."""
     texto = argumentos.get("conteudo") or argumentos.get("novo") or ""
+    # Começos de chaves da OpenAI e do OpenRouter, do GitHub e da AWS. Outros formatos passam: é uma ajuda, não garantia.
     if re.search(r"\b(sk-|ghp_|github_pat_|AKIA)[A-Za-z0-9_-]{16,}|-----BEGIN [A-Z ]*PRIVATE KEY-----", texto):
         return "o texto parece conter uma chave de acesso, que não deve ser gravada em arquivo"
     return None

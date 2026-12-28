@@ -1,6 +1,7 @@
 """Conversas salvas, para continuar em outra execução. Cada uma é um arquivo JSON em config.PASTA_CONVERSAS.
 
-Os arquivos podem conter o que foi lido da pasta do usuário: ficam fora do git, e só o dono do computador pode abri-los.
+Os arquivos podem conter o que foi lido da pasta do usuário: ficam fora do git, e só o seu usuário do sistema pode
+abri-los. Veja docs/15-uso-diario.md.
 """
 import json
 import os

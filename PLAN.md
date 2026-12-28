@@ -4,10 +4,7 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. As exceções, a pedido do usuário, foram a skill `conferir-planilha`, com script próprio, e a comparação da mesma tarefa em três modos. A primeira versão do guia está completa, com 17 capítulos (veja `docs/README.md`). Falta:
-
-1. a revisão geral do guia com o usuário;
-2. rever os comentários do código, para que expliquem o porquê e apontem para o capítulo certo.
+Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. As exceções, a pedido do usuário, foram a skill `conferir-planilha`, com script próprio, e a comparação da mesma tarefa em três modos. A primeira versão do guia está completa, com 17 capítulos (veja `docs/README.md`). Falta a revisão geral do guia com o usuário.
 
 **Ideia guardada:** um filtro em `listar_municipios` ("começa com", "termina com", "contém"). Na avaliação, os três modelos erraram ao filtrar uma lista de 184 nomes sem essa ajuda.
 

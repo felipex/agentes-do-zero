@@ -1,4 +1,7 @@
-"""O gasto da chave da API, somando tudo o que a usa. O painel de cada resposta mostra só a sessão atual."""
+"""O gasto da chave da API, somando tudo o que a usa. O painel de cada resposta mostra só a sessão atual.
+
+Veja docs/15-uso-diario.md.
+"""
 import os
 from urllib.parse import urlsplit
 

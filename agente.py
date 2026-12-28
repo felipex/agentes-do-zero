@@ -1,6 +1,7 @@
 """O programa: a linha de comando e a conversa no terminal. O loop do agente fica em nucleo/loop.py.
 
 Requer LLM_API_KEY no ambiente. O provedor e o modelo ficam em config.py.
+Veja docs/05-conversa.md e docs/15-uso-diario.md.
 """
 import argparse
 import os

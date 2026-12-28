@@ -1,6 +1,7 @@
 """Ferramentas que gravam arquivos, e o log de toda alteração.
 
 As funções preparar_* validam sem gravar; as mostrar_* montam o que o usuário vê antes de confirmar.
+A gravação prepara tudo de novo com a mesma função, para gravar o que foi aprovado. Veja docs/06-criar-e-editar.md.
 """
 import difflib
 import json

@@ -1,4 +1,7 @@
-"""Apagar sem excluir: o arquivo vai para uma pasta oculta e pode ser restaurado."""
+"""Apagar sem excluir: o arquivo vai para uma pasta oculta e pode ser restaurado.
+
+Veja docs/08-apagar-e-rodar-comandos.md.
+"""
 from datetime import datetime
 from pathlib import Path
 
