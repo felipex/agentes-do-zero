@@ -225,6 +225,6 @@ def test_argumento_fixo_fica_escondido_e_nao_pode_ser_trocado(pasta, conectar, c
 
 def test_servidores_de_terceiros_tem_versao_fixa_e_lista_de_ferramentas():
     for nome, permitido in cliente_mcp.SERVIDORES.items():
-        if nome != "exemplo":
+        if nome not in ("exemplo", "siorg_mcp"):  # os nossos
             assert permitido.ferramentas, nome
             assert any("@" in parte for parte in permitido.comando), nome

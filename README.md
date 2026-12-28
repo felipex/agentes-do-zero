@@ -26,6 +26,8 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
 | `cliente_mcp.py` | Cliente MCP e a lista de servidores permitidos |
 | `servidores_mcp/exemplo.py` | Um servidor MCP mínimo, para estudo |
+| `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
+| `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
 | `contexto.py` | Redução do histórico quando ele fica grande |
@@ -110,11 +112,12 @@ description: O que a skill faz e quando usar
 
 ### MCP
 
-MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são dois:
+MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são três:
 
 | Servidor | O que oferece |
 | --- | --- |
-| `exemplo` | O nosso: soma números e diz a data de hoje |
+| `exemplo` | Nosso, para estudo: soma números e diz a data de hoje |
+| `siorg_mcp` | Nosso, em construção: recebe um código e devolve um texto, por enquanto provisório |
 | `git` | O [`mcp-server-git`](https://github.com/modelcontextprotocol/servers/tree/main/src/git), do projeto oficial do MCP: histórico, commits e diferenças deste repositório, só para leitura. É baixado pelo `uvx` no primeiro uso |
 
 ```bash

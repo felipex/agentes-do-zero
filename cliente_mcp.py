@@ -32,6 +32,7 @@ class Permitido(NamedTuple):
 # pasta.py: só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
+    "siorg_mcp": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")], None),
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
                      ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",
