@@ -7,16 +7,22 @@ import pytest
 from openai.types.chat import ChatCompletion
 
 import agente
+import cliente_mcp
 import config
 import ferramentas
 import ibge
+
+sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))  # os servidores não fazem parte do projeto
+import siorg  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def ambiente_isolado(monkeypatch, tmp_path):
     """Chave falsa, endereço local sem servidor e limites fixos, seja qual for o config.py."""
     ibge.buscar_municipios.cache_clear()
-    monkeypatch.setattr(ibge, "urlopen", lambda *_, **__: pytest.fail("teste tentou acessar a internet"))
+    siorg.GUARDADAS.clear()
+    for modulo in (ibge, siorg):
+        monkeypatch.setattr(modulo, "urlopen", lambda *_, **__: pytest.fail("teste tentou acessar a internet"))
     monkeypatch.setenv("LLM_API_KEY", "chave-falsa")
     monkeypatch.setenv("SIORG_MCP_CHAVE", "chave-siorg-falsa-com-mais-de-32-caracteres")
     monkeypatch.setattr(config, "BASE_URL", "http://127.0.0.1:1")

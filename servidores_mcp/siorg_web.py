@@ -2,15 +2,18 @@
 
 O protocolo e as ferramentas são os mesmos da entrada local: só muda como o pedido chega. Cada pedido é um POST em /mcp.
 Só atende quem envia a chave: "Authorization: Bearer <chave>". Ela vem de SIORG_MCP_CHAVE, no ambiente.
-Atende apenas este computador (127.0.0.1). Para publicar, faltam limite de uso e HTTPS.
+Atende apenas este computador (127.0.0.1). Para publicar, falta HTTPS.
     uv run --env-file .env.siorg servidores_mcp/siorg_web.py          # Ctrl+C encerra
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
 """
 import base64
 import hmac
 import json
+import math
 import os
+import threading
 import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from siorg_mcp import responder
@@ -18,6 +21,7 @@ from siorg_mcp import responder
 PORTA = 8765
 CAMINHO = "/mcp"
 MIN_CHAVE = 32  # caracteres; uma chave curta poderia ser descoberta por tentativas
+MAX_POR_MINUTO = 60  # pedidos; o agente faz 2 ao abrir e 1 a cada consulta
 MAX_BYTES = 100_000  # um pedido normal tem cerca de 300
 # Código de erro do protocolo: status HTTP. Os outros erros respondem 200, com o erro no JSON.
 STATUS = {-32700: 400, -32600: 400, -32020: 400, -32022: 400, -32601: 404}
@@ -57,6 +61,26 @@ def conferir_cabecalhos(cabecalhos, corpo: str) -> str | None:
     return None
 
 
+class Limite:
+    """No máximo `maximo` pedidos em qualquer intervalo de `janela` segundos."""
+
+    def __init__(self, maximo: int, janela: float = 60):
+        self.maximo, self.janela = maximo, janela
+        self.aceitos: deque[float] = deque()  # quando cada um chegou
+        self.trava = threading.Lock()  # cada pedido é atendido em uma thread
+
+    def pedir(self) -> int:
+        """0 se o pedido foi aceito; senão, quantos segundos esperar. Os recusados não contam."""
+        with self.trava:
+            agora = time.monotonic()
+            while self.aceitos and self.aceitos[0] <= agora - self.janela:
+                self.aceitos.popleft()
+            if len(self.aceitos) >= self.maximo:
+                return max(1, math.ceil(self.aceitos[0] + self.janela - agora))
+            self.aceitos.append(agora)
+            return 0
+
+
 def descrever_chamada(corpo: str, resposta: str) -> str:
     """O que mostrar na tela: quem chamou, o que pediu e o que recebeu."""
     try:
@@ -93,6 +117,10 @@ class Entrada(BaseHTTPRequestHandler):
             return self.enviar(404)
         if not self.tem_acesso():  # antes de ler o corpo: de quem não tem a chave, não aproveita nada
             return self.enviar(401, erro(-32600, "Chave ausente ou inválida"))
+        # Depois da chave: assim, quem não a tem não consegue gastar o limite de quem tem.
+        if espera := self.server.limite.pedir():
+            aviso = f"Limite de {self.server.limite.maximo} pedidos por minuto; tente de novo em {espera} segundos"
+            return self.enviar(429, erro(-32000, aviso), {"Retry-After": str(espera)})
         if self.headers.get_content_type() != "application/json":
             return self.enviar(415, erro(-32600, "Use Content-Type: application/json"))
         tamanho = self.headers.get("Content-Length", "")
@@ -123,7 +151,7 @@ class Entrada(BaseHTTPRequestHandler):
         """Uma linha na tela por pedido atendido; quem chama é o próprio http.server."""
         print(f"{time.strftime('%H:%M:%S')} HTTP {int(code)} {self.detalhe or ascii(self.requestline)[:200]}", flush=True)
 
-    def enviar(self, status: int, corpo: str = "") -> None:
+    def enviar(self, status: int, corpo: str = "", cabecalhos: dict[str, str] = {}) -> None:
         dados = corpo.encode()
         self.send_response(status)
         if dados:
@@ -132,6 +160,8 @@ class Entrada(BaseHTTPRequestHandler):
             self.send_header("WWW-Authenticate", "Bearer")
         if status == 405:
             self.send_header("Allow", "POST")
+        for nome, valor in cabecalhos.items():
+            self.send_header(nome, valor)
         self.send_header("Content-Length", str(len(dados)))
         self.end_headers()
         self.wfile.write(dados)
@@ -141,7 +171,7 @@ def criar_servidor(chave: str, porta: int = PORTA) -> ThreadingHTTPServer:
     if len(chave) < MIN_CHAVE:  # sem chave, não abre: é melhor do que abrir para todos por engano
         raise ValueError(f"defina SIORG_MCP_CHAVE com pelo menos {MIN_CHAVE} caracteres (veja o README)")
     servidor = ThreadingHTTPServer(("127.0.0.1", porta), Entrada)  # atende cada pedido em uma thread
-    servidor.chave = chave
+    servidor.chave, servidor.limite = chave, Limite(MAX_POR_MINUTO)
     return servidor
 
 

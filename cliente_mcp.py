@@ -69,7 +69,7 @@ class ErroMCP(RuntimeError):
 
 
 class SemAcesso(ErroMCP):
-    """Fora do ar ou chave recusada: não tem a ver com a versão do protocolo."""
+    """Fora do ar, chave recusada ou pedidos demais: não tem a ver com a versão do protocolo."""
 
 
 class Servidor:
@@ -220,6 +220,10 @@ class ServidorWeb(Servidor):
             raise SemAcesso(f"o servidor {self.nome} não está no ar em {self.permitido.acesso}") from None
         if resposta.status in (401, 403):
             raise SemAcesso(f"o servidor {self.nome} recusou o acesso (HTTP {resposta.status}); confira a chave")
+        if resposta.status == 429:
+            espera = resposta.headers.get("Retry-After", "")
+            quando = f"em {espera} segundos" if re.fullmatch(r"[0-9]{1,5}", espera) else "mais tarde"
+            raise SemAcesso(f"o servidor {self.nome} recebeu pedidos demais; tente de novo {quando}")
         with suppress(ValueError, RecursionError):
             mensagem = json.loads(dados)
             if isinstance(mensagem, dict) and ("error" in mensagem or mensagem.get("id") == pedido["id"]):

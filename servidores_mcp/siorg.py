@@ -10,6 +10,7 @@ import json
 import re
 import sys
 import threading
+import time
 from http.client import HTTPException
 from urllib.request import urlopen
 
@@ -18,6 +19,10 @@ TEMPO_LIMITE = 15  # segundos; menor que o do cliente, para que ele receba o nos
 MAX_BYTES = 10_000_000  # a estrutura da AGU, com 1.222 unidades, tem 1,2 milhão
 FILA = threading.Lock()  # na versão web chegam pedidos ao mesmo tempo, e a API só aceita um por vez
 ESPERA_NA_FILA = 10  # segundos
+# Respostas guardadas na memória, para que uma consulta repetida não ocupe a fila. Endereço: (quando vence, resposta).
+GUARDADAS: dict[str, tuple[float, str]] = {}
+VALIDADE = 3600  # segundos; a estrutura dos órgãos muda pouco
+MAX_GUARDADAS = 200  # a da AGU ocupa 80 mil caracteres
 
 
 def consultar_unidade(codigo: str) -> str:
@@ -47,18 +52,37 @@ def extrair_codigo(endereco: str | None) -> str:
     return endereco.rsplit("/", 1)[-1] if endereco else "-"
 
 
+def buscar_guardada(endereco: str) -> str | None:
+    vence, resposta = GUARDADAS.get(endereco, (0, None))
+    return resposta if time.monotonic() < vence else None
+
+
+def guardar(endereco: str, resposta: str) -> str:
+    """Só é chamada por quem está com a FILA, então não há duas alterações ao mesmo tempo."""
+    GUARDADAS.pop(endereco, None)  # para voltar ao fim da ordem
+    if len(GUARDADAS) >= MAX_GUARDADAS:
+        del GUARDADAS[next(iter(GUARDADAS))]  # a mais antiga
+    GUARDADAS[endereco] = (time.monotonic() + VALIDADE, resposta)
+    return resposta
+
+
 def consultar(caminho: str, codigo: str, montar) -> str:
     # O código pode vir de qualquer um e vai para o endereço: só algarismos impedem consultar outra página.
     # [0-9], e não \d, que aceitaria algarismos de outros alfabetos.
     if not isinstance(codigo, str) or not re.fullmatch(r"[0-9]{1,10}", codigo):
         raise ValueError("o código precisa ter de 1 a 10 algarismos")
+    endereco = API + caminho.format(codigo)
+    if (guardada := buscar_guardada(endereco)) is not None:
+        return guardada
     if not FILA.acquire(timeout=ESPERA_NA_FILA):
         raise RuntimeError("o servidor está ocupado com outras consultas; tente de novo em alguns segundos")
     try:
-        with urlopen(API + caminho.format(codigo), timeout=TEMPO_LIMITE) as resposta:
+        if (guardada := buscar_guardada(endereco)) is not None:  # outro pedido igual pode ter chegado antes na fila
+            return guardada
+        with urlopen(endereco, timeout=TEMPO_LIMITE) as resposta:
             dados = json.loads(resposta.read(MAX_BYTES))
         if dados["servico"]["codigoErro"] == 0:
-            return montar(dados)
+            return guardar(endereco, montar(dados))  # erros não são guardados: podem ser passageiros
         motivo = str(dados["servico"]["mensagem"])
     except (OSError, HTTPException, ValueError, KeyError, TypeError, AttributeError) as erro:
         print(f"siorg: {erro!r}", file=sys.stderr)  # o detalhe fica aqui; quem chamou recebe só o aviso

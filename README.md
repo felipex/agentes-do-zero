@@ -147,6 +147,8 @@ Abra o servidor antes do agente:
 uv run --env-file .env.siorg servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
 ```
 
+O servidor aceita até 60 pedidos por minuto e guarda cada resposta por uma hora, na memória. Uma consulta repetida sai na hora, sem ir à API do SIORG; por isso, uma mudança feita no SIORG pode demorar até uma hora para aparecer. Reiniciar o servidor apaga as respostas guardadas.
+
 São dois arquivos para que o servidor não receba também a `LLM_API_KEY`. Para trocar a chave, apague a linha `SIORG_MCP_CHAVE` do `.env`, repita o comando e reinicie os dois.
 
 Cada chamada recebida aparece nesse terminal: quem chamou, a ferramenta, o código, o resultado e o tempo. As do agente têm `cliente='agentes-do-zero'`. Se o servidor não estiver aberto, o agente avisa e segue sem ele; depois de abri-lo, inicie o agente de novo.
@@ -162,7 +164,7 @@ curl http://127.0.0.1:8765/mcp -H "Authorization: Bearer $SIORG_MCP_CHAVE" -H 'C
 
 Para usar a versão local, que o próprio agente inicia, troque o endereço em `SERVIDORES` por `[sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")]`.
 
-Não o publique na internet como está: faltam limite de uso e HTTPS.
+Não o publique na internet como está: falta HTTPS.
 
 ### Criar e editar arquivos
 

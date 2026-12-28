@@ -7,13 +7,12 @@ import pytest
 
 import cliente_mcp
 import ferramentas
+import siorg as logica
+import siorg_mcp
 
 # A entrada local; a web, que o agente usa, está em test_siorg_web.py.
 SIORG = cliente_mcp.Permitido([sys.executable, str(cliente_mcp.RAIZ / "servidores_mcp" / "siorg_mcp.py")], None)
 CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
-sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
-import siorg as logica  # noqa: E402
-import siorg_mcp  # noqa: E402
 
 # O bloqueio de internet do conftest não vale para o servidor iniciado como programa: nele, só use códigos inválidos.
 META = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
@@ -145,3 +144,37 @@ def test_pedido_ruim_recebe_erro_e_nao_derruba_o_servidor():
 
 def test_notificacao_nao_tem_resposta():
     assert enviar({"jsonrpc": "2.0", "method": "notifications/cancelled"}) == []
+
+
+def test_consulta_repetida_usa_a_resposta_guardada(api, monkeypatch):
+    enderecos = api(unidade("UFCA", "Universidade"))
+    assert logica.consultar_unidade("1") == logica.consultar_unidade("1") == "UFCA - Universidade"
+    assert len(enderecos) == 1
+    logica.consultar_unidade("2")
+    assert len(enderecos) == 2
+    monkeypatch.setattr(logica, "GUARDADAS", {e: (0, r) for e, (_, r) in logica.GUARDADAS.items()})  # venceram
+    logica.consultar_unidade("1")
+    assert len(enderecos) == 3
+
+
+def test_erro_nao_e_guardado(api):
+    api(TimeoutError())
+    with pytest.raises(RuntimeError):
+        logica.consultar_unidade("1")
+    api({"servico": {"codigoErro": 119, "mensagem": "ocupada"}, "unidade": None})
+    with pytest.raises(ValueError):
+        logica.consultar_unidade("1")
+    api(unidade("UFCA", "Universidade"))
+    assert logica.consultar_unidade("1") == "UFCA - Universidade"
+
+
+def test_guarda_um_numero_limitado_de_respostas(api, monkeypatch):
+    monkeypatch.setattr(logica, "MAX_GUARDADAS", 2)
+    enderecos = api(unidade("X", "Y"))
+    for codigo in ("1", "2", "3"):
+        logica.consultar_unidade(codigo)
+    assert len(logica.GUARDADAS) == 2
+    logica.consultar_unidade("3")
+    assert len(enderecos) == 3
+    logica.consultar_unidade("1")  # a mais antiga saiu
+    assert len(enderecos) == 4

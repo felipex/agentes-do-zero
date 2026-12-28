@@ -1,7 +1,6 @@
 """O nosso cliente falando com servidores na web. Todos rodam neste computador, dentro do próprio teste."""
 import io
 import json
-import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,11 +10,9 @@ import pytest
 import cliente_mcp
 import config
 import ferramentas
+import siorg
+import siorg_web
 from cliente_mcp import Permitido
-
-sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
-import siorg  # noqa: E402
-import siorg_web  # noqa: E402
 
 UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Universidade Federal do Cariri"}}
 CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
@@ -192,3 +189,10 @@ def test_a_chave_nao_sai_do_computador_sem_https(monkeypatch, endereco):
     monkeypatch.setattr(cliente_mcp, "build_opener", lambda *_: pytest.fail("tentou enviar"))
     with pytest.raises(cliente_mcp.ErroMCP, match="https"):
         cliente_mcp.abrir("x", Permitido(endereco, None, chave="SIORG_MCP_CHAVE")).pedir("tools/list")
+
+
+@pytest.mark.parametrize("espera, quando", [("17", "em 17 segundos"), ("x\x1b[2J", "mais tarde"), (None, "mais tarde")])
+def test_pedidos_demais(no_ar, espera, quando):
+    cabecalhos = {"Retry-After": espera} if espera else {}
+    with pytest.raises(cliente_mcp.SemAcesso, match=f"pedidos demais; tente de novo {quando}$"):
+        pedir(no_ar(falso(lambda e, p: enviar(e, 429, **cabecalhos))))

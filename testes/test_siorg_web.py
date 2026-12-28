@@ -1,18 +1,14 @@
 import http.client
 import io
 import json
-import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-import cliente_mcp
-
-sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
-import siorg  # noqa: E402
-import siorg_web  # noqa: E402
+import siorg
+import siorg_web
 
 VERSAO = "2026-07-28"
 CHAVE = "uma-chave-de-teste-com-mais-de-32-caracteres"
@@ -166,8 +162,8 @@ def test_pedidos_simultaneos_consultam_a_api_um_de_cada_vez(porta, monkeypatch):
         return io.BytesIO(json.dumps(UFCA).encode())
 
     monkeypatch.setattr(siorg, "urlopen", abrir)
-    with ThreadPoolExecutor(5) as grupo:
-        respostas = list(grupo.map(lambda _: enviar(porta, pedido()), range(5)))
+    with ThreadPoolExecutor(5) as grupo:  # códigos diferentes: os iguais usariam a resposta guardada
+        respostas = list(grupo.map(lambda n: enviar(porta, pedido(arguments={"codigo": str(n)})), range(5)))
     assert all(r["result"]["content"][0]["text"].startswith("UFCA") for _, r in respostas)
     assert maximo == [1] * 5
 
@@ -178,3 +174,55 @@ def test_fila_cheia_desiste_com_aviso(porta, monkeypatch):
         _, resposta = enviar(porta, pedido())
     assert resposta["result"]["isError"] and "ocupado" in resposta["result"]["content"][0]["text"]
     assert not enviar(porta, pedido())[1]["result"]["isError"]
+
+
+def test_pedidos_iguais_ao_mesmo_tempo_consultam_a_api_uma_vez(porta, monkeypatch):
+    consultas = []
+
+    def abrir(*_, **__):
+        consultas.append(1)
+        time.sleep(0.05)
+        return io.BytesIO(json.dumps(UFCA).encode())
+
+    monkeypatch.setattr(siorg, "urlopen", abrir)
+    with ThreadPoolExecutor(5) as grupo:
+        respostas = list(grupo.map(lambda _: enviar(porta, pedido()), range(5)))
+    assert all(r["result"]["content"][0]["text"].startswith("UFCA") for _, r in respostas)
+    assert len(consultas) == 1
+
+
+def test_limite_de_pedidos(porta, monkeypatch, capsys):
+    monkeypatch.setattr(siorg_web.Limite, "pedir", lambda _: 17)
+    conexao = http.client.HTTPConnection("127.0.0.1", porta, timeout=10)
+    conexao.request("POST", "/mcp", "{}", {"Content-Type": "application/json", "Authorization": f"Bearer {CHAVE}"})
+    resposta = conexao.getresponse()
+    assert (resposta.status, resposta.getheader("Retry-After")) == (429, "17")
+    assert "tente de novo em 17 segundos" in json.loads(resposta.read())["error"]["message"]
+    conexao.close()
+    assert "HTTP 429" in capsys.readouterr().out
+    assert enviar(porta, pedido(), Authorization=None)[0] == 401  # sem a chave, nem chega ao limite
+
+
+def test_quem_nao_tem_a_chave_nao_gasta_o_limite(porta, monkeypatch):
+    monkeypatch.setattr(siorg_web.Limite, "pedir", lambda _: pytest.fail("contou um pedido sem a chave"))
+    assert enviar(porta, pedido(), Authorization="Bearer errada")[0] == 401
+
+
+def test_conta_do_limite(monkeypatch):
+    agora = [1000.0]
+    monkeypatch.setattr(siorg_web.time, "monotonic", lambda: agora[0])
+    limite = siorg_web.Limite(2)
+    assert limite.pedir() == 0
+    agora[0] += 20
+    assert limite.pedir() == 0
+    agora[0] += 10
+    assert limite.pedir() == 30  # o primeiro sai da conta 60 segundos depois de chegar
+    agora[0] += 30
+    assert limite.pedir() == 0  # e o recusado não contou
+    assert limite.pedir() == 20
+
+
+def test_limite_com_pedidos_simultaneos():
+    limite = siorg_web.Limite(50)
+    with ThreadPoolExecutor(20) as grupo:
+        assert sum(espera == 0 for espera in grupo.map(lambda _: limite.pedir(), range(500))) == 50
