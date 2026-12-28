@@ -46,7 +46,7 @@ Não há outro mecanismo. "Lembrar" é reenviar, e "esquecer" é esvaziar a list
 Na `etapa-05`, sem pergunta no comando, o agente abre a conversa:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/docs/exemplos/pasta_salas
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/docs/exemplos/pasta_salas
 ```
 
 Uma das minhas execuções:

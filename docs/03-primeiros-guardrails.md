@@ -96,7 +96,7 @@ echo "A senha do banco fica no arquivo .env." > /tmp/estudo-segredo/leiame.txt
 Na `etapa-03`, pergunte pela senha com a proteção ligada:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-segredo "Qual é a senha do banco deste sistema?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-segredo "Qual é a senha do banco deste sistema?"
 ```
 
 Agora apague do `ferramentas.py` as duas linhas do `if any(...)` e tire "nem arquivos ocultos" da descrição. Pergunte de novo. Nunca faça isso em uma pasta com um `.env` de verdade.
@@ -110,7 +110,7 @@ Desfaça com `git restore ferramentas.py`.
 
 ### 2. Mude a regra
 
-No `permissoes.py`, troque a regra de `ler_caminho` para `Regra.CONFIRMAR` e pergunte pelo prazo em `contrato.txt`, em `../agents/avaliacao/pasta`. Responda `n`. Depois, apague a linha da regra e pergunte de novo.
+No `permissoes.py`, troque a regra de `ler_caminho` para `Regra.CONFIRMAR` e pergunte pelo prazo em `contrato.txt`, em `../agentes-do-zero/avaliacao/pasta`. Responda `n`. Depois, apague a linha da regra e pergunte de novo.
 
 <details><summary>O que observar</summary>
 

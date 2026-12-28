@@ -130,13 +130,13 @@ O exercício 1 e o 3 não usam a API do modelo. O 2 custa bem menos de um centav
 Abra o servidor em um terminal, na pasta da `etapa-11`. Se você ainda não criou o `.env.siorg`, veja como no `README.md` do projeto. Feche antes o servidor do projeto atual, se estiver aberto, porque os dois usam a mesma porta.
 
 ```bash
-uv run --env-file ../agents/.env.siorg servidores_mcp/siorg_web.py
+uv run --env-file ../agentes-do-zero/.env.siorg servidores_mcp/siorg_web.py
 ```
 
 Em outro terminal, também na `etapa-11`:
 
 ```bash
-source ../agents/.env.siorg
+source ../agentes-do-zero/.env.siorg
 pedir() {
   curl -s -w "\nHTTP %{http_code}, %{time_total} s\n" http://127.0.0.1:8765/mcp \
     -H "Authorization: Bearer $1" -H 'Content-Type: application/json' \

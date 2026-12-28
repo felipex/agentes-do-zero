@@ -119,6 +119,19 @@ def test_links_e_nomes_do_guia_existem(capitulo):
         assert (RAIZ / caminho).exists(), caminho
 
 
+def test_comandos_das_etapas_apontam_para_o_projeto():
+    """Nas pastas das etapas, os comandos usam ../agentes-do-zero/, o nome que o git clone dá à pasta."""
+    vizinhas = [(c.name, pasta, resto) for c in CAPITULOS
+                for pasta, resto in re.findall(r"\.\./(agents|agentes-[\w-]+)(?:/([^\s\"`)]*))?", c.read_text(encoding="utf-8"))]
+    assert vizinhas
+    for capitulo, pasta, resto in vizinhas:
+        if re.fullmatch(r"agentes-etapa-\d\d", pasta):
+            continue
+        assert pasta == "agentes-do-zero", f"{capitulo}: ../{pasta}"
+        if not resto.startswith(".env"):  # os .env são de cada pessoa e ficam fora do git
+            assert (RAIZ / resto).exists(), f"{capitulo}: {resto}"
+
+
 def test_conferencia():
     saida = subprocess.run([sys.executable, RAIZ / "docs" / "exemplos" / "conferencia.py"], capture_output=True,
                            text=True, check=True).stdout

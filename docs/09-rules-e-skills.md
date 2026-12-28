@@ -48,7 +48,7 @@ A pasta [`exemplos/pasta_regras`](exemplos/pasta_regras/) tem um contrato, uma p
 Na linha de janeiro, a planilha diz só `120`. Na pasta da `etapa-09`:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/docs/exemplos/pasta_regras "Quanto vendemos em janeiro?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/docs/exemplos/pasta_regras "Quanto vendemos em janeiro?"
 ```
 
 Rodei 5 vezes com o `AGENTS.md` e 5 sem ele (28/12/2026):
@@ -147,7 +147,7 @@ Os exercícios chamam a API. Cada execução custa bem menos de um centavo de d�
 Copie a pasta do exemplo para `/tmp/estudo-regras`, troque as regras do `AGENTS.md` por duas suas e pergunte algo na `etapa-09`:
 
 ```bash
-cp -r ../agents/docs/exemplos/pasta_regras /tmp/estudo-regras
+cp -r ../agentes-do-zero/docs/exemplos/pasta_regras /tmp/estudo-regras
 ```
 
 Depois, no próprio pedido, contrarie uma delas. Quem vence?

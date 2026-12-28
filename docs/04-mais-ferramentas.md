@@ -115,7 +115,7 @@ Os exercícios chamam a API. Cada execução custa bem menos de um centavo de d�
 Na `etapa-04`, pergunte algumas vezes:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/docs/exemplos/pasta_salas "Onde está a chave da sala 120?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/docs/exemplos/pasta_salas "Onde está a chave da sala 120?"
 ```
 
 Depois, mude a descrição de `buscar_texto` para que o modelo evite ler o arquivo inteiro. Tente a sua frase antes de usar a minha. Quantas execuções você precisa para confiar na diferença?
@@ -150,7 +150,7 @@ Na última, o erro dizia "Informe em gramas, ex.: 1500 para 1,5 kg". A mensagem 
 
 ### 3. Crie a terceira ferramenta
 
-Na `etapa-04`, crie `contar_palavras(nome)`, que devolve quantas palavras um arquivo tem. Comece **sem** a regra em `permissoes.py`, rode os testes e pergunte `"Quantas palavras tem ata.txt?"`, na pasta `../agents/avaliacao/pasta`. Depois, acrescente a regra.
+Na `etapa-04`, crie `contar_palavras(nome)`, que devolve quantas palavras um arquivo tem. Comece **sem** a regra em `permissoes.py`, rode os testes e pergunte `"Quantas palavras tem ata.txt?"`, na pasta `../agentes-do-zero/avaliacao/pasta`. Depois, acrescente a regra.
 
 <details><summary>Dica</summary>
 
