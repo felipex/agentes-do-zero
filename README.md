@@ -101,6 +101,12 @@ Uma skill é o passo a passo de uma tarefa. O modelo recebe só o nome e a descr
 uv run --env-file .env agente.py --pasta data "Gere o relatório de municípios"
 ```
 
+A outra é `estrutura-de-orgao`, que responde sobre a hierarquia de um órgão no SIORG com uma única consulta. Precisa do servidor `siorg_mcp` aberto:
+
+```bash
+uv run --env-file .env agente.py "Na UFCA (órgão 122391 do SIORG), quais unidades estão ligadas à PROGRAD?"
+```
+
 Para criar outra, faça uma pasta em `skills/` com um `SKILL.md`. O nome da pasta é o nome da skill, e a descrição é o que o modelo usa para decidir quando carregá-la:
 
 ```
