@@ -13,6 +13,7 @@ import config
 import conversas
 import ferramentas
 import pasta
+from chave import consultar_chave
 from contexto import ajustar_contexto
 from ferramentas import FERRAMENTAS, executar
 from conversas import Conversa
@@ -89,6 +90,13 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None,
     return f"Parei no limite de {config.MAX_PASSOS} passos."
 
 
+def mostrar_gasto() -> None:
+    try:
+        print(consultar_chave())
+    except APIError as erro:
+        print(explicar_erro(erro))
+
+
 def responder(pergunta: str, mensagens: list | None = None, uso: Uso | None = None) -> None:
     tela = Tela()
     tela.completar(agente(pergunta, mensagens, uso, tela))
@@ -116,7 +124,7 @@ def retomar(numero: str, atual: Conversa, uso: Uso) -> Conversa:
 def conversar(continuar: bool = False) -> None:
     conversa, uso = Conversa(), Uso()
     print("Faça perguntas sobre os arquivos da pasta. /limpar começa outra conversa, /conversas mostra as salvas, "
-          "/sair termina.")
+          "/gasto mostra o gasto da chave, /sair termina.")
     if continuar:
         conversa = retomar("1", conversa, uso)
     while True:
@@ -131,6 +139,8 @@ def conversar(continuar: bool = False) -> None:
             conversa = Conversa()
             uso.contexto = 0
             print("[outra conversa; a anterior ficou salva, e o gasto da sessão continua contando]")
+        elif pergunta == "/gasto":
+            mostrar_gasto()
         elif pergunta == "/conversas":
             conversas.mostrar(conversas.listar())
         elif pergunta.split()[0:1] == ["/retomar"]:
@@ -156,6 +166,7 @@ if __name__ == "__main__":
     parser.add_argument("pergunta", nargs="*", help="sem pergunta, abre uma conversa")
     parser.add_argument("--pasta", type=Path, default=Path.cwd(), help="pasta que o agente pode ler (padrão: a atual)")
     parser.add_argument("--continuar", action="store_true", help="retoma a última conversa desta pasta")
+    parser.add_argument("--gasto", action="store_true", help="mostra o gasto da chave da API e termina")
     args = parser.parse_args()
     if args.continuar and args.pergunta:
         parser.error("--continuar abre uma conversa; faça a pergunta dentro dela")
@@ -163,6 +174,9 @@ if __name__ == "__main__":
         parser.error(f"a pasta não existe: {args.pasta}")
     if not os.environ.get("LLM_API_KEY"):
         parser.error("defina LLM_API_KEY no ambiente ou use: uv run --env-file .env agente.py")
+    if args.gasto:
+        mostrar_gasto()
+        parser.exit()
     pasta.PASTA = args.pasta.resolve()
     try:
         ferramentas.conectar_mcp()

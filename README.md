@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `chave.py` | Consulta do gasto da chave no OpenRouter |
 | `conversas.py` | Salvar e retomar conversas |
 | `transmissao.py` | Mostra a resposta enquanto ela chega e monta a mensagem completa |
 | `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
@@ -98,6 +99,7 @@ uv run --env-file .env agente.py --continuar
 | `/limpar` | Começa outra conversa. A anterior continua salva |
 | `/conversas` | Mostra as últimas 10 desta pasta |
 | `/retomar N` | Continua a conversa de número N da lista |
+| `/gasto` | Mostra o gasto da chave da API no dia e no mês, e o limite restante |
 | `/sair` ou Ctrl+D | Termina |
 
 - Os arquivos ficam em `.conversas/`, na pasta do projeto e fora do git. **Eles contêm o texto dos arquivos que o agente leu**; para excluir uma conversa, apague o arquivo.
@@ -107,6 +109,8 @@ uv run --env-file .env agente.py --continuar
 Ctrl+C interrompe uma resposta em andamento.
 
 O texto aparece enquanto o modelo escreve (streaming), e o painel de custo vem logo depois, porque o custo só chega no fim. Por isso, o custo de uma resposta interrompida não entra na conta da sessão, embora o provedor possa cobrar o que já foi escrito.
+
+Para ver só o gasto da chave, sem abrir uma conversa, use `agente.py --gasto`. Ele soma tudo o que usa a chave, e só funciona com o OpenRouter.
 
 Para escolher outra pasta, use `--pasta`:
 

@@ -4,9 +4,7 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Os detalhes, as tarefas e o critério de pronto de cada etapa estão nas [issues do GitHub](https://github.com/felipex/agentes-do-zero/issues). Aqui fica só a ordem:
-
-1. [#7](https://github.com/felipex/agentes-do-zero/issues/7) Mostrar o gasto e o limite da chave
+Nada pendente no momento. As próximas etapas entram aqui, em ordem, com os detalhes nas [issues do GitHub](https://github.com/felipex/agentes-do-zero/issues).
 
 **Fica para outro projeto:** vários agentes trabalhando juntos, busca em documentos por significado (RAG), isolamento em contêiner e publicar o `siorg_mcp` na internet.
 
