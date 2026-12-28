@@ -25,8 +25,8 @@ FERRAMENTAS = {
         "Devolve a sigla e o nome de uma unidade do governo federal, a partir do código dela no SIORG"),
     "listar_unidades": (
         listar_unidades,
-        "Devolve a sigla e o nome de todas as unidades de um órgão ou entidade do governo federal, a partir do código "
-        "do órgão no SIORG. A lista pode ser longa: para saber só o nome do órgão, use consultar_unidade"),
+        "Devolve todas as unidades de um órgão ou entidade do governo federal, a partir do código do órgão no SIORG: "
+        "código, código da unidade superior (que mostra a hierarquia), sigla e nome. A lista pode ser longa: para saber só o nome do órgão, use consultar_unidade"),
 }
 
 

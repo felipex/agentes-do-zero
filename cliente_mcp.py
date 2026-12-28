@@ -34,7 +34,7 @@ class Permitido(NamedTuple):
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
     "siorg_mcp": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")], None,
-                           limite=60_000),  # cabe a AGU, com 1.222 unidades
+                           limite=100_000),  # cabe a AGU, com 1.222 unidades
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
                      ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",

@@ -117,7 +117,7 @@ MCP é um protocolo para usar ferramentas que vêm de outros programas, os servi
 | Servidor | O que oferece |
 | --- | --- |
 | `exemplo` | Nosso, para estudo: soma números e diz a data de hoje |
-| `siorg_mcp` | Nosso: recebe o código de uma unidade do governo federal e devolve a sigla e o nome dela, ou os de todas as unidades do órgão, consultando a [API do SIORG](https://estruturaorganizacional.dados.gov.br) |
+| `siorg_mcp` | Nosso: recebe o código de uma unidade do governo federal e devolve a sigla e o nome dela, ou a lista das unidades do órgão com os códigos que mostram a hierarquia, consultando a [API do SIORG](https://estruturaorganizacional.dados.gov.br) |
 | `git` | O [`mcp-server-git`](https://github.com/modelcontextprotocol/servers/tree/main/src/git), do projeto oficial do MCP: histórico, commits e diferenças deste repositório, só para leitura. É baixado pelo `uvx` no primeiro uso |
 
 ```bash

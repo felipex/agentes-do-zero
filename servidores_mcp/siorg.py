@@ -24,8 +24,11 @@ def consultar_unidade(codigo: str) -> str:
 def listar_unidades(codigo: str) -> str:
     """Todas as unidades do órgão, que é uma delas. Sem os órgãos e entidades vinculados."""
     def montar(dados: dict) -> str:
-        unidades = sorted(descrever(unidade) for unidade in dados["unidades"])  # a API não segue uma ordem
-        return f"{len(unidades)} unidade(s):\n" + "\n".join(unidades)
+        # A API não segue uma ordem. Começar pela superior deixa juntas as unidades ligadas à mesma.
+        unidades = sorted((extrair_codigo(unidade["codigoUnidadePai"]), descrever(unidade),
+                           extrair_codigo(unidade["codigoUnidade"])) for unidade in dados["unidades"])
+        linhas = [f"{proprio} | {superior} | {texto}" for superior, texto, proprio in unidades]
+        return "\n".join([f"{len(linhas)} unidade(s)", "código | código da unidade superior | sigla - nome", *linhas])
 
     return consultar("estrutura-organizacional/resumida?codigoPoder=1&codigoEsfera=1"  # Executivo, federal
                      "&retornarOrgaoEntidadeVinculados=NAO&codigoUnidade={}", codigo, montar)
@@ -34,6 +37,11 @@ def listar_unidades(codigo: str) -> str:
 def descrever(unidade: dict) -> str:
     # split e join tiram os espaços que sobram em alguns nomes. A sigla pode faltar.
     return " - ".join(" ".join(unidade[campo].split()) for campo in ("sigla", "nome") if unidade[campo])
+
+
+def extrair_codigo(endereco: str | None) -> str:
+    """A API identifica as unidades por endereços, como https://.../unidade-organizacional/122391."""
+    return endereco.rsplit("/", 1)[-1] if endereco else "-"
 
 
 def consultar(caminho: str, codigo: str, montar) -> str:

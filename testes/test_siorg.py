@@ -71,14 +71,21 @@ def test_devolve_sigla_e_nome(api, sigla, nome, esperado):
     assert enderecos == ["https://estruturaorganizacional.dados.gov.br/doc/unidade-organizacional/122391"]
 
 
+ID = "https://estruturaorganizacional.dados.gov.br/id/unidade-organizacional/"
+
+
 def test_lista_as_unidades_do_orgao(api):
     enderecos = api({"servico": {"codigoErro": 0}, "unidades": [
-        {"sigla": "UFCA", "nome": "Universidade Federal do Cariri "}, {"sigla": "DCOM", "nome": "Diretoria de Comunicação"},
-        {"sigla": None, "nome": "Sem Sigla"}]})
+        {"codigoUnidade": f"{ID}122391", "codigoUnidadePai": f"{ID}244", "sigla": "UFCA", "nome": "Universidade "},
+        {"codigoUnidade": f"{ID}7", "codigoUnidadePai": f"{ID}9", "sigla": "B", "nome": "Segunda"},
+        {"codigoUnidade": f"{ID}9", "codigoUnidadePai": f"{ID}122391", "sigla": "D", "nome": "Diretoria"},
+        {"codigoUnidade": f"{ID}8", "codigoUnidadePai": f"{ID}9", "sigla": "A", "nome": "Primeira"},
+        {"codigoUnidade": f"{ID}5", "codigoUnidadePai": None, "sigla": None, "nome": "Sem Sigla"}]})
     resposta = json.loads(siorg_mcp.responder(json.dumps(
         pedido("tools/call", name="listar_unidades", arguments={"codigo": "122391"}))))
     assert resposta["result"]["content"][0]["text"] == (
-        "3 unidade(s):\nDCOM - Diretoria de Comunicação\nSem Sigla\nUFCA - Universidade Federal do Cariri")
+        "5 unidade(s)\ncódigo | código da unidade superior | sigla - nome\n5 | - | Sem Sigla\n9 | 122391 | D - Diretoria\n"
+        "122391 | 244 | UFCA - Universidade\n8 | 9 | A - Primeira\n7 | 9 | B - Segunda")
     assert enderecos == ["https://estruturaorganizacional.dados.gov.br/doc/estrutura-organizacional/resumida?codigoPoder=1"
                          "&codigoEsfera=1&retornarOrgaoEntidadeVinculados=NAO&codigoUnidade=122391"]
 
