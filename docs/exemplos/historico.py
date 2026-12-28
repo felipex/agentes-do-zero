@@ -1,4 +1,4 @@
-"""Quanto custa cada pergunta de uma conversa? Acompanha docs/rascunhos/contexto-e-custo.md.
+"""Quanto custa cada pergunta de uma conversa? Acompanha docs/05-conversa.md.
 
     uv run --env-file .env docs/exemplos/historico.py
 

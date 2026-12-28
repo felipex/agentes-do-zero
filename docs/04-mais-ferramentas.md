@@ -211,4 +211,4 @@ Com a regra, ele chama a ferramenta e responde: 18 palavras, 3 de 3.
 4. A descrição, para dizer quando usar cada uma. E medir várias vezes, porque isso orienta o modelo, mas não o obriga.
 </details>
 
-**O problema que ficou:** cada pergunta começa do zero. Se você perguntar "e a sala 121?", o agente não sabe do que está falando. É o assunto do capítulo 5.
+**O problema que ficou:** cada pergunta começa do zero. Se você perguntar "e a sala 121?", o agente não sabe do que está falando. É o assunto do [capítulo 5](05-conversa.md).

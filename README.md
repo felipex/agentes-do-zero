@@ -21,6 +21,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 2. [Custo](docs/02-custo.md)
 3. [Primeiros guardrails](docs/03-primeiros-guardrails.md)
 4. [Mais ferramentas](docs/04-mais-ferramentas.md)
+5. [Conversa](docs/05-conversa.md)
 
 ## Estado atual
 

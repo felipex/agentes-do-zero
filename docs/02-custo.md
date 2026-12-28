@@ -132,7 +132,7 @@ Na minha execução, foi de 445 para 5.757 tokens. O último passo custou US$ 0,
 <details><summary>Respostas</summary>
 
 1. O contexto é o tamanho da última chamada. O total é a soma de todas.
-2. Porque ele envia tudo o que se acumulou nos anteriores. O cache pode reduzir esse custo, e o capítulo 5 trata disso.
+2. Porque ele envia tudo o que se acumulou nos anteriores. O cache pode reduzir esse custo, e o [capítulo 5](05-conversa.md) trata disso.
 3. Porque os passos têm custos muito diferentes. Dez passos com arquivos pequenos podem sair mais baratos que dois com um arquivo enorme.
 </details>
 

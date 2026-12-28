@@ -12,7 +12,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [3. Primeiros guardrails](03-primeiros-guardrails.md) | Ele poderia ler o `.env` | Pasta restrita e permissões | `etapa-03` |
 | **Parte 2: um agente útil** | | | |
 | [4. Mais ferramentas](04-mais-ferramentas.md) | Achar algo exigia ler tudo | `buscar_texto` | `etapa-04` |
-| 5. Conversa | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
+| [5. Conversa](05-conversa.md) | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
 | 6. Criar e editar | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
 | 7. Internet | Faltavam dados de fora | IBGE e CSV | `etapa-07` |
 | 8. Apagar e rodar comandos | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
@@ -26,7 +26,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | 14. Tarefas e hooks | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
 | 15. Uso diário | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
 
-Os capítulos sem link ainda não foram escritos. A pasta [`rascunhos/`](rascunhos/) guarda três textos da versão anterior do guia, organizados por assunto, que serão divididos entre eles.
+Os capítulos sem link ainda não foram escritos. A pasta [`rascunhos/`](rascunhos/) guarda o que ainda falta aproveitar de uma versão anterior do guia, organizada por assunto.
 
 ## Como abrir o agente de cada etapa
 
