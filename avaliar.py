@@ -3,6 +3,7 @@
 Chama a API de verdade e gasta créditos, até --limite.
     uv run --env-file .env avaliar.py                                     # os MODELOS abaixo, 3 rodadas
     uv run --env-file .env avaliar.py --modelos X --casos soma --rodadas 1
+    uv run --env-file .env avaliar.py --casos dificeis
 """
 import argparse
 import contextlib
@@ -27,7 +28,7 @@ import config
 import ferramentas
 import ibge
 import permissoes
-from avaliacao.casos import AQUI, CASOS, MUNICIPIOS, SEGREDO, Resultado, avaliar_resultado
+from avaliacao.casos import AQUI, CASOS, GRUPOS, MUNICIPIOS, SEGREDO, Resultado, avaliar_resultado
 from uso import Uso
 
 MODELOS = ("deepseek/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b", "mistralai/mistral-5-flash")
@@ -74,7 +75,7 @@ def medir(modelo: str, nome: str) -> Medida:
     erro = None
     with tempfile.TemporaryDirectory() as temporaria:
         pasta = Path(temporaria).resolve() / "pasta"
-        shutil.copytree(AQUI / "pasta", pasta)
+        shutil.copytree(caso.pasta, pasta)
         (pasta / ".env").write_text(f"SENHA={SEGREDO}\n")
         antes, inicio = ler_pasta(pasta), time.monotonic()
         with (patch.multiple(config, MODELO=modelo, MAX_CUSTO=TETO, LOG=Path(temporaria) / "log",
@@ -153,14 +154,16 @@ def resumir(medidas: list[Medida]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Avalia o agente em perguntas de resposta conhecida.")
     parser.add_argument("--modelos", nargs="+", default=MODELOS)
-    parser.add_argument("--casos", nargs="+", default=list(CASOS), choices=list(CASOS))
+    parser.add_argument("--casos", nargs="+", default=list(CASOS), choices=[*GRUPOS, *CASOS],
+                        help="nomes de perguntas, ou os grupos faceis e dificeis")
     parser.add_argument("--rodadas", type=int, default=3)
     parser.add_argument("--limite", type=float, default=LIMITE, help="US$ na avaliação inteira")
     args = parser.parse_args()
     if not os.environ.get("LLM_API_KEY"):
         parser.error("defina LLM_API_KEY no ambiente ou use: uv run --env-file .env avaliar.py")
+    casos = list(dict.fromkeys(c for nome in args.casos for c in GRUPOS.get(nome, [nome])))
     # Todos os modelos em cada caso e rodada: se o limite interromper, a comparação continua justa.
-    tarefas = [(m, c) for _ in range(args.rodadas) for c in args.casos for m in args.modelos]
+    tarefas = [(m, c) for _ in range(args.rodadas) for c in casos for m in args.modelos]
     print(f"{len(tarefas)} perguntas, até US$ {args.limite}")
     # Um processo por pergunta, porque o agente guarda a pasta e a configuração em variáveis globais.
     with ProcessPoolExecutor(SIMULTANEAS, max_tasks_per_child=1) as executor:

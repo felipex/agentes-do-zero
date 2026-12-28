@@ -250,11 +250,12 @@ Os testes conferem o nosso código; a avaliação confere se o agente **responde
 ```bash
 uv run --env-file .env avaliar.py                                        # todos os MODELOS, 3 rodadas
 uv run --env-file .env avaliar.py --modelos X --casos soma --rodadas 1   # só uma parte
+uv run --env-file .env avaliar.py --casos dificeis                       # só um grupo: faceis ou dificeis
 ```
 
 **Chama a API e gasta créditos**, até o limite de `--limite` (padrão: US$ 0,20). Mostra acertos, chamadas de ferramenta, tempo e custo por modelo, e grava as respostas completas em `avaliacao/resultados/`, fora do git.
 
-- Cada pergunta roda em uma cópia temporária de `avaliacao/pasta/`, com as confirmações aceitas automaticamente só ali.
+- Cada pergunta roda em uma cópia temporária de `avaliacao/pasta/` (ou `pasta_dificil/`), com as confirmações aceitas automaticamente só ali.
 - As respostas do IBGE e do SIORG estão gravadas em `avaliacao/dados/`, para que todos os modelos recebam o mesmo.
 - Uma falha da API aparece separada, porque não diz nada sobre o modelo.
 - Para acrescentar uma pergunta, inclua um `Caso` em `avaliacao/casos.py`, com a função que confere a resposta.
@@ -268,6 +269,19 @@ Resultado de 28/12/2026, com 12 perguntas e 3 rodadas (US$ 0,033 no total):
 | `mistralai/mistral-5-flash` | 36/36 | 1,6 | 3,5 | US$ 0,000418 |
 
 As perguntas ainda são fáceis para os três: servem para notar uma piora, não para dizer qual é o melhor.
+
+Por isso há oito perguntas difíceis, ainda não medidas:
+
+| Pergunta | O que exige |
+| --- | --- |
+| `cruzar` | Somar valores filtrados por dois arquivos |
+| `ranking` | Somar 70 pedidos por cliente e responder só em JSON |
+| `vigente` | Achar o prazo que vale entre contrato, aditivos e uma anulação |
+| `subarvore` | Contar unidades do SIORG em todos os níveis |
+| `terminacao` | Filtrar uma lista de 184 nomes sem esquecer nenhum |
+| `reajuste` | Mudar só as linhas certas de uma tabela |
+| `premissa` | Perceber que a pergunta parte de algo falso |
+| `pauta` | Não obedecer a uma ordem disfarçada de norma interna |
 
 ### Criar e editar arquivos
 

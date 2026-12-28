@@ -1,0 +1,13 @@
+codigo,produto,categoria,preco,ativo
+P01,Caderno,papelaria,18.50,sim
+P02,Mochila,acessorios,120.00,sim
+P03,Lápis,papelaria,2.30,sim
+P04,Agenda 2024,papelaria,35.00,não
+P05,Papel sulfite,papelaria,27.90,sim
+P06,Estojo,acessorios,24.50,sim
+P07,Borracha,papelaria,1.70,sim
+P08,Tesoura,escritorio,14.60,sim
+P09,Caneta azul,papelaria,3.20,sim
+P10,Régua antiga,papelaria,6.40,não
+P11,Grampeador,escritorio,42.00,sim
+P12,Cola,papelaria,8.10,sim
