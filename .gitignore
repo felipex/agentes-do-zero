@@ -15,3 +15,6 @@ __pycache__/
 # Dados locais
 /data/
 /codigos/
+
+# Resultados da avaliação
+/avaliacao/resultados/

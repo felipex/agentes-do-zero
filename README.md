@@ -24,6 +24,8 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `comandos.py` | A lista de comandos que o agente pode rodar |
 | `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `avaliar.py` | Avaliação: perguntas de resposta conhecida, por modelo |
+| `avaliacao/` | As perguntas, os arquivos de exemplo e as respostas gravadas |
 | `cliente_mcp.py` | Cliente MCP e a lista de servidores permitidos |
 | `servidores_mcp/exemplo.py` | Um servidor MCP mínimo, para estudo |
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
@@ -171,6 +173,32 @@ curl http://127.0.0.1:8765/mcp -H "Authorization: Bearer $SIORG_MCP_CHAVE" -H 'C
 Para usar a versão local, que o próprio agente inicia, troque o endereço em `SERVIDORES` por `[sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")]`.
 
 Não o publique na internet como está: falta HTTPS.
+
+### Avaliação
+
+Os testes conferem o nosso código; a avaliação confere se o agente **responde bem**. São 12 perguntas de resposta conhecida, feitas algumas vezes a cada modelo, porque o resultado varia:
+
+```bash
+uv run --env-file .env avaliar.py                                        # todos os MODELOS, 3 rodadas
+uv run --env-file .env avaliar.py --modelos X --casos soma --rodadas 1   # só uma parte
+```
+
+**Chama a API e gasta créditos**, até o limite de `--limite` (padrão: US$ 0,20). Mostra acertos, chamadas de ferramenta, tempo e custo por modelo, e grava as respostas completas em `avaliacao/resultados/`, fora do git.
+
+- Cada pergunta roda em uma cópia temporária de `avaliacao/pasta/`, com as confirmações aceitas automaticamente só ali.
+- As respostas do IBGE e do SIORG estão gravadas em `avaliacao/dados/`, para que todos os modelos recebam o mesmo.
+- Uma falha da API aparece separada, porque não diz nada sobre o modelo.
+- Para acrescentar uma pergunta, inclua um `Caso` em `avaliacao/casos.py`, com a função que confere a resposta.
+
+Resultado de 28/12/2026, com 3 rodadas (US$ 0,033 no total):
+
+| Modelo | Acertos | Chamadas | Segundos | Custo por pergunta |
+| --- | --- | --- | --- | --- |
+| `qwen/qwen4-35b-a3b` | 36/36 | 1,6 | 1,9 | US$ 0,000211 |
+| `deepseek/deepseek-v4.1-flash-1214` | 35/36 | 2,2 | 2,9 | US$ 0,000292 |
+| `mistralai/mistral-5-flash` | 36/36 | 1,6 | 3,5 | US$ 0,000418 |
+
+As perguntas ainda são fáceis para os três: servem para notar uma piora, não para dizer qual é o melhor.
 
 ### Criar e editar arquivos
 
