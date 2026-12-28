@@ -4,7 +4,7 @@
 
 ## O problema
 
-O [capítulo 10](10-cliente-mcp.md#ferramenta-skill-ou-mcp-local) compara ferramenta, skill e MCP em uma tabela. Mas, se os três conseguem fazer a mesma coisa, a tabela não convence: falta ver a diferença.
+O agente aprende coisas novas por três caminhos: uma ferramenta ([capítulo 4](04-mais-ferramentas.md)), uma skill ([capítulos 9](09-rules-e-skills.md) e [16](16-skills-com-scripts.md)) ou um servidor MCP ([capítulos 10](10-cliente-mcp.md) e [11](11-servidor-mcp.md)). Dizer o que cada um **consegue** fazer não ajuda a escolher, porque, para muitas tarefas, os três conseguem.
 
 ## A ideia
 
@@ -90,20 +90,42 @@ Sem nenhum modo, o agente procurou na pasta e disse que não sabia. Não invento
 [MCP siorg não conectou: o servidor siorg encerrou sem responder ...]
 ```
 
-Nas 3 execuções, o modelo respondeu que não tinha como consultar o SIORG. É o restaurante fechado da analogia do capítulo 10.
+Nas 3 execuções, o modelo respondeu que não tinha como consultar o SIORG.
 
-## Então, qual escolher?
+## Então, qual é a diferença?
 
-Para esta tarefa, **neste agente**, a ferramenta: é a que tem menos peças. Mas repare no que faria a resposta mudar:
+O resultado foi igual nos três. O que mudou é **onde mora o código, e quem cuida dele**.
+
+Pense em uma cozinha:
+
+- A **ferramenta** é o forno instalado nela: sempre à mão, mas só ali.
+- A **skill** é a receita, que pode vir com um utensílio próprio. Dá para emprestá-la a outra cozinha.
+- O **MCP** é o restaurante ao lado: você pede, e o prato chega. Várias casas podem pedir, mas ele precisa estar aberto.
+
+Os três servem o jantar. A ferramenta é o que o agente sabe fazer, a skill é como você quer que ele faça, e o MCP é o que outros fazem por ele.
+
+| | Ferramenta do agente | Skill só de texto | Skill com script | MCP local |
+| --- | --- | --- | --- | --- |
+| O que é | Uma função no nosso código | Instruções | Instruções e um programa, que roda e termina | Outro programa, que fica rodando |
+| O que dá ao agente | Capacidade: fazer algo novo | Conhecimento: passos, regras, formato | Os dois | Capacidade, vinda de fora |
+| Para acrescentar | Função, descrição e regra | Uma pasta com um `SKILL.md` | A pasta, com o script dentro | Uma entrada em `SERVIDORES` |
+| Quem mais pode usar | Só este agente | Outros agentes, se o formato for aceito | Os mesmos, se puderem rodar o script | Qualquer agente com um cliente MCP |
+| Bloqueios de pasta | Valem, se a função usar `resolver` | Valem: ela só usa as ferramentas | **Não valem** para o script | **Não valem** |
+| Custo em tokens | A descrição, sempre | A descrição, sempre; o texto, quando carregado | O mesmo, mais o que o script escrever | A descrição de cada ferramenta aceita, sempre |
+| No projeto | `ler_caminho` | `relatorio-municipios` | `conferir-planilha` | `git` |
+
+A ferramenta é a base de tudo. A skill só de texto diz como usar as ferramentas, a com script precisa de uma, `executar_script`, para rodá-lo, e o que um servidor MCP oferece são ferramentas, escritas e executadas fora do agente.
+
+## Qual escolher?
 
 | Se... | Escolha |
 | --- | --- |
-| Só este agente precisa da consulta | Ferramenta |
-| O importante são os passos em volta: o que perguntar, como apresentar | Skill |
-| Outros agentes também vão consultar | MCP |
-| Outra pessoa mantém a consulta | MCP |
+| O agente já consegue, mas não sabe como você quer | Skill só de texto |
+| Ele não consegue, e só este agente precisa | Ferramenta |
+| O trabalho tem passos próprios e uma parte que pede um programa | Skill com script |
+| Outros agentes também precisam, ou outra pessoa já fez e mantém | MCP |
 
-O resultado não decide, porque é igual nos três. Decidem **onde mora o código e quem cuida dele**.
+Para a consulta deste capítulo, **neste agente**, eu ficaria com a ferramenta: é a que tem menos peças. E os caminhos se combinam: o relatório de municípios usa uma skill para os passos e uma ferramenta para buscar os dados no IBGE.
 
 ## Por que foi feito assim
 
@@ -119,7 +141,7 @@ O resultado não decide, porque é igual nos três. Decidem **onde mora o códig
 2. Mostre `consultar_unidade`, a função que resolve.
 3. Rode um modo de cada vez (`comparar.py ferramenta`, depois `skill` e `mcp`) e mostre onde a função foi colocada.
 4. Pergunte: "a resposta foi a mesma; então, o que mudou?".
-5. Só então mostre a tabela do capítulo 10.
+5. Só então mostre a analogia da cozinha e a tabela.
 
 ## Exercícios
 
@@ -166,3 +188,16 @@ Se as respostas forem "só eu", "eu" e "não", é uma ferramenta. Se a terceira 
 3. Porque texto livre poderia ser um caminho, uma opção do programa ou uma forma de enviar dados para fora.
 4. Com ferramenta ou skill copiada, são dez correções. Com um servidor MCP que todos usem, uma.
 </details>
+
+## Fim do guia
+
+O agente começou com um loop e uma ferramenta. O loop de hoje ainda faz a mesma coisa: chama o modelo, executa o que ele pede, devolve o resultado e repete. Tudo o que veio nos outros capítulos ficou em volta dele.
+
+Quatro ideias apareceram várias vezes:
+
+- **O modelo só sabe o que está no histórico.** Quase todo comportamento estranho se explica lendo o que foi enviado.
+- **Texto influencia, código garante.** Prompt, regras e descrições funcionam quase sempre. Para o "sempre", é preciso código.
+- **Tudo que entra no prompt custa**, em toda chamada: ferramentas, skills, lembranças.
+- **Meça antes de afirmar.** Várias previsões deste guia estavam erradas, e só apareceram porque foram testadas mais de uma vez.
+
+Para continuar, escolha algo que incomoda **você** no agente e percorra o mesmo caminho: qual é o problema, qual é a menor mudança que resolve, e como saber se resolveu.

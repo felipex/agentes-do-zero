@@ -79,6 +79,8 @@ Plantei erros em três planilhas (datas que não existem, campos vazios, número
 
 Eu esperava que o modelo sozinho falhasse já na primeira. Errei: enquanto a planilha cabe em uma leitura, ele é muito bom nisso, e o script não faz falta.
 
+Não estenda isso a qualquer lista. No [capítulo 12](12-avaliacao.md), este mesmo modelo acertou só 3 de 8 vezes ao separar, entre 184 municípios, os terminados em "u". A minha hipótese, que não testei: um campo vazio ou uma data que não existe chama a atenção no texto, e a última letra de cada nome, não.
+
 A virada é o limite de 20 mil caracteres por arquivo. Repare que o limite é **nosso**. Aumentá-lo empurraria a virada para a frente, e cada leitura custaria mais. O script não tem esse problema: a planilha nunca entra no contexto, só os problemas.
 
 | 1.501 linhas | Sem a skill | Com a skill |
@@ -180,3 +182,5 @@ Com a skill, são 14 problemas em 1.501 linhas. Sem ela, veja **como** falha: pa
 3. Quando o modelo já tem as ferramentas e consegue fazer o trabalho. Nas planilhas pequenas, nem o texto fazia falta.
 4. Ler as 800 linhas ou não usar. A confirmação na tela não substitui a leitura.
 </details>
+
+**O problema que ficou:** uma skill agora também traz código, como uma ferramenta e um servidor MCP. Se os três conseguem fazer a mesma coisa, como escolher? É o assunto do [capítulo 17](17-tres-modos.md).

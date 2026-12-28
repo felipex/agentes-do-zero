@@ -98,13 +98,13 @@ Melhorou, mas não virou regra. O projeto atual também se sai melhor, e mudou e
 
 O resultado passou a terminar com o total, como `(3 linha(s) no total)`, porque modelos erram ao contar listas. E o `ferramentas.py` foi dividido em vários arquivos quando ficou grande ([capítulo 8](08-apagar-e-rodar-comandos.md)).
 
-Vieram outras 12 ferramentas, e a descrição de todas vai em **toda** chamada, sejam usadas ou não. Um simples "oi" ao modelo atual:
+Vieram outras 14 ferramentas, e a descrição de todas vai em **toda** chamada, sejam usadas ou não. Um simples "oi" ao modelo atual:
 
 | Ferramentas enviadas | Tokens de entrada |
 | --- | --- |
 | nenhuma | 31 |
 | 1 | 346 |
-| as 14 do projeto | 2.035 |
+| as 16 do projeto | 2.224 |
 
 ## Exercícios
 

@@ -12,7 +12,7 @@ Queríamos um programa que respondesse perguntas sobre os arquivos de uma pasta,
 
 Um agente é um modelo dentro de um loop:
 
-1. O programa envia a pergunta e a lista de ferramentas que o modelo pode pedir.
+1. O programa envia ao modelo, pela API do provedor, a pergunta e a lista de ferramentas que ele pode pedir.
 2. O modelo devolve a resposta final ou um **pedido de ferramenta**.
 3. Se for um pedido, o programa executa a ferramenta, acrescenta o resultado à conversa e volta ao passo 1.
 
@@ -68,6 +68,8 @@ for passo in range(1, config.MAX_PASSOS + 1):
 return f"Parei no limite de {config.MAX_PASSOS} passos."
 ```
 
+A primeira mensagem, com `role` igual a `system`, é o **prompt de sistema**: as instruções que o programa dá ao modelo antes da pergunta. O texto fica no `config.py`.
+
 `mensagens` é toda a memória do agente. Ela cresce a cada volta e é reenviada inteira:
 
 | Volta | O que é enviado |
@@ -84,7 +86,7 @@ return f"Parei no limite de {config.MAX_PASSOS} passos."
 
 **Cada resultado aponta para o seu pedido.** O modelo pode pedir várias ferramentas de uma vez, e o `tool_call_id` diz qual resultado é de qual pedido.
 
-**Usamos só o SDK da OpenAI.** Ele fala com qualquer provedor compatível, e o loop fica à vista em vez de escondido em um framework.
+**Usamos só o SDK da OpenAI**, a biblioteca em Python que faz as chamadas à API. Ela fala com qualquer provedor compatível, e o loop fica à vista em vez de escondido em um framework.
 
 ## O que mudou depois
 
@@ -158,7 +160,7 @@ Rodei 5 vezes com cada texto (28/12/2026). A conta saiu certa em todas:
 | Só "Responda em português." | 0 de 5 |
 | O do projeto atual | 0 de 5 |
 
-O modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O prompt atual, em [`config.py`](../config.py), descreve o agente inteiro e diz quando **não** usar ferramentas. Ele é maior, 273 tokens contra 80 do texto anterior a ele (contando um "oi"), e isso é enviado em toda chamada.
+O modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O prompt atual, em [`config.py`](../config.py), descreve o agente inteiro e diz quando **não** usar ferramentas. Ele é maior, 273 tokens contra 80 do texto anterior a ele (contando um "oi"), e isso é enviado em toda chamada. *Token* é a unidade da cobrança, um pedaço de texto, e é assunto do [próximo capítulo](02-custo.md).
 </details>
 
 ## Para conferir se entendeu

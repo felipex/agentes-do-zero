@@ -18,7 +18,7 @@ Ensinar o agente escrevendo texto, sem mudar o código. São dois tipos de instr
 | --- | --- | --- |
 | Responde a | "O que vale sempre nesta pasta?" | "Como se faz esta tarefa?" |
 | Onde fica | `AGENTS.md`, na pasta de trabalho | `skills/nome/SKILL.md`, no projeto |
-| Quando o modelo lê | Sempre, inteiro | Só o título; o resto, quando precisa |
+| Quando o modelo lê | Sempre, inteiro | Só o nome e a descrição; o resto, quando precisa |
 
 ## Rules
 
@@ -134,7 +134,9 @@ Eu esperava que o risco fosse o modelo esquecer a skill. Foi o contrário: ele a
 
 ## O que mudou depois
 
-O mecanismo é o mesmo. O prompt de sistema ganhou mais uma parte, as lembranças ([capítulo 13](13-resumo-e-memoria.md)), e o projeto, uma segunda skill, que consulta a estrutura de órgãos públicos ([capítulo 11](11-servidor-mcp.md)).
+O prompt de sistema ganhou mais uma parte, as lembranças ([capítulo 13](13-resumo-e-memoria.md)).
+
+O projeto tem hoje três skills. A segunda consulta a estrutura de órgãos públicos ([capítulo 11](11-servidor-mcp.md)). A terceira confere planilhas e traz algo novo, um programa próprio: além de texto, uma skill pode ter scripts ([capítulo 16](16-skills-com-scripts.md)).
 
 ## Exercícios
 

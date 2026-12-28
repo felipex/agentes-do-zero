@@ -111,7 +111,7 @@ Ajudou, e não resolveu. Talvez você até quisesse a troca, porque a frase é a
 
 ## O que mudou depois
 
-As funções foram para `ferramentas/escrita.py` quando o arquivo cresceu. Toda ferramenta nova que altera algo segue o mesmo caminho: regra `CONFIRMAR` e prévia. Hoje, 8 das 14 pedem confirmação.
+As funções foram para `ferramentas/escrita.py` quando o arquivo cresceu. Toda ferramenta nova que altera algo segue o mesmo caminho: regra `CONFIRMAR` e prévia. Hoje, 9 das 16 pedem confirmação.
 
 ## Exercícios
 

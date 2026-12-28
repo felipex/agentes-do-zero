@@ -2,6 +2,19 @@
 
 O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a anterior deixou um problema, e cada capítulo conta qual era o problema, o que mudou no código, por que foi feito assim e o que experimentar.
 
+## Antes de começar
+
+- **O programa `uv`**, que instala o Python e as bibliotecas ([como instalar](https://docs.astral.sh/uv/getting-started/installation/)). Depois, rode `uv sync` na pasta do projeto.
+- **Uma chave do OpenRouter com algum crédito**, em um arquivo `.env`, como mostra o [`README.md`](../README.md) do projeto. Cada execução dos exercícios custa, em geral, bem menos de um centavo de dólar, e o agente para ao gastar US$ 0,05 em uma sessão.
+- **O git**, para abrir o agente de cada etapa.
+
+Vários exercícios criam pastas com dados de mentira em `/tmp`, todas com nomes que começam com `estudo-`. Ao terminar um capítulo, confira a lista e apague:
+
+```bash
+ls -d /tmp/estudo-*
+rm -r /tmp/estudo-*
+```
+
 ## Os capítulos
 
 | Capítulo | O problema | O que fizemos | Marco |
@@ -25,6 +38,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [13. Resumo e memória](13-resumo-e-memoria.md) | Conversas longas, e fatos perdidos entre elas | Resumo e lembranças | `etapa-13` |
 | [14. Tarefas e hooks](14-tarefas-e-hooks.md) | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
 | [15. Uso diário](15-uso-diario.md) | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
+| **Parte 5: juntando as peças** | | | |
 | [16. Skills com scripts](16-skills-com-scripts.md) | Instruções não bastam em trabalhos longos | `conferir-planilha` e `executar_script` | `etapa-16` |
 | [17. A mesma tarefa em três modos](17-tres-modos.md) | Ferramenta, skill e MCP parecem fazer o mesmo | A mesma consulta nos três, lado a lado | `etapa-17` |
 

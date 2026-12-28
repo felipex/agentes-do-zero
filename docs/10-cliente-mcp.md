@@ -21,7 +21,7 @@ O modelo não sabe que o MCP existe. Para ele, chegam mais algumas descrições 
 
 ## A conversa, por dentro
 
-O nosso servidor de exemplo tem 80 linhas. O agente o inicia como um programa comum e troca com ele uma mensagem JSON por linha. Você pode fazer o papel do cliente. Na pasta da `etapa-10`:
+O nosso servidor de exemplo tem 80 linhas. O agente o inicia como um programa comum e troca com ele uma mensagem por linha, em JSON, um formato de texto para dados com nome e valor. Você pode fazer o papel do cliente. Na pasta da `etapa-10`:
 
 ```bash
 M='"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}'
@@ -127,54 +127,11 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 
 **O cliente foi escrito à mão.** Existe um SDK oficial, que cobre muito mais casos. Para estudar, ver as mensagens vale mais. Em um projeto de trabalho, eu usaria o SDK.
 
-## Ferramenta, skill ou MCP local?
+## Ferramenta, skill ou MCP?
 
-Imagine que o agente precise achar o nome de um órgão a partir do código, consultando uma API. Dá para fazer com uma ferramenta, com uma skill que traga um script ou com um servidor MCP. A chamada HTTP pode ser a mesma nos três. Então, qual é a diferença?
+Com este capítulo, são três os caminhos para o agente aprender algo novo: uma ferramenta ([capítulo 4](04-mais-ferramentas.md)), uma skill ([capítulo 9](09-rules-e-skills.md)) ou um servidor MCP. Em uma frase: a ferramenta é o que o agente sabe fazer, a skill é como você quer que ele faça, e o MCP é o que outros fazem por ele.
 
-Não é o que cada um **consegue** fazer. É **onde mora o código, e quem cuida dele**:
-
-| | Onde fica a chamada à API | O que o agente faz para achar o órgão |
-| --- | --- | --- |
-| Ferramenta | Dentro do agente | Chama a função |
-| Skill com script | Em uma pasta que acompanha as instruções | Lê as instruções e depois roda o script |
-| MCP local | Em outro programa | Pede ao programa, que precisa estar disponível |
-
-Uma skill só de texto não faria a chamada: ela depende de um script ou de uma ferramenta que o agente já tenha.
-
-Pense em uma cozinha:
-
-- A **ferramenta** é o forno instalado nela: sempre à mão, mas só ali.
-- A **skill** é a receita, que pode vir com um utensílio próprio. Dá para emprestá-la a outra cozinha.
-- O **MCP** é o restaurante ao lado: você pede, e o prato chega. Várias casas podem pedir, mas ele precisa estar aberto.
-
-Os três servem o jantar. Em uma frase: a ferramenta é o que o agente sabe fazer, a skill é como você quer que ele faça, e o MCP é o que outros fazem por ele.
-
-Agora, em detalhes. Aqui, a skill é a só de texto, como as do capítulo 9:
-
-| | Ferramenta do agente ([capítulo 4](04-mais-ferramentas.md)) | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local (este capítulo) |
-| --- | --- | --- | --- |
-| O que é | Uma função no nosso código | Um texto com instruções | Outro programa, que fica rodando |
-| O que dá ao agente | Capacidade: fazer algo novo | Conhecimento: passos, regras, formato | Capacidade, vinda de fora |
-| Quem executa | O nosso código | O modelo, com as ferramentas que já tem | O programa |
-| Para acrescentar | Função, descrição e regra | Uma pasta com um `SKILL.md` | Uma linha em `SERVIDORES` |
-| Quem mais pode usar | Só este agente | Outros agentes, se o formato for aceito | Qualquer agente com um cliente MCP |
-| Bloqueios de pasta | Valem, se a função usar `resolver` | Valem: ela só usa as ferramentas | **Não valem** |
-| Custo em tokens | A descrição, sempre | A descrição, sempre; o texto, só quando carregado | A descrição de cada ferramenta aceita, sempre |
-| No projeto | `ler_caminho`, `listar_municipios` | `relatorio-municipios` | `git` |
-
-A ferramenta é a base das outras duas. Uma skill não faz nada sozinha: ela diz como usar as ferramentas. E o que um servidor MCP oferece são ferramentas, só que escritas e executadas fora do agente. Para o modelo, `ler_caminho` e `mcp__git__git_log` são a mesma coisa.
-
-Para escolher, pergunte o que falta:
-
-1. **O agente já consegue, mas não sabe como você quer?** Uma skill.
-2. **Ele não consegue, e só este agente precisa?** Uma ferramenta. É o mais simples: não há outro programa nem protocolo.
-3. **Ele não consegue, e outros agentes também precisam, ou alguém já fez?** Um MCP.
-
-Eles se combinam. O relatório de municípios usa uma skill para os passos e uma ferramenta para buscar os dados no IBGE.
-
-Uma skill também pode trazer um script, que roda e termina, sem protocolo. É um meio-termo, e, como o MCP local, fica fora dos bloqueios de pasta. É o assunto do [capítulo 16](16-skills-com-scripts.md).
-
-Para ver os três fazendo a mesma consulta, lado a lado, vá ao [capítulo 17](17-tres-modos.md).
+Às vezes, qualquer um dos três resolve. O [capítulo 17](17-tres-modos.md) faz a mesma tarefa dos três jeitos e mostra como escolher.
 
 ## O que mudou depois
 

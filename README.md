@@ -37,7 +37,7 @@ Comece pelo [índice do guia](docs/README.md), que explica como abrir o agente d
 
 ## Estado atual
 
-Um LLM, 14 ferramentas e um loop. Para ler o código, comece por `nucleo/loop.py`: tudo o mais existe para servir a ele.
+Um LLM, 16 ferramentas e um loop. Para ler o código, comece por `nucleo/loop.py`: tudo o mais existe para servir a ele.
 
 ```
 agente.py        o programa: linha de comando e conversa no terminal

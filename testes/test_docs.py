@@ -170,3 +170,25 @@ def test_script_dos_tres_modos_acha_a_funcao():
     script = RAIZ / "docs/exemplos/tres_modos/skills/consultar-orgao/scripts/consultar.py"
     fim = subprocess.run([sys.executable, "-I", script, "abc"], capture_output=True, text=True)
     assert fim.returncode == 1 and fim.stderr.startswith("Erro: ")
+
+
+def test_guia_cita_o_numero_atual_de_ferramentas():
+    """Estes números envelhecem sem ninguém notar quando uma ferramenta é criada."""
+    from ferramentas.registro import FERRAMENTAS
+    from seguranca.permissoes import REGRAS, Regra
+    total, confirmam = len(FERRAMENTAS), sum(regra is Regra.CONFIRMAR for regra in REGRAS.values())
+    for arquivo, trecho in (("README.md", f"Um LLM, {total} ferramentas"),
+                            ("docs/03-primeiros-guardrails.md", f"hoje são {total} regras"),
+                            ("docs/04-mais-ferramentas.md", f"as {total} do projeto"),
+                            ("docs/06-criar-e-editar.md", f"Hoje, {confirmam} das {total} pedem")):
+        assert trecho in (RAIZ / arquivo).read_text(encoding="utf-8"), f"{arquivo}: {trecho}"
+
+
+def test_ancoras_dos_links_existem():
+    def ancoras(arquivo: Path) -> set[str]:
+        titulos = re.findall(r"^#+ (.+)$", arquivo.read_text(encoding="utf-8"), flags=re.MULTILINE)
+        return {re.sub(r"[^\w\- ]", "", t.lower()).strip().replace(" ", "-") for t in titulos}
+    for capitulo in CAPITULOS:
+        for destino, ancora in re.findall(r"\]\((?!http)([^)#]*)#([^)]+)\)", capitulo.read_text(encoding="utf-8")):
+            alvo = capitulo.parent / destino if destino else capitulo
+            assert ancora in ancoras(alvo), f"{capitulo.name}: {destino}#{ancora}"

@@ -80,7 +80,7 @@ if uso.total_custo >= config.MAX_CUSTO:
 
 **Sem saber o custo, o agente para.** Outro provedor pode não informar `cost`. Nesse caso, ou você define os preços no `config.py`, para ele estimar, ou ele não continua. Seguir seria gastar às cegas.
 
-**Mostramos o tamanho da janela, mas ela não é o problema.** O modelo aceita cerca de 1 milhão de tokens. O custo aparece muito antes de a janela encher.
+**Mostramos o tamanho da janela, mas ela não é o problema.** A janela é o máximo que o modelo aceita em uma chamada, neste caso cerca de 1 milhão de tokens. O custo aparece muito antes de a janela encher.
 
 ## O que mudou depois
 

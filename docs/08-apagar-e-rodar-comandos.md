@@ -104,7 +104,7 @@ O que salvou o arquivo foi o programa, que mostrou o pedido e perguntou. E, se e
 
 **Links não são apagados.** Um link com nome inocente pode apontar para outro arquivo, e o apagado seria esse outro.
 
-**O comando não recebe a chave da API.** O que ele escreve na tela vai para o modelo, então a chave é retirada do ambiente antes.
+**O comando não recebe a chave da API.** A chave fica em uma **variável de ambiente**, um valor com nome (`LLM_API_KEY`) que todo programa recebe de quem o iniciou. O que o comando escreve na tela vai para o modelo, então a chave é retirada antes.
 
 **Há um tempo limite, e ele encerra tudo.** Um teste preso travaria o agente. Ao encerrar o comando, os programas que ele abriu também são encerrados.
 

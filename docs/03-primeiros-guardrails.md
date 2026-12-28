@@ -79,7 +79,7 @@ Com uma ferramenta só, isso parecia exagero. Foi feito antes por um motivo: as 
 
 ## O que mudou depois
 
-A conferência de caminhos saiu de `ler_caminho` e virou a função `resolver`, em `seguranca/pasta.py`, porque outras ferramentas passaram a usar arquivos. As permissões cresceram com as ferramentas: hoje são 14 regras, e a confirmação mostra uma prévia do que vai acontecer ([capítulo 6](06-criar-e-editar.md)).
+A conferência de caminhos saiu de `ler_caminho` e virou a função `resolver`, em `seguranca/pasta.py`, porque outras ferramentas passaram a usar arquivos. As permissões cresceram com as ferramentas: hoje são 16 regras, e a confirmação mostra uma prévia do que vai acontecer ([capítulo 6](06-criar-e-editar.md)).
 
 ## Exercícios
 
