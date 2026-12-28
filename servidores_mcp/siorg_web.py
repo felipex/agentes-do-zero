@@ -1,12 +1,15 @@
 """Entrada web do siorg_mcp: fica sempre no ar e atende vários clientes por HTTP.
 
 O protocolo e as ferramentas são os mesmos da entrada local: só muda como o pedido chega. Cada pedido é um POST em /mcp.
-Atende apenas este computador (127.0.0.1). Para publicar, faltam controle de acesso, limite de uso e HTTPS.
-    python servidores_mcp/siorg_web.py          # Ctrl+C encerra
+Só atende quem envia a chave: "Authorization: Bearer <chave>". Ela vem de SIORG_MCP_CHAVE, no ambiente.
+Atende apenas este computador (127.0.0.1). Para publicar, faltam limite de uso e HTTPS.
+    uv run --env-file .env.siorg servidores_mcp/siorg_web.py          # Ctrl+C encerra
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
 """
 import base64
+import hmac
 import json
+import os
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -14,6 +17,7 @@ from siorg_mcp import responder
 
 PORTA = 8765
 CAMINHO = "/mcp"
+MIN_CHAVE = 32  # caracteres; uma chave curta poderia ser descoberta por tentativas
 MAX_BYTES = 100_000  # um pedido normal tem cerca de 300
 # Código de erro do protocolo: status HTTP. Os outros erros respondem 200, com o erro no JSON.
 STATUS = {-32700: 400, -32600: 400, -32020: 400, -32022: 400, -32601: 404}
@@ -87,6 +91,8 @@ class Entrada(BaseHTTPRequestHandler):
             return self.enviar(403, erro(-32600, "Pedidos de páginas web não são aceitos"))
         if self.path != CAMINHO:
             return self.enviar(404)
+        if not self.tem_acesso():  # antes de ler o corpo: de quem não tem a chave, não aproveita nada
+            return self.enviar(401, erro(-32600, "Chave ausente ou inválida"))
         if self.headers.get_content_type() != "application/json":
             return self.enviar(415, erro(-32600, "Use Content-Type: application/json"))
         tamanho = self.headers.get("Content-Length", "")
@@ -106,6 +112,11 @@ class Entrada(BaseHTTPRequestHandler):
 
     do_DELETE = do_GET
 
+    def tem_acesso(self) -> bool:
+        esquema, _, chave = self.headers.get("Authorization", "").partition(" ")
+        # compare_digest leva o mesmo tempo com qualquer chave; == pararia na primeira letra errada e daria pistas.
+        return esquema.lower() == "bearer" and hmac.compare_digest(chave.encode(), self.server.chave.encode())
+
     detalhe = ""
 
     def log_request(self, code="-", size="-") -> None:
@@ -117,6 +128,8 @@ class Entrada(BaseHTTPRequestHandler):
         self.send_response(status)
         if dados:
             self.send_header("Content-Type", "application/json")
+        if status == 401:
+            self.send_header("WWW-Authenticate", "Bearer")
         if status == 405:
             self.send_header("Allow", "POST")
         self.send_header("Content-Length", str(len(dados)))
@@ -124,13 +137,19 @@ class Entrada(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
 
-def criar_servidor(porta: int = PORTA) -> ThreadingHTTPServer:
-    return ThreadingHTTPServer(("127.0.0.1", porta), Entrada)  # atende cada pedido em uma thread
+def criar_servidor(chave: str, porta: int = PORTA) -> ThreadingHTTPServer:
+    if len(chave) < MIN_CHAVE:  # sem chave, não abre: é melhor do que abrir para todos por engano
+        raise ValueError(f"defina SIORG_MCP_CHAVE com pelo menos {MIN_CHAVE} caracteres (veja o README)")
+    servidor = ThreadingHTTPServer(("127.0.0.1", porta), Entrada)  # atende cada pedido em uma thread
+    servidor.chave = chave
+    return servidor
 
 
 if __name__ == "__main__":
     try:
-        servidor = criar_servidor()
+        servidor = criar_servidor(os.environ.get("SIORG_MCP_CHAVE", ""))
+    except ValueError as falha:
+        raise SystemExit(str(falha)) from None
     except OSError as falha:
         raise SystemExit(f"Não foi possível usar a porta {PORTA}: {falha.strerror}. O servidor já está aberto?") from None
     with servidor:

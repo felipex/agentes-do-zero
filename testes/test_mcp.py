@@ -130,7 +130,7 @@ def test_nao_entrega_segredos_ao_servidor(pasta, conectar, chamar, responder, mo
     responder("s")
     resposta = chamar("mcp__falso__f", {})
     assert "PATH" in resposta
-    assert not any(s in resposta for s in ("LLM_API_KEY", "chave-falsa", "OUTRO_TOKEN"))
+    assert not any(s in resposta for s in ("LLM_API_KEY", "chave-falsa", "OUTRO_TOKEN", "SIORG_MCP_CHAVE"))
 
 
 @pytest.mark.parametrize("ruim, motivo", [

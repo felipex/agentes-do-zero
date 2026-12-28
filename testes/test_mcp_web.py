@@ -19,6 +19,7 @@ import siorg_web  # noqa: E402
 
 UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Universidade Federal do Cariri"}}
 CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
+CHAVE = "chave-siorg-falsa-com-mais-de-32-caracteres"  # a mesma do conftest
 
 
 @pytest.fixture
@@ -39,7 +40,7 @@ def no_ar():
 @pytest.fixture
 def conectar(monkeypatch):
     def _conectar(endereco):
-        monkeypatch.setattr(cliente_mcp, "SERVIDORES", {"siorg_mcp": Permitido(endereco, None)})
+        monkeypatch.setattr(cliente_mcp, "SERVIDORES", {"siorg_mcp": Permitido(endereco, None, chave="SIORG_MCP_CHAVE")})
         ferramentas.conectar_mcp()
     yield _conectar
     ferramentas.desconectar_mcp()
@@ -48,7 +49,7 @@ def conectar(monkeypatch):
 @pytest.fixture
 def siorg_no_ar(monkeypatch, no_ar):
     monkeypatch.setattr(siorg, "urlopen", lambda *_, **__: io.BytesIO(json.dumps(UFCA).encode()))
-    return no_ar(siorg_web.criar_servidor(0))
+    return no_ar(siorg_web.criar_servidor(CHAVE, 0))
 
 
 def falso(responder):
@@ -103,7 +104,7 @@ def test_servidor_fora_do_ar_nao_impede_o_agente(conectar, capsys):
 
 def test_servidor_que_cai_durante_a_conversa(pasta, monkeypatch, conectar, chamar, responder):
     monkeypatch.setattr(siorg, "urlopen", lambda *_, **__: io.BytesIO(json.dumps(UFCA).encode()))
-    servidor = siorg_web.criar_servidor(0)
+    servidor = siorg_web.criar_servidor(CHAVE, 0)
     porta = servidor.server_address[1]
     linha = threading.Thread(target=servidor.serve_forever, args=(0.01,), daemon=True)
     linha.start()
@@ -112,7 +113,7 @@ def test_servidor_que_cai_durante_a_conversa(pasta, monkeypatch, conectar, chama
     servidor.server_close()
     responder("s")
     assert "não está no ar" in chamar(CONSULTAR, {"codigo": "122391"})
-    with siorg_web.criar_servidor(porta) as outro:  # voltou: não há sessão para refazer
+    with siorg_web.criar_servidor(CHAVE, porta) as outro:  # voltou: não há sessão para refazer
         threading.Thread(target=outro.serve_forever, args=(0.01,), daemon=True).start()
         assert chamar(CONSULTAR, {"codigo": "122391"}).startswith("UFCA")
         outro.shutdown()
@@ -161,11 +162,33 @@ def test_tempo_limite_vale_para_o_total(no_ar, monkeypatch):
         assert time.monotonic() - inicio < 2
 
 
-def test_nao_envia_a_chave(no_ar, monkeypatch):
+def test_nao_envia_chaves_a_quem_nao_pede(no_ar, monkeypatch):
     recebidos = []
 
     def anotar(entrada, pedido):
         recebidos.append(str(entrada.headers) + json.dumps(pedido))
         enviar(entrada, 200, json.dumps({"id": pedido["id"], "result": {}}).encode())
     pedir(no_ar(falso(anotar)))
-    assert "chave-falsa" not in recebidos[0] and "Authorization" not in recebidos[0]
+    assert "chave-" not in recebidos[0] and "Authorization" not in recebidos[0]
+
+
+def test_chave_errada(siorg_no_ar, conectar, capsys, monkeypatch):
+    monkeypatch.setenv("SIORG_MCP_CHAVE", "outra")
+    conectar(siorg_no_ar)
+    tela = capsys.readouterr().out
+    assert "[MCP siorg_mcp não conectou: o servidor siorg_mcp recusou o acesso (HTTP 401); confira a chave]" in tela
+    assert "outra" not in tela
+
+
+def test_chave_nao_definida(siorg_no_ar, conectar, capsys, monkeypatch):
+    monkeypatch.delenv("SIORG_MCP_CHAVE")
+    conectar(siorg_no_ar)
+    tela = capsys.readouterr().out
+    assert "não conectou: defina SIORG_MCP_CHAVE" in tela and "HTTP" not in tela
+
+
+@pytest.mark.parametrize("endereco", ["http://exemplo.com/mcp", "http://127.0.0.1.exemplo.com/mcp", "http://10.0.0.1/mcp"])
+def test_a_chave_nao_sai_do_computador_sem_https(monkeypatch, endereco):
+    monkeypatch.setattr(cliente_mcp, "build_opener", lambda *_: pytest.fail("tentou enviar"))
+    with pytest.raises(cliente_mcp.ErroMCP, match="https"):
+        cliente_mcp.abrir("x", Permitido(endereco, None, chave="SIORG_MCP_CHAVE")).pedir("tools/list")

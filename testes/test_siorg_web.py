@@ -15,13 +15,14 @@ import siorg  # noqa: E402
 import siorg_web  # noqa: E402
 
 VERSAO = "2026-07-28"
+CHAVE = "uma-chave-de-teste-com-mais-de-32-caracteres"
 UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Universidade Federal do Cariri"}}
 
 
 @pytest.fixture
 def porta(monkeypatch):
     monkeypatch.setattr(siorg, "urlopen", lambda *_, **__: io.BytesIO(json.dumps(UFCA).encode()))
-    with siorg_web.criar_servidor(0) as servidor:  # 0: o sistema escolhe uma porta livre
+    with siorg_web.criar_servidor(CHAVE, 0) as servidor:  # 0: o sistema escolhe uma porta livre
         threading.Thread(target=servidor.serve_forever, args=(0.01,), daemon=True).start()
         yield servidor.server_address[1]
         servidor.shutdown()
@@ -34,7 +35,7 @@ def enviar(porta, corpo, metodo="POST", caminho="/mcp", **cabecalhos):
         cabecalhos = {"MCP-Protocol-Version": VERSAO, "Mcp-Method": corpo.get("method"),
                       "Mcp-Name": parametros.get("name")} | cabecalhos
         corpo = json.dumps(corpo)
-    cabecalhos = {"Content-Type": "application/json"} | cabecalhos
+    cabecalhos = {"Content-Type": "application/json", "Authorization": f"Bearer {CHAVE}"} | cabecalhos
     conexao = http.client.HTTPConnection("127.0.0.1", porta, timeout=10)
     conexao.request(metodo, caminho, corpo, {n: v for n, v in cabecalhos.items() if v is not None})
     resposta = conexao.getresponse()
@@ -77,7 +78,7 @@ def test_mostra_cada_chamada_na_tela(porta, capsys):
 
 
 def test_so_atende_este_computador():
-    with siorg_web.criar_servidor(0) as servidor:
+    with siorg_web.criar_servidor(CHAVE, 0) as servidor:
         assert servidor.server_address[0] == "127.0.0.1"
 
 
@@ -88,6 +89,31 @@ def test_so_atende_este_computador():
 def test_cabecalho_diferente_do_corpo(porta, cabecalhos):
     status, resposta = enviar(porta, pedido(), **cabecalhos)
     assert (status, resposta["error"]["code"], resposta["id"]) == (400, -32020, 7)
+
+
+@pytest.mark.parametrize("valor", [
+    None, "", "Bearer", "Bearer ", "Bearer errada", CHAVE, f"Basic {CHAVE}", f"Bearer {CHAVE}x", f"Bearer {CHAVE[:-1]}",
+    f"Bearer  {CHAVE}", "Bearer \xe9",
+])
+def test_sem_a_chave_certa_nada_e_atendido(porta, valor, capsys, monkeypatch):
+    monkeypatch.setattr(siorg_web, "responder", lambda _: pytest.fail("atendeu sem a chave"))
+    status, resposta = enviar(porta, pedido(), Authorization=valor)
+    assert status == 401 and "result" not in resposta
+    tela = capsys.readouterr().out
+    assert "HTTP 401" in tela and CHAVE not in tela and "errada" not in tela
+
+
+def test_401_diz_como_se_identificar(porta):
+    conexao = http.client.HTTPConnection("127.0.0.1", porta, timeout=10)
+    conexao.request("POST", "/mcp", "{}", {"Content-Type": "application/json"})
+    assert conexao.getresponse().getheader("WWW-Authenticate") == "Bearer"
+    conexao.close()
+
+
+@pytest.mark.parametrize("chave", ["", "curta", "x" * 31])
+def test_nao_abre_sem_uma_chave_boa(chave):
+    with pytest.raises(ValueError, match="SIORG_MCP_CHAVE"):
+        siorg_web.criar_servidor(chave, 0)
 
 
 def test_nome_em_base64(porta):

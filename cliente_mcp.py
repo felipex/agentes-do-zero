@@ -1,7 +1,8 @@
 """Cliente MCP mínimo, escrito à mão: usa ferramentas de outros programas, locais ou na web.
 
 Com um servidor local, cada mensagem é um JSON por linha, pela entrada e saída padrão (`Servidor`). Com um na web, cada
-pedido é um POST (`ServidorWeb`); respostas aos poucos (SSE), login e x-mcp-header não são suportados. Só fala a versão 2026-07-28 do protocolo, sem sessão: todo pedido leva a versão.
+pedido é um POST (`ServidorWeb`), com uma chave se ele exigir; respostas aos poucos (SSE), login por OAuth e
+x-mcp-header não são suportados. Só fala a versão 2026-07-28 do protocolo, sem sessão: todo pedido leva a versão.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
 """
 import itertools
@@ -19,6 +20,7 @@ from http.client import HTTPException
 from pathlib import Path
 from typing import NamedTuple
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import config
@@ -32,14 +34,16 @@ class Permitido(NamedTuple):
     fixos: dict = {}  # argumentos que o harness preenche e o modelo não vê nem muda
     limite: int | None = None  # caracteres de cada resultado. None = config.MAX_CARACTERES_SAIDA
     confiavel: bool = False  # True: todas as ferramentas dele executam sem perguntar. Só para servidores feitos por você
+    chave: str | None = None  # nome da variável de ambiente com a chave de um servidor web; nunca a chave em si
 
 
 # Os únicos servidores que o agente usa. Um servidor local é um programa com acesso à sua máquina, fora dos bloqueios de
 # pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None, confiavel=True),
-    "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: python servidores_mcp/siorg_web.py
-                           limite=100_000, confiavel=True),  # no limite, cabe a AGU, com 1.222 unidades
+    "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: servidores_mcp/siorg_web.py
+                           limite=100_000,  # cabe a AGU, com 1.222 unidades
+                           confiavel=True, chave="SIORG_MCP_CHAVE"),
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
                      ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",
@@ -64,8 +68,8 @@ class ErroMCP(RuntimeError):
     pass
 
 
-class ForaDoAr(ErroMCP):
-    pass
+class SemAcesso(ErroMCP):
+    """Fora do ar ou chave recusada: não tem a ver com a versão do protocolo."""
 
 
 class Servidor:
@@ -147,7 +151,7 @@ class Servidor:
         """Confere a versão e devolve as ferramentas do servidor."""
         try:
             descoberta = self.pedir("server/discover")
-        except ForaDoAr:
+        except SemAcesso:
             raise
         except ErroMCP as erro:
             raise ErroMCP(f"{erro} (ele pode usar uma versão antiga do protocolo; este cliente só fala {VERSAO})") from None
@@ -194,6 +198,8 @@ class ServidorWeb(Servidor):
                       "MCP-Protocol-Version": VERSAO, "Mcp-Method": pedido["method"]}
         if pedido["method"] == "tools/call":
             cabecalhos["Mcp-Name"] = pedido["params"]["name"]  # `descrever` só aceita nomes que cabem num cabeçalho
+        if self.permitido.chave:
+            cabecalhos["Authorization"] = f"Bearer {self._ler_chave()}"
         envio = Request(self.permitido.acesso, json.dumps(pedido).encode(), cabecalhos)
         dados = b""
         try:
@@ -211,12 +217,23 @@ class ServidorWeb(Servidor):
         except (OSError, HTTPException) as erro:
             if isinstance(erro, TimeoutError) or isinstance(getattr(erro, "reason", None), TimeoutError):
                 raise ErroMCP(f"o servidor {self.nome} não respondeu em {config.TEMPO_LIMITE_MCP} segundos") from None
-            raise ForaDoAr(f"o servidor {self.nome} não está no ar em {self.permitido.acesso}") from None
+            raise SemAcesso(f"o servidor {self.nome} não está no ar em {self.permitido.acesso}") from None
+        if resposta.status in (401, 403):
+            raise SemAcesso(f"o servidor {self.nome} recusou o acesso (HTTP {resposta.status}); confira a chave")
         with suppress(ValueError, RecursionError):
             mensagem = json.loads(dados)
             if isinstance(mensagem, dict) and ("error" in mensagem or mensagem.get("id") == pedido["id"]):
                 return mensagem
         raise ErroMCP(f"o servidor {self.nome} respondeu HTTP {resposta.status} num formato que este cliente não lê")
+
+    def _ler_chave(self) -> str:
+        chave = os.environ.get(self.permitido.chave, "")
+        if not chave:
+            raise SemAcesso(f"defina {self.permitido.chave} no ambiente (veja o README)")
+        endereco = urlsplit(self.permitido.acesso)
+        if endereco.scheme != "https" and endereco.hostname not in ("127.0.0.1", "localhost"):
+            raise SemAcesso("a chave só pode ser enviada por https: sem ele, outros na rede poderiam lê-la")
+        return chave
 
 
 def abrir(nome: str, permitido: Permitido) -> Servidor:

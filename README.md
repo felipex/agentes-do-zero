@@ -131,29 +131,38 @@ uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 - O histórico do git inclui arquivos que já foram retirados do repositório, e o modelo pode vê-los.
 - Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
 - Nenhum servidor recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
-- O cliente só fala a versão 2026-07-28 do protocolo, com servidores locais (entrada e saída padrão) ou na web (HTTP, sem login nem respostas aos poucos). Servidores mais antigos são recusados com um aviso.
+- O cliente só fala a versão 2026-07-28 do protocolo, com servidores locais (entrada e saída padrão) ou na web (HTTP, com chave, mas sem login por OAuth nem respostas aos poucos). Servidores mais antigos são recusados com um aviso.
 
 #### O siorg_mcp na web
 
-É a versão que o agente usa. O servidor fica sempre no ar e atende vários clientes, por enquanto só neste computador. Abra-o antes do agente:
+É a versão que o agente usa. O servidor fica sempre no ar e atende vários clientes, por enquanto só neste computador. Ele só atende quem tem a chave. Crie uma, uma única vez; o comando a grava em `.env.siorg`, que o servidor lê, e no `.env`, que o agente lê:
 
 ```bash
-python3 servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
+python3 -c 'import secrets; print("\nSIORG_MCP_CHAVE=" + secrets.token_urlsafe(32))' | tee -a .env > .env.siorg
 ```
+
+Abra o servidor antes do agente:
+
+```bash
+uv run --env-file .env.siorg servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
+```
+
+São dois arquivos para que o servidor não receba também a `LLM_API_KEY`. Para trocar a chave, apague a linha `SIORG_MCP_CHAVE` do `.env`, repita o comando e reinicie os dois.
 
 Cada chamada recebida aparece nesse terminal: quem chamou, a ferramenta, o código, o resultado e o tempo. As do agente têm `cliente='agentes-do-zero'`. Se o servidor não estiver aberto, o agente avisa e segue sem ele; depois de abri-lo, inicie o agente de novo.
 
 Para chamar sem o agente, em outro terminal:
 
 ```bash
-curl http://127.0.0.1:8765/mcp -H 'Content-Type: application/json' -H 'MCP-Protocol-Version: 2026-07-28' \
+source .env.siorg
+curl http://127.0.0.1:8765/mcp -H "Authorization: Bearer $SIORG_MCP_CHAVE" -H 'Content-Type: application/json' -H 'MCP-Protocol-Version: 2026-07-28' \
   -H 'Mcp-Method: tools/call' -H 'Mcp-Name: consultar_unidade' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"consultar_unidade","arguments":{"codigo":"122391"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}'
 ```
 
 Para usar a versão local, que o próprio agente inicia, troque o endereço em `SERVIDORES` por `[sys.executable, str(RAIZ / "servidores_mcp" / "siorg_mcp.py")]`.
 
-Não o publique na internet como está: faltam controle de acesso, limite de uso e HTTPS.
+Não o publique na internet como está: faltam limite de uso e HTTPS.
 
 ### Criar e editar arquivos
 

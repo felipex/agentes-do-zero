@@ -39,6 +39,7 @@ def test_nao_entrega_a_chave_ao_comando(pasta, chamar, responder, python):
     resposta = rodar(chamar)
     assert "PATH" in resposta
     assert "LLM_API_KEY" not in resposta and "chave-falsa" not in resposta
+    assert "SIORG_MCP_CHAVE" not in resposta and "chave-siorg-falsa" not in resposta
 
 
 @pytest.mark.parametrize("texto, interativo", [("n", True), ("", True), ("s", False)])

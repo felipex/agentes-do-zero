@@ -5,6 +5,7 @@ import signal
 import subprocess
 from typing import NamedTuple
 
+import cliente_mcp
 import config
 import pasta
 from escrita import registrar
@@ -36,7 +37,8 @@ def mostrar_comando(nome: str) -> str:
 
 def executar_comando(nome: str) -> str:
     comando = preparar_comando(nome)
-    ambiente = {k: v for k, v in os.environ.items() if k != "LLM_API_KEY"}  # a saída vai para o modelo
+    chaves = {"LLM_API_KEY", *(permitido.chave for permitido in cliente_mcp.SERVIDORES.values())}
+    ambiente = {k: v for k, v in os.environ.items() if k not in chaves}  # a saída vai para o modelo
     with registrar(f"executar_comando:{nome}", pasta.PASTA):
         # Sessão própria: permite encerrar também os processos que o comando abrir.
         processo = subprocess.Popen(comando.argumentos, cwd=pasta.PASTA, env=ambiente, stdin=subprocess.DEVNULL,

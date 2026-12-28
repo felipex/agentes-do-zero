@@ -18,6 +18,7 @@ def ambiente_isolado(monkeypatch, tmp_path):
     ibge.buscar_municipios.cache_clear()
     monkeypatch.setattr(ibge, "urlopen", lambda *_, **__: pytest.fail("teste tentou acessar a internet"))
     monkeypatch.setenv("LLM_API_KEY", "chave-falsa")
+    monkeypatch.setenv("SIORG_MCP_CHAVE", "chave-siorg-falsa-com-mais-de-32-caracteres")
     monkeypatch.setattr(config, "BASE_URL", "http://127.0.0.1:1")
     monkeypatch.setattr(config, "MODELO", "modelo/teste")
     monkeypatch.setattr(config, "JANELA", 1_000_000)
