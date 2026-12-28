@@ -2,6 +2,8 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar com o código deste repositório.
 
+O `README.md` descreve o que o projeto faz hoje, e o `PLAN.md`, o que falta. Ao concluir uma etapa, marque-a no `PLAN.md` e atualize o `README.md`.
+
 ## Comandos
 
 O projeto usa `uv` e requer Python >= 3.14.

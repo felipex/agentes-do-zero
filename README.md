@@ -5,7 +5,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 ## Intenção
 
 - **Entender como um agente funciona por dentro**, escrevendo cada parte em vez de escondê-la atrás de uma biblioteca.
-- **Evoluir o harness aos poucos**, acrescentando as ferramentas necessárias uma de cada vez.
+- **Evoluir o harness aos poucos**, acrescentando as ferramentas necessárias uma de cada vez. As próximas etapas estão no [PLAN.md](PLAN.md).
 
 *Harness* é todo o código em volta do modelo: o loop, as ferramentas, os limites de segurança, o tratamento de erros e o histórico de mensagens. O modelo decide o que fazer; o harness executa e devolve o resultado.
 
@@ -138,13 +138,12 @@ Referências: [contabilização de uso](https://openrouter.ai/docs/guides/admini
 
 ### Funções
 
-| Função | Responsabilidade | Situação |
-| --- | --- | --- |
-| `registrar_uso(uso, resposta)` | Ler `usage` e somar aos totais da sessão | Pronta |
-| `mostrar_painel(uso, passo)` | Imprimir o mini dashboard após cada chamada | Pronta |
-| `consultar_chave()` | Buscar o gasto e o limite restante da chave | Prevista |
-| `verificar_orcamento(uso)` | Parar o loop ao atingir o gasto máximo da sessão | Pronta |
-| `reduzir_contexto(mensagens)` | Trocar resultados antigos por um aviso quando o contexto passar do limite | Pronta |
+| Função | Responsabilidade |
+| --- | --- |
+| `registrar_uso(uso, resposta)` | Ler `usage` e somar aos totais da sessão |
+| `mostrar_painel(uso, passo)` | Imprimir o mini dashboard após cada chamada |
+| `verificar_orcamento(uso)` | Parar o loop ao atingir o gasto máximo da sessão |
+| `reduzir_contexto(mensagens)` | Trocar resultados antigos por um aviso quando o contexto passar do limite |
 
 ### Mini dashboard
 
@@ -185,7 +184,7 @@ Ao mudar `BASE_URL`, troque também a `LLM_API_KEY` no `.env`, para não enviar 
 
 O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt ajuda, mas não é proteção, porque o modelo pode ignorá-la ou ser induzido por um texto malicioso dentro de um arquivo. As regras que importam ficam no código.
 
-### Já existem
+### Proteções
 
 - **Nada muda sem confirmação**: listar, ler, buscar e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
@@ -195,8 +194,6 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 - **Gasto máximo**: o loop para ao atingir US$ 0,05 por sessão.
 
 ### Regras para ações que alteram arquivos
-
-Todas as ferramentas atuais seguem estas regras.
 
 | Pedido | Resposta do harness |
 | --- | --- |
@@ -217,22 +214,3 @@ Regras gerais:
 - A confirmação vem do usuário pelo terminal, nunca do modelo. Sem terminal interativo, a ação é recusada.
 - A recusa volta ao modelo como resultado da ferramenta, para que ele explique ao usuário o que aconteceu.
 - Toda ação que altera arquivos fica registrada em `.alteracoes.log`, na pasta do projeto, com data, ferramenta e arquivo. O log não guarda o conteúdo anterior: para poder desfazer, use git ou uma cópia.
-
-## Próximos passos
-
-1. [x] Mostrar tokens e custo a cada chamada (mini dashboard)
-2. [x] Limitar o gasto por sessão
-3. [x] Escolher a função pelo nome, para aceitar mais de uma ferramenta
-4. [x] Implementar os guardrails: permissões por ferramenta e confirmação do usuário
-5. [x] Testar as ferramentas, os guardrails e o loop sem chamar a API
-6. [x] Buscar texto nos arquivos
-7. [x] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
-8. [x] Criar e editar arquivos, com registro em log
-9. [x] Apagar arquivos, usando a lixeira
-10. [x] Executar comandos permitidos
-11. [ ] Rules: ler instruções do projeto de um arquivo e incluí-las no prompt de sistema
-12. [ ] Skills: instruções para tarefas específicas, carregadas só quando forem necessárias
-13. [ ] MCP: usar ferramentas de servidores externos, com as mesmas permissões das outras
-14. [ ] Avaliar o agente: perguntas com respostas conhecidas, para comparar modelos por acerto, custo e passos
-15. [ ] Mostrar a resposta aos poucos (streaming)
-16. [ ] Salvar e retomar conversas
