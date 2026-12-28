@@ -202,4 +202,9 @@ Imagine que colegas queiram usar o seu servidor, cada um no próprio computador.
 4. Quando mais de um agente ou programa vai usar. Para um só, a ferramenta interna é mais simples: não há protocolo, processo separado nem chave.
 </details>
 
+## Para saber mais
+
+- [Transportes do MCP](https://modelcontextprotocol.io/specification/2025-03-26/basic/transports), em uma versão anterior da especificação: por que conferir o `Origin` e atender só em `127.0.0.1` quando o servidor é local.
+- [Autorização no MCP](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/authorization), na versão que usamos: o caminho para quem vai publicar um servidor.
+
 **Fim da Parte 3.** O agente ganhou conhecimentos e ferramentas sem que o loop mudasse. Mas repare em quantas vezes este guia testou uma ideia e descobriu que ela não funcionava como o esperado. Fazer isso à mão, a cada mudança, não se sustenta. A Parte 4 começa por aí, no [capítulo 12](12-avaliacao.md).

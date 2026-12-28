@@ -211,4 +211,8 @@ Com a regra, ele chama a ferramenta e responde: 18 palavras, 3 de 3.
 4. A descrição, para dizer quando usar cada uma. E medir várias vezes, porque isso orienta o modelo, mas não o obriga.
 </details>
 
+## Para saber mais
+
+- [Writing effective tools for agents](https://www.anthropic.com/engineering/writing-tools-for-agents), da Anthropic: como escrever descrições e nomes de argumentos, e como medir se funcionaram. A sugestão é descrever a ferramenta como você a explicaria a um colega novo.
+
 **O problema que ficou:** cada pergunta começa do zero. Se você perguntar "e a sala 121?", o agente não sabe do que está falando. É o assunto do [capítulo 5](05-conversa.md).

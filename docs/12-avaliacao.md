@@ -176,4 +176,9 @@ Isso não prova que o prompt é inútil. Mostra que **essas duas perguntas** nã
 4. Para avisar de uma piora. Não serve para escolher entre modelos.
 </details>
 
+## Para saber mais
+
+- [Adding Error Bars to Evals](https://arxiv.org/abs/2411.00640) (2024), de Evan Miller: como calcular a margem de erro de uma avaliação e comparar dois modelos.
+- [Uma nota sobre eventos que ainda não aconteceram](https://doi.org/10.1136/bmj.311.7005.619) (1995), do *British Medical Journal*: a "regra de três" da estatística. Se algo não aconteceu em *n* tentativas, a taxa real ainda pode chegar a cerca de 3/*n*. Com poucas tentativas, como as deste guia, a conta é só aproximada.
+
 **O problema que ficou:** cada pergunta da avaliação começa do zero. No uso real, a conversa cresce até não caber mais, e, quando você fecha o programa, o agente esquece tudo. É o assunto do [capítulo 13](13-resumo-e-memoria.md).

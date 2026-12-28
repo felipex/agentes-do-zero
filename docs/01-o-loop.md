@@ -88,6 +88,33 @@ A primeira mensagem, com `role` igual a `system`, é o **prompt de sistema**: as
 
 **Usamos só o SDK da OpenAI**, a biblioteca em Python que faz as chamadas à API. Ela fala com qualquer provedor compatível, e o loop fica à vista em vez de escondido em um framework.
 
+## Quando não usar um agente
+
+O loop deixa o modelo escolher os passos. Isso só é uma vantagem quando você **não sabe** quais serão. Se sabe, escreva-os no código e chame o modelo só onde ele faz falta:
+
+| Tarefa | O que usar |
+| --- | --- |
+| Somar uma coluna de uma planilha | Um programa comum, sem modelo |
+| Resumir, toda manhã, cada arquivo de uma pasta | Um programa que percorre a pasta e chama o modelo uma vez por arquivo |
+| Responder perguntas variadas sobre os arquivos | Um agente: o que ler depende da pergunta e do que ele encontrar |
+
+No segundo caso, um agente também funcionaria, mas poderia pular um arquivo ou gastar voltas a mais. Com os passos no código, isso não acontece, e o custo é mais fácil de prever.
+
+A pergunta deste capítulo, sobre um arquivo que já sabemos qual é, também não precisava de um agente. Ela está aqui porque é pequena e deixa ver o loop.
+
+## Por que a resposta varia
+
+Repita uma pergunta, e o caminho pode mudar. Não é defeito. O modelo escreve um pedaço de texto de cada vez: calcula a chance de cada continuação possível e **sorteia** uma delas, com mais peso para as mais prováveis. Um pedaço diferente no começo muda tudo o que vem depois, inclusive a ferramenta que ele pede.
+
+A **temperatura** é o ajuste desse sorteio. Perto de 0, sai quase sempre a opção mais provável; com valores maiores, as outras aparecem mais. Este projeto não a define, então vale o padrão do provedor.
+
+Baixar a temperatura reduz a variação, mas não resolve tudo:
+
+- **Não garante respostas iguais.** O mesmo modelo pode ser atendido por empresas diferentes, e nem todas respeitam os mesmos ajustes.
+- **Não deixa a resposta certa.** Se a opção mais provável for um erro, ele só vai se repetir mais.
+
+Por isso, os exercícios dizem "4 de 5" em vez de "funciona", e uma execução só prova pouco. O [capítulo 12](12-avaliacao.md) trata de como medir.
+
 ## O que mudou depois
 
 Hoje o loop está em `nucleo/loop.py` e faz a mesma coisa, com mais cuidados que os próximos capítulos explicam. Um deles corrigiu uma suposição desta versão: algumas APIs marcam `finish_reason` como `stop` mesmo quando há um pedido de ferramenta. Por isso, o código atual olha `tool_calls`.
@@ -175,5 +202,11 @@ O modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O promp
 2. Porque a lista `mensagens` inteira é reenviada em cada chamada.
 3. Na primeira, o modelo pede a leitura; na segunda, recebe o conteúdo e responde.
 </details>
+
+## Para saber mais
+
+- [ReAct](https://arxiv.org/abs/2210.03629) (2022), o artigo que propôs alternar raciocínio e ação, consultando fontes externas entre um passo e outro.
+- [Building effective agents](https://www.anthropic.com/engineering/building-effective-agents), da Anthropic: a diferença entre fluxo fixo e agente, e por que começar pelo mais simples.
+- [Parâmetros da API](https://openrouter.ai/docs/api_reference/parameters), do OpenRouter: a temperatura e outros ajustes do sorteio.
 
 **O problema que ficou:** cada volta é uma chamada paga, com um texto cada vez maior, e até aqui ninguém vê quanto custa. É o assunto do [capítulo 2](02-custo.md).

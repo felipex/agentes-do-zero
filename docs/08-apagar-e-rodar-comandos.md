@@ -197,4 +197,8 @@ Em 3 de 3 execuções, ele nem tentou: listou a pasta com `ler_caminho` e explic
 4. O que os testes não conferem. Neste exemplo, uma lista vazia passou a causar um erro de divisão por zero.
 </details>
 
+## Para saber mais
+
+- [Not what you've signed up for](https://arxiv.org/abs/2302.12173) (2023), de Kai Greshake e outros: o artigo que descreveu a injeção **indireta**, em que a ordem vem escondida em um texto que o modelo vai ler, e não de quem conversa com ele.
+
 **Fim da Parte 2.** O agente lê, conversa, grava, consulta, apaga e testa, sempre com limites. Mas cada coisa que ele sabe fazer exigiu mudar o código. E se você só quiser explicar como **você** trabalha? É o assunto da Parte 3, que começa no [capítulo 9](09-rules-e-skills.md).

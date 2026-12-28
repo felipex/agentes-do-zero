@@ -189,6 +189,10 @@ Se as respostas forem "só eu", "eu" e "não", é uma ferramenta. Se a terceira 
 4. Com ferramenta ou skill copiada, são dez correções. Com um servidor MCP que todos usem, uma.
 </details>
 
+## Para saber mais
+
+- [Agentes que aceitam skills](https://agentskills.io/clients): para saber a quem você pode emprestar a sua.
+
 ## Fim do guia
 
 O agente começou com um loop e uma ferramenta. O loop de hoje ainda faz a mesma coisa: chama o modelo, executa o que ele pede, devolve o resultado e repete. Tudo o que veio nos outros capítulos ficou em volta dele.

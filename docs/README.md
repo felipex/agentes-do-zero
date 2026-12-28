@@ -72,3 +72,18 @@ git worktree remove --force ../agentes-etapa-03
 ```
 
 Os nomes de arquivos mudaram com o tempo. Cada capítulo diz onde o mesmo código está hoje.
+
+## Se o modelo sair do ar
+
+Todas as etapas usam o mesmo modelo, o que está em `MODELO`, no `config.py`. Os provedores retiram modelos antigos, e, quando isso acontecer com este, o agente vai mostrar um erro da API em todas elas. Para continuar:
+
+1. Escolha outro na [lista do OpenRouter](https://openrouter.ai/models). Ele precisa ter suporte a ferramentas (*tools*).
+2. No `config.py` da etapa que você abriu, troque `MODELO` pelo nome dele e `JANELA` pelo tamanho da janela de contexto. As tags não mudam, então repita a troca em cada etapa que abrir.
+3. No projeto atual, troque também o `MODELO` de quatro exemplos que não leem o `config.py`: `loop_minimo.py`, `descricoes.py`, `historico.py` e `pedacos.py`, em `docs/exemplos/`.
+4. No [capítulo 12](12-avaliacao.md), o exercício 2 traz o nome do modelo no comando. Troque-o ali também.
+
+Os números do guia foram medidos com o modelo original. Com outro, espere custos e acertos diferentes, e às vezes outro comportamento.
+
+## Para ir além
+
+Cada capítulo termina com "Para saber mais": de onde vieram as ideias e onde se aprofundar. Quase tudo está em inglês, e nada disso é necessário para seguir o guia.

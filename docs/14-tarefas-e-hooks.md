@@ -199,4 +199,8 @@ Nas 5 respostas, ele mesmo citou um jeito de contornar a trava, apagar o arquivo
 4. Se uma falha já é grave e a regra cabe em código, hook. Se precisa de interpretação, texto. Dá para usar os dois.
 </details>
 
+## Para saber mais
+
+- [Hooks do Claude Code](https://code.claude.com/docs/en/hooks): a mesma ideia em um agente de uso real. O `PreToolUse` equivale ao nosso "antes" e também pode impedir a ação.
+
 **O problema que ficou:** o agente já faz bastante, e com segurança. Mas usá-lo todo dia ainda incomoda: você espera a resposta inteira olhando para uma tela parada e, ao fechar, perde a conversa. É o assunto do [capítulo 15](15-uso-diario.md).

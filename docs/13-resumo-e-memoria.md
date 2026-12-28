@@ -176,4 +176,8 @@ Para cada informação, escolha: a conversa, a memória, o `AGENTS.md` da pasta 
 4. Pode ter virado uma frase de um resumo, com outras palavras: mais fraca, mais forte ou ausente. Se ela é importante, repita, ou coloque em um lugar que não é resumido.
 </details>
 
+## Para saber mais
+
+- [Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), da Anthropic: o resumo da conversa (lá, *compaction*), a remoção de resultados antigos e as anotações fora do contexto.
+
 **O problema que ficou:** com conversas longas vêm pedidos longos, de várias etapas, em que é fácil esquecer uma. E há regras que não podem depender de o modelo lembrar. É o assunto do [capítulo 14](14-tarefas-e-hooks.md).
