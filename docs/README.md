@@ -11,7 +11,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [2. Custo](02-custo.md) | Cada volta gasta, e ninguém via | Painel e limite de gasto | `etapa-03` |
 | [3. Primeiros guardrails](03-primeiros-guardrails.md) | Ele poderia ler o `.env` | Pasta restrita e permissões | `etapa-03` |
 | **Parte 2: um agente útil** | | | |
-| 4. Mais ferramentas | Achar algo exigia ler tudo | `buscar_texto` | `etapa-04` |
+| [4. Mais ferramentas](04-mais-ferramentas.md) | Achar algo exigia ler tudo | `buscar_texto` | `etapa-04` |
 | 5. Conversa | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
 | 6. Criar e editar | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
 | 7. Internet | Faltavam dados de fora | IBGE e CSV | `etapa-07` |

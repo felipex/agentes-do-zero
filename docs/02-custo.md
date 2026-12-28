@@ -136,4 +136,4 @@ Na minha execução, foi de 445 para 5.757 tokens. O último passo custou US$ 0,
 3. Porque os passos têm custos muito diferentes. Dez passos com arquivos pequenos podem sair mais baratos que dois com um arquivo enorme.
 </details>
 
-**Os problemas que ficaram:** ler o arquivo inteiro para achar uma linha é caro, e o capítulo 4 resolve isso. Antes, havia algo mais urgente: o agente lê qualquer arquivo que o modelo pedir? É o assunto do [capítulo 3](03-primeiros-guardrails.md).
+**Os problemas que ficaram:** ler o arquivo inteiro para achar uma linha é caro, e o [capítulo 4](04-mais-ferramentas.md) trata disso. Antes, havia algo mais urgente: o agente lê qualquer arquivo que o modelo pedir? É o assunto do [capítulo 3](03-primeiros-guardrails.md).

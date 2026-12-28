@@ -143,4 +143,4 @@ Desfaça com `git restore ferramentas.py`.
 3. É recusada, e você percebe logo.
 </details>
 
-**Fim da Parte 1.** Temos um agente que lê arquivos, mostra quanto gasta e tem limites. Ele ainda lê um arquivo inteiro para achar uma linha, e é isso que o capítulo 4 resolve, com a segunda ferramenta.
+**Fim da Parte 1.** Temos um agente que lê arquivos, mostra quanto gasta e tem limites. Ele ainda precisa ler arquivos inteiros para achar uma linha. O [capítulo 4](04-mais-ferramentas.md) enfrenta isso com a segunda ferramenta.

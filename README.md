@@ -15,11 +15,12 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 Capítulos curtos, na ordem em que o agente foi construído. Cada um conta o problema que apareceu, o que mudou no código, o porquê das escolhas e traz exercícios. As tags `etapa-NN` do git guardam o agente como ele era em cada etapa.
 
-Comece pelo [índice do guia](docs/README.md). A Parte 1, o primeiro agente, está pronta:
+Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 
 1. [O loop e a primeira ferramenta](docs/01-o-loop.md)
 2. [Custo](docs/02-custo.md)
 3. [Primeiros guardrails](docs/03-primeiros-guardrails.md)
+4. [Mais ferramentas](docs/04-mais-ferramentas.md)
 
 ## Estado atual
 
