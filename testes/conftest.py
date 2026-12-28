@@ -4,7 +4,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from openai.types.chat import ChatCompletion
+from openai.types.chat import ChatCompletion, ChatCompletionChunk
 
 import agente
 import cliente_mcp
@@ -115,6 +115,44 @@ def criar_resposta():
     return _criar
 
 
+class Pedacos:
+    """Uma resposta pronta entregue em pedaços, como no streaming."""
+    def __init__(self, resposta):
+        self.pedacos, self.fechado = [resposta], False
+        if isinstance(resposta, ChatCompletion):
+            dados = resposta.model_dump(exclude_none=True)
+            escolha, uso = dados["choices"][0], dados.get("usage")
+            texto, deltas = escolha["message"].get("content"), []
+            if texto is not None:
+                deltas += [{"content": texto[:2]}, {"content": texto[2:]}]
+            for i, c in enumerate(escolha["message"].get("tool_calls", [])):
+                argumentos = c["function"]["arguments"]
+                deltas += [{"tool_calls": [{"index": i, "id": c["id"], "type": "function",
+                                            "function": {"name": c["function"]["name"], "arguments": ""}}]},
+                           *({"tool_calls": [{"index": i, "function": {"arguments": a}}]}
+                             for a in (argumentos[:3], argumentos[3:]))]
+            self.pedacos = [montar_pedaco(d) for d in deltas]
+            self.pedacos.append(montar_pedaco({}, escolha["finish_reason"], uso))
+
+    def __iter__(self):
+        for pedaco in self.pedacos:
+            if isinstance(pedaco, BaseException):
+                raise pedaco
+            yield pedaco
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.fechado = True
+
+
+def montar_pedaco(delta, fim=None, uso=None):
+    return ChatCompletionChunk.model_validate({
+        "id": "r1", "object": "chat.completion.chunk", "created": 1, "model": "modelo/teste", "usage": uso,
+        "choices": [{"index": 0, "delta": {"role": "assistant", **delta}, "finish_reason": fim}]})
+
+
 @pytest.fixture
 def modelo(monkeypatch):
     """Troca o cliente da API por respostas prontas. Devolve as mensagens enviadas em cada chamada."""
@@ -123,7 +161,8 @@ def modelo(monkeypatch):
 
         def create(**kwargs):
             enviadas.append(list(kwargs["messages"]))
-            return fila.pop(0)
+            resposta = fila.pop(0)
+            return Pedacos(resposta) if kwargs.get("stream") else resposta
         cliente = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
         monkeypatch.setattr(agente, "OpenAI", lambda **_: cliente)
         return enviadas

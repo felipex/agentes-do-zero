@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `transmissao.py` | Mostra a resposta enquanto ela chega e monta a mensagem completa |
 | `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
 | `tarefas.py` | A lista de tarefas |
 | `memoria.py` | Lembranças entre conversas |
@@ -86,6 +87,8 @@ uv run --env-file .env agente.py
 ```
 
 Na conversa, `/limpar` esquece o histórico e `/sair` (ou Ctrl+D) termina. Ctrl+C interrompe uma resposta em andamento.
+
+O texto aparece enquanto o modelo escreve (streaming), e o painel de custo vem logo depois, porque o custo só chega no fim. Por isso, o custo de uma resposta interrompida não entra na conta da sessão, embora o provedor possa cobrar o que já foi escrito.
 
 Para escolher outra pasta, use `--pasta`:
 

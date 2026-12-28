@@ -164,7 +164,8 @@ def test_interromper_mantem_o_historico_valido(pasta, modelo, criar_resposta, di
     enviadas = modelo(criar_resposta(**LER), criar_resposta("r2"))
     digitar("p1", "p2", KeyboardInterrupt())
     agente.conversar()
-    assert [m["role"] for m in enviadas[1]] == ["system", "user", "user"]
+    assert [m["role"] for m in enviadas[1]] == ["system", "user", "assistant", "user"]
+    assert "interrompida" in enviadas[1][2]["content"]  # para o modelo não voltar ao pedido abandonado
 
 
 def test_reduz_so_os_resultados_de_ferramentas():

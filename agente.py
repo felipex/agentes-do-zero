@@ -7,7 +7,7 @@ import os
 import readline  # noqa: F401 - só de importar, input() ganha setas e histórico
 from pathlib import Path
 
-from openai import APIError, APIStatusError, OpenAI
+from openai import APIConnectionError, APIError, APIStatusError, OpenAI
 
 import config
 import ferramentas
@@ -15,6 +15,7 @@ import pasta
 from contexto import ajustar_contexto
 from ferramentas import FERRAMENTAS, executar
 from instrucoes import montar_sistema
+from transmissao import Tela, receber
 from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
 
 
@@ -25,16 +26,23 @@ DICAS = {
 }
 
 
+INTERROMPIDO = "\n[interrompido; se havia uma resposta chegando, o custo dela não entrou na conta]"
+
+
 def explicar_erro(erro: APIError) -> str:
-    if not isinstance(erro, APIStatusError):  # não houve resposta: rede, DNS ou tempo esgotado
+    if isinstance(erro, APIConnectionError):  # não houve resposta: rede, DNS ou tempo esgotado
         return f"[erro da API] {erro.message} Confira a internet e a BASE_URL."
-    dica = DICAS.get(erro.status_code)
+    # Um erro no meio do streaming vem sem código HTTP, porque a resposta já tinha começado.
+    dica = DICAS.get(erro.status_code) if isinstance(erro, APIStatusError) else None
     return f"[erro da API] {erro.message}" + (f" ({dica})" if dica else "")
 
 
 # O loop: o modelo decide, o código executa, o resultado volta para o modelo.
-def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None) -> str:
-    """Responde uma pergunta. Para continuar uma conversa, passe sempre a mesma lista e o mesmo Uso."""
+def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None, tela: Tela | None = None) -> str:
+    """Responde uma pergunta. Para continuar uma conversa, passe sempre a mesma lista e o mesmo Uso.
+
+    Com `tela`, o texto aparece enquanto o modelo escreve.
+    """
     mensagens = [] if mensagens is None else mensagens
     uso = uso or Uso()
     if motivo := verificar_orcamento(uso):  # a sessão pode ter estourado o limite na pergunta anterior
@@ -52,8 +60,10 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None)
         if motivo := verificar_orcamento(uso):  # o resumo também custa
             return motivo
         try:
-            resposta = cliente.chat.completions.create(
-                model=config.MODELO, max_tokens=config.MAX_TOKENS_SAIDA, tools=FERRAMENTAS, messages=mensagens)
+            with cliente.chat.completions.create(
+                    model=config.MODELO, max_tokens=config.MAX_TOKENS_SAIDA, tools=FERRAMENTAS, messages=mensagens,
+                    stream=True, stream_options={"include_usage": True}) as pedacos:
+                resposta = receber(pedacos, tela)
         except APIError as erro:
             return explicar_erro(erro)
         if not resposta.choices:  # o OpenRouter pode devolver um erro do provedor com HTTP 200
@@ -76,6 +86,11 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None)
     return f"Parei no limite de {config.MAX_PASSOS} passos."
 
 
+def responder(pergunta: str, mensagens: list | None = None, uso: Uso | None = None) -> None:
+    tela = Tela()
+    tela.completar(agente(pergunta, mensagens, uso, tela))
+
+
 def conversar() -> None:
     mensagens, uso = [], Uso()
     print("Faça perguntas sobre os arquivos da pasta. /limpar esquece a conversa, /sair termina.")
@@ -93,9 +108,12 @@ def conversar() -> None:
             print("[conversa esquecida; o gasto da sessão continua contando]")
         elif pergunta:
             try:
-                print("\n" + agente(pergunta, mensagens, uso))
+                responder(pergunta, mensagens, uso)
             except KeyboardInterrupt:
-                print("\n[interrompido]")
+                print(INTERROMPIDO)
+                # Sem isto, o modelo veria um pedido sem resposta e voltaria a atendê-lo na próxima pergunta.
+                if mensagens and mensagens[-1]["role"] in ("user", "tool"):
+                    mensagens.append({"role": "assistant", "content": "[resposta interrompida pelo usuário]"})
 
 
 if __name__ == "__main__":
@@ -111,8 +129,10 @@ if __name__ == "__main__":
     try:
         ferramentas.conectar_mcp()
         if args.pergunta:
-            print(agente(" ".join(args.pergunta)))
+            responder(" ".join(args.pergunta))
         else:
             conversar()
+    except KeyboardInterrupt:
+        print(INTERROMPIDO)
     finally:
         ferramentas.desconectar_mcp()
