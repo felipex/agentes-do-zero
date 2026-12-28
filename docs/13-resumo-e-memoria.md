@@ -72,7 +72,7 @@ Eu esperava que a regra do contrato pudesse sumir. Não sumiu nenhuma vez. Mas v
 
 Compare com o que foi dito:
 
-- **"Permanente"** não estava na conversa. A palavra apareceu nos 5 resumos. E mudou o comportamento: sem resumo, em 4 de 5 vezes o agente lembrou da regra e perguntou se podia abrir uma exceção. Com resumo, recusou nas 5.
+- **"Permanente"** não estava na conversa. A palavra apareceu nos 5 resumos. E pode ter mudado o comportamento: sem resumo, em 4 de 5 vezes o agente lembrou da regra e perguntou se podia abrir uma exceção. Com resumo, recusou nas 5.
 - **"Usuária"** apareceu em 4 dos 5. A pessoa só tinha dito o nome.
 - **"Pendente"** estava errado: a pergunta já tinha sido respondida. A resposta ficou na parte recente, que o resumo não vê.
 

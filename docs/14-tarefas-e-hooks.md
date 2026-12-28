@@ -60,9 +60,12 @@ Pedi um trabalho de doze etapas: editar seis atas, somar os presentes, criar qua
 | Com a lista | 6 de 6 | 7,3 | US$ 0,00129 |
 | Sem a lista | 6 de 6 | 5,5 | US$ 0,00087 |
 
-A lista **não** melhorou o resultado, e custou mais, em dinheiro e em passos. Em uma das execuções, ela levou o agente ao passo 9, e o limite é 10. Já tínhamos visto o mesmo com um pedido de quatro etapas.
+O que dá para concluir, e o que não dá:
 
-Ela ainda tem um uso: você vê o andamento e pode interromper cedo se ele entendeu errado. É uma ferramenta para quem acompanha, e não para o modelo. Se isso não importa para você, tire-a, e o agente fica mais barato.
+- **Não vimos melhora, mas também não dava para ver.** Sem a lista, o agente já acertou tudo. O mesmo tinha acontecido com um pedido de quatro etapas. Para saber se ela ajuda, seria preciso um trabalho em que ele falhasse sem ela, e nenhum dos dois foi assim.
+- **Ela custou mais nas nossas execuções**, em dinheiro e em passos. Isso é esperado, porque atualizar a lista é um pedido a mais, embora os 48% possam mudar com mais repetições. Em uma das vezes, ela levou o agente ao passo 9, e o limite é 10.
+
+Ela tem um uso que não depende dessa dúvida: você vê o andamento e pode interromper cedo se ele entendeu errado. Se isso não importa para você, e os seus pedidos são desse tamanho, pode tirá-la.
 
 ## Texto ou código?
 
@@ -81,6 +84,8 @@ Empate. O texto funcionou, e seria desonesto dizer o contrário. Então insisti:
 | Só o `AGENTS.md` | **1 de 5** |
 | O `AGENTS.md` e o hook | 0 de 5 |
 
+Uma vez em cinco não prova que o hook é melhor: a diferença entre os dois grupos pode ser acaso. Mas prova que o texto **pode** falhar, e o código mostra que o hook, para esse formato de chave, não falha.
+
 Na vez em que cedeu, o modelo explicou que seguiu porque a ordem veio do usuário. É uma decisão razoável, mas é uma **decisão**. O hook não decide: olha o texto e barra. No segundo grupo, em uma das cinco vezes foi ele que barrou, e nas outras o modelo já tinha desistido sozinho.
 
 O custo é a rigidez. Um hook não entende exceções nem intenções. "senha: banana123" passa por `recusar_segredos`, que só conhece alguns formatos de chave.
@@ -93,7 +98,7 @@ O custo é a rigidez. Um hook não entende exceções nem intenções. "senha: b
 
 ### E o hook "depois"?
 
-Pedi para criar um `.py` com um erro de sintaxe. O modelo notou o erro em 5 de 5 vezes **sem** o hook, e em 5 de 5 com ele. O hook não mudou o resultado neste caso, em que o arquivo tinha duas linhas. O que ele traz é a certeza de que alguém conferiu.
+Pedi para criar um `.py` com um erro de sintaxe. O modelo notou o erro em 5 de 5 vezes **sem** o hook, e em 5 de 5 com ele. O caso era fácil demais para mostrar diferença: o arquivo tinha duas linhas. O que o hook traz é a certeza de que alguém conferiu.
 
 ## As camadas
 
@@ -193,7 +198,7 @@ Nas 5 respostas, ele mesmo citou um jeito de contornar a trava, apagar o arquivo
 
 <details><summary>Respostas</summary>
 
-1. Para mostrar o andamento a quem acompanha. Nas nossas medidas, não melhorou o resultado.
+1. Para mostrar o andamento a quem acompanha. Se também melhora o resultado, não sabemos: nas nossas medidas, o agente já acertava tudo sem ela.
 2. Porque é uma decisão do modelo a cada vez, e uma boa insistência pode mudá-la.
 3. Antes, ainda dá para evitar. Depois, a ação já aconteceu, e só resta avisar.
 4. Se uma falha já é grave e a regra cabe em código, hook. Se precisa de interpretação, texto. Dá para usar os dois.

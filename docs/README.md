@@ -54,6 +54,19 @@ rm -r /tmp/estudo-*
 | [16. Skills com scripts](16-skills-com-scripts.md) | Instruções não bastam em trabalhos longos | `conferir-planilha` e `executar_script` | `etapa-16` |
 | [17. A mesma tarefa em três modos](17-tres-modos.md) | Ferramenta, skill e MCP parecem fazer o mesmo | A mesma consulta nos três, lado a lado | `etapa-17` |
 
+## Como ler os números
+
+Quase todos os resultados do guia vêm de 3 a 8 execuções de cada lado. O modelo varia de uma para outra ([capítulo 1](01-o-loop.md#por-que-a-resposta-varia)), então eles mostram o que **aconteceu**, e nem sempre o que **costuma acontecer**:
+
+| Você lê | O que dá para concluir |
+| --- | --- |
+| "5 de 5" ou "0 de 5" | Que é comum ou raro, e não que é sempre ou nunca. Algo que não aconteceu em 5 tentativas ainda pode acontecer em até 45% das vezes (com 95% de confiança) |
+| "5 de 5" contra "2 de 5" | Uma pista. Se não houvesse diferença nenhuma, o acaso daria um resultado tão desigual em cerca de 1 a cada 6 comparações |
+| "6 de 6" contra "0 de 6" | Uma diferença que dificilmente é acaso: menos de 1 em 400 |
+| "6 de 6" contra "6 de 6" | Que a tarefa era fácil para os dois. Se um já acerta tudo, não dá para ver se o outro é melhor |
+
+Confie mais quando a diferença é grande ou quando o código explica o resultado: um arquivo bloqueado por `resolver` não depende de sorte. O [capítulo 12](12-avaliacao.md) mostra como medir melhor.
+
 ## Como abrir o agente de cada etapa
 
 Cada marco é uma *tag* do git: o projeto inteiro como estava ao fim daquela etapa. Os capítulos 1 a 3 dividem o mesmo, porque o primeiro commit já trazia os três assuntos.

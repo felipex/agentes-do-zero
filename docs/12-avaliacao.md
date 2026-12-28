@@ -58,9 +58,12 @@ Refiz a comparação da skill, agora com o programa: duas perguntas sobre o SIOR
 | Com a skill | 16/16 | 2,0 | US$ 0,00121 |
 | Sem a skill | 16/16 | 1,1 | US$ 0,00112 |
 
-Uma das minhas duas conclusões se manteve: a skill não ajudou, nem na pergunta mais difícil, a de contar todos os níveis. A outra estava **errada**. Ela não dobra o custo: a diferença foi de 8%.
+As minhas duas conclusões precisaram de correção:
 
-O que me enganou foi a amostra pequena. O custo da mesma pergunta varia de uma execução para outra, e 4 de cada lado não bastaram para ver isso.
+- **"Dobra o custo" estava errado.** A diferença caiu para 8%. Com a skill há uma chamada a mais, então algum custo extra é esperado, mas o tamanho dele ainda é incerto.
+- **"Não ajuda" era forte demais.** Sem a skill, o agente já acertou todas, até na pergunta mais difícil, a de contar todos os níveis. Quando não há o que melhorar, a comparação não mostra se ela ajudaria em algo mais difícil.
+
+No custo, o que me enganou foi a amostra pequena. O custo da mesma pergunta varia de uma execução para outra, e 4 de cada lado não bastaram para ver isso.
 
 ## Três lições
 

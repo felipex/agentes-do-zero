@@ -97,7 +97,7 @@ Escrevemos também uma skill, `estrutura-de-orgao`, que explica como ler essa li
 | Sem a skill | 4 de 4 | US$ 0,00077 |
 | Com a skill | 4 de 4 | US$ 0,00151 |
 
-Nesta pergunta, ela não ajudou a acertar. O custo dobrou nestas poucas execuções, mas não confie nesse número: no [capítulo 12](12-avaliacao.md), com mais repetições, a diferença foi de só 8%. O modelo já entendia a lista, porque a própria ferramenta explica as colunas. A skill trata também de casos mais difíceis, como contar todos os níveis, também medidos no [capítulo 12](12-avaliacao.md).
+Não deu para ver: sem a skill, ele já acertava todas, e não havia o que melhorar. O custo dobrou nestas poucas execuções, mas não confie nesse número: no [capítulo 12](12-avaliacao.md), com mais repetições, a diferença foi de só 8%. O modelo já entendia a lista, porque a própria ferramenta explica as colunas. A skill trata também de casos mais difíceis, como contar todos os níveis, também medidos no [capítulo 12](12-avaliacao.md).
 
 E ela foi carregada em 4 das 5 perguntas sobre o nome da unidade, em que não servia para nada. É o problema da descrição, do [capítulo 9](09-rules-e-skills.md), agora em uma skill de verdade do projeto.
 

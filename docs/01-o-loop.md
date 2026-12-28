@@ -270,7 +270,7 @@ Rodei 5 vezes com cada texto (28/12/2026). A conta saiu certa em todas:
 | Só "Responda em português." | 0 de 5 |
 | O do projeto atual | 0 de 5 |
 
-O modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O prompt atual, em [`config.py`](../config.py), descreve o agente inteiro e diz quando **não** usar ferramentas. Ele é maior, 273 tokens contra 80 do texto anterior a ele (contando um "oi"), e isso é enviado em toda chamada. *Token* é a unidade da cobrança, um pedaço de texto, e é assunto do [próximo capítulo](02-custo.md).
+A explicação mais provável é que o modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O prompt atual, em [`config.py`](../config.py), descreve o agente inteiro e diz quando **não** usar ferramentas. Ele é maior, 273 tokens contra 80 do texto anterior a ele (contando um "oi"), e isso é enviado em toda chamada. *Token* é a unidade da cobrança, um pedaço de texto, e é assunto do [próximo capítulo](02-custo.md).
 </details>
 
 ## Para conferir se entendeu

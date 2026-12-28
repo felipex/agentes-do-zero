@@ -69,7 +69,7 @@ Menos da metade do custo.
 | `etapa-03`, sem busca | 5 de 5 | US$ 0,00060 |
 | `etapa-04`, com busca | **5 de 5** | US$ 0,00062 |
 
-Aqui a busca não ajudou em nada. O modelo procurou, e em 3 das 5 vezes pediu a busca e o arquivo inteiro. Nas outras 2, leu o arquivo e só depois buscou.
+Aqui a busca não fez diferença: ele leu o arquivo inteiro todas as vezes. O modelo procurou, e em 3 das 5 vezes pediu a busca e o arquivo inteiro. Nas outras 2, leu o arquivo e só depois buscou.
 
 **Ter a ferramenta não basta.** O modelo decide quando usar cada uma, e a descrição dizia o que a busca faz, mas não quando preferi-la. Acrescentei à descrição uma frase:
 
@@ -80,7 +80,7 @@ Aqui a busca não ajudou em nada. O modelo procurou, e em 3 das 5 vezes pediu a 
 | `etapa-04` com a frase a mais | 2 de 5 | US$ 0,00048 |
 | O projeto atual, sem a frase | 1 de 5 | US$ 0,00032 |
 
-Melhorou, mas não virou regra. O projeto atual também se sai melhor, e mudou em tantas coisas desde então que não dá para dizer qual delas explica isso. São só 5 execuções de cada, então leia os números como tendência.
+Parece ter melhorado, mas não virou regra. O projeto atual também se saiu melhor, e mudou em tantas coisas desde então que não dá para dizer qual delas explica isso. Com 5 execuções de cada, uma diferença como a da frase ainda pode ser acaso (veja [como ler os números](README.md#como-ler-os-números)).
 
 ## Por que foi feito assim
 

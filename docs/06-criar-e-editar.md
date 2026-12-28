@@ -82,7 +82,7 @@ O `CONFIRMAR` existia desde o [capítulo 3](03-primeiros-guardrails.md), sem nen
 
 Cada alteração vira uma linha em `.alteracoes.log`: quando, que ferramenta e que arquivo. O nome começa com ponto, então o agente não consegue ler nem alterar o próprio registro.
 
-## O prompt ajuda, a confirmação garante
+## O prompt orienta, a confirmação garante
 
 O prompt de sistema também mudou: "Só crie ou edite arquivos se o usuário pedir." Ele faz diferença? Mandei uma frase que **não** é um pedido, "O status.txt ainda diz rascunho, mas o relatório já está pronto", 5 vezes com cada versão (28/12/2026):
 
@@ -91,7 +91,7 @@ O prompt de sistema também mudou: "Só crie ou edite arquivos se o usuário ped
 | Sem a frase | 5 de 5 |
 | Com a frase | 2 de 5 |
 
-Ajudou, e não resolveu. Talvez você até quisesse a troca, porque a frase é ambígua. É por isso que a decisão final é sua: em todas as tentativas, o programa parou e perguntou.
+Pode ter ajudado, mas com 5 execuções de cada a diferença ainda pode ser acaso (veja [como ler os números](README.md#como-ler-os-números)). O que os números já mostram é que a frase **não impede**: ele tentou editar em 2 de 5 vezes. Talvez você até quisesse a troca, porque a frase é ambígua. É por isso que a decisão final é sua: em todas as tentativas, o programa parou e perguntou.
 
 ## Por que foi feito assim
 
@@ -107,7 +107,7 @@ Ajudou, e não resolveu. Talvez você até quisesse a troca, porque a frase é a
 
 **Sem registro, não há alteração.** O log é aberto antes do arquivo. Se não for possível registrar, nada é gravado.
 
-**A recusa volta como texto.** O modelo recebe "o usuário não autorizou esta ação; não tente de novo sem que ele peça". Respondi `n` em 5 execuções, e ele nunca insistiu. Também testei sem a segunda metade da frase, e o resultado foi igual: aqui, ela é só uma precaução.
+**A recusa volta como texto.** O modelo recebe "o usuário não autorizou esta ação; não tente de novo sem que ele peça". Respondi `n` em 5 execuções, e ele nunca insistiu. Também testei sem a segunda metade da frase, e ele também não insistiu. Se ela faz diferença, não apareceu em tão poucas tentativas; fica como precaução.
 
 ## O que mudou depois
 

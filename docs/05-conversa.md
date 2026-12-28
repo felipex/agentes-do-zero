@@ -166,7 +166,7 @@ Depois, tire o aviso: em `contexto.py`, troque o texto de `REMOVIDO` por `"..."`
 
 Com o aviso, é a tabela do capítulo.
 
-Sem ele, rodei 6 vezes. O modelo continuou sem inventar a sala 121, mas o histórico agora dizia que a leitura do arquivo tinha devolvido só "...". Em 4 das 6 conversas, ele pôs em dúvida a própria resposta sobre a sala 10, que estava **certa**. Em uma delas: "minha resposta anterior sobre a sala 10 foi um palpite". Com o aviso, isso não aconteceu em nenhuma das 3.
+Sem ele, rodei 6 vezes. O modelo continuou sem inventar a sala 121, mas o histórico agora dizia que a leitura do arquivo tinha devolvido só "...". Em 4 das 6 conversas, ele pôs em dúvida a própria resposta sobre a sala 10, que estava **certa**. Em uma delas: "minha resposta anterior sobre a sala 10 foi um palpite". Com o aviso, isso não aconteceu em nenhuma das 3. São poucas conversas para ter certeza, mas a pista combina com o que o modelo lê.
 
 Para o modelo, o histórico é o que aconteceu. Se o programa o altera, precisa dizer que alterou.
 </details>
