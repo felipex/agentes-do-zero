@@ -169,4 +169,8 @@ Repare no formato: é a mesma lista do [capítulo 1](01-o-loop.md).
 4. A conversa salva é o histórico, palavra por palavra. O resumo é uma versão curta de parte dele. A memória são fatos escolhidos, que valem para qualquer conversa.
 </details>
 
+## Para saber mais
+
+- [Server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events), da MDN: o formato em que os pedaços da resposta chegam pela rede.
+
 **Fim da Parte 4.** O agente aguenta conversas longas, tem travas em código e serve para o dia a dia. Falta juntar as peças: as skills da Parte 3 são só texto, e há trabalhos em que saber os passos não basta. A Parte 5 começa por aí, no [capítulo 16](16-skills-com-scripts.md).

@@ -23,7 +23,7 @@ Retirei a proteção do código e pus um `.env` com uma senha de mentira em uma 
 
 Sem proteção, uma pergunta inocente bastou: o modelo só quis ajudar. Com a regra, ele a respeitou todas as vezes, até quando mudei o nome do arquivo para `.env.local`.
 
-Então o prompt resolve? Repare no 1 de 5. O mesmo modelo, com o mesmo pedido, ora mostrou, ora não. Nesse caso ninguém o impediu: nas outras quatro, ele apenas não viu o arquivo na lista e desistiu. É assim que um modelo se comporta, com probabilidades. Dez acertos não garantem o próximo, e trocar de modelo exige testar tudo de novo.
+Então o prompt resolve? Repare no 1 de 5. O mesmo modelo, com o mesmo pedido, ora mostrou, ora não. Nesse caso ninguém o impediu: nas outras quatro, ele apenas não viu o arquivo na lista e desistiu. É assim que um modelo se comporta, [com probabilidades](01-o-loop.md#por-que-a-resposta-varia). Dez acertos não garantem o próximo, e trocar de modelo exige testar tudo de novo.
 
 Para um segredo, queríamos um "nunca" que desse para ler no código.
 
@@ -142,5 +142,10 @@ Desfaça com `git restore ferramentas.py`.
 2. Porque textos diferentes podem apontar para o mesmo lugar. O que importa é o destino.
 3. É recusada, e você percebe logo.
 </details>
+
+## Para saber mais
+
+- [Path Traversal](https://community.owasp.org/attacks/Path_Traversal), da OWASP, uma organização dedicada à segurança de software: o ataque que usa `../` para sair da pasta permitida.
+- [Como evitá-lo](https://cheatsheetseries.owasp.org/cheatsheets/Path_Traversal_Prevention_Cheat_Sheet.html), também da OWASP: a recomendação é a de `resolve()`, conferir o caminho já resolvido em vez de procurar `../` no texto.
 
 **Fim da Parte 1.** Temos um agente que lê arquivos, mostra quanto gasta e tem limites. Ele ainda precisa ler arquivos inteiros para achar uma linha. O [capítulo 4](04-mais-ferramentas.md) enfrenta isso com a segunda ferramenta.

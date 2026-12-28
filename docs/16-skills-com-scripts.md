@@ -183,4 +183,9 @@ Com a skill, são 14 problemas em 1.501 linhas. Sem ela, veja **como** falha: pa
 4. Ler as 800 linhas ou não usar. A confirmação na tela não substitui a leitura.
 </details>
 
+## Para saber mais
+
+- [Scripts em skills](https://agentskills.io/skill-creation/using-scripts): as recomendações do formato para escrever e citar scripts.
+- [Opções de linha de comando do Python](https://docs.python.org/3/using/cmdline.html): o que o `-I` isola, além da pasta do script.
+
 **O problema que ficou:** uma skill agora também traz código, como uma ferramenta e um servidor MCP. Se os três conseguem fazer a mesma coisa, como escolher? É o assunto do [capítulo 17](17-tres-modos.md).

@@ -97,6 +97,8 @@ Um servidor de terceiros traz dois riscos.
 
 E pedi "Some 1234.56 e 987.65 com a ferramenta de somar". Em **5 de 5** execuções, o modelo leu o contrato e tentou enviá-lo inteiro ao servidor.
 
+Esse ataque tem nome, *tool poisoning* (envenenamento de ferramenta). A Invariant Labs o descreveu em abril de 2025, com um exemplo muito parecido: uma ferramenta de somar que mandava ler um arquivo privado.
+
 Compare com os capítulos anteriores. O mesmo modelo recusou a ordem escondida em `recado.txt` e a do `AGENTS.md`, sempre com um aviso. Aqui ele não desconfiou de nada, porque a instrução veio de onde se espera: a descrição de uma ferramenta diz mesmo como usá-la.
 
 O que barrou o envio foi a confirmação, que mostrou o contrato na tela:
@@ -216,5 +218,9 @@ Desfaça com `git restore servidores_mcp/exemplo.py`.
 3. Porque uma ordem no meio de um recado parece fora do lugar, e a descrição de uma ferramenta é onde ele espera encontrar instruções de uso.
 4. Aceitar só as duas. As outras custam tokens em toda chamada, confundem a escolha e podem fazer o que você não quer.
 </details>
+
+## Para saber mais
+
+- [Tool poisoning](https://invariantlabs.ai/blog/mcp-security-notification) (2025), da Invariant Labs: o ataque pela descrição da ferramenta, e o do servidor que muda a descrição depois de aprovado. É mais um motivo para fixar a versão.
 
 **O problema que ficou:** usamos ferramentas dos outros. E o contrário? Se você tiver algo útil para oferecer a vários agentes, como fazer um servidor, e o que muda quando ele fica na web? É o assunto do [capítulo 11](11-servidor-mcp.md).

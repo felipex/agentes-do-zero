@@ -218,4 +218,10 @@ Onde você colocaria cada coisa?
 4. A descrição, para dizer também quando não usar.
 </details>
 
+## Para saber mais
+
+- [AGENTS.md](https://agents.md/): a página da convenção.
+- [Especificação de skills](https://agentskills.io/specification): o formato do `SKILL.md`, com o mesmo princípio de carregar só o nome e a descrição no início.
+- [Como melhorar a descrição de uma skill](https://agentskills.io/skill-creation/optimizing-descriptions): o problema da skill usada onde não cabe.
+
 **O problema que ficou:** com texto, você ensina o agente a usar melhor as ferramentas que ele já tem. Para dar a ele uma ferramenta nova, ainda é preciso programar, mesmo que alguém já tenha feito uma igual. É o assunto do [capítulo 10](10-cliente-mcp.md).

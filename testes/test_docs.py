@@ -44,6 +44,42 @@ def test_loop_minimo(abrir, criar_resposta, capsys):
     assert 'pede contar_letra({"palavra": "arara", "letra": "a"})' in capsys.readouterr().out
 
 
+@pytest.fixture
+def meu_loop(tmp_path):
+    """Roda meu_loop.py com a solução do capítulo 1, para que as duas não se separem. Aceita uma troca de texto."""
+    exemplos = RAIZ / "docs" / "exemplos"
+    capitulo = (RAIZ / "docs" / "01-o-loop.md").read_text(encoding="utf-8")
+    solucao = re.search(r"```python\n(def agente\(cliente.*?)```", capitulo, flags=re.DOTALL)[1]
+    programa = (exemplos / "meu_loop.py").read_text(encoding="utf-8")
+    inicio, fim = programa.index("def agente("), programa.index('if __name__ == "__main__":')
+    (tmp_path / "modelo_de_mentira.py").write_bytes((exemplos / "modelo_de_mentira.py").read_bytes())
+
+    def _rodar(antes="", depois=""):
+        pronto = programa[:inicio] + solucao + "\n\n" + programa[fim:]
+        assert antes in pronto
+        (tmp_path / "meu_loop.py").write_text(pronto.replace(antes, depois) if antes else pronto, encoding="utf-8")
+        r = subprocess.run([sys.executable, tmp_path / "meu_loop.py"], capture_output=True, text=True, timeout=60)
+        return r.stdout + r.stderr
+    return _rodar
+
+
+def test_solucao_do_meu_loop(meu_loop):
+    saida = meu_loop().splitlines()
+    capitulo = (RAIZ / "docs" / "01-o-loop.md").read_text(encoding="utf-8")
+    assert len(saida) == 3 and saida[-1] == "3 em 'banana' e 5 em 'abracadabra'."
+    assert "\n".join(saida) in capitulo
+
+
+@pytest.mark.parametrize("antes, depois, esperado", [
+    (", tools=FERRAMENTAS", "", "Não recebi nenhuma ferramenta"),
+    ("MAX_PASSOS = 5", "MAX_PASSOS = 1", "Parei no limite de 1 voltas."),
+    ('mensagens.append({"role": "tool"', '({"role": "tool"', "Confira o passo 4"),
+    ('"content": resultado', '"content": int(resultado)', "Confira o passo 3"),
+])
+def test_meu_loop_quebrado_de_proposito(meu_loop, antes, depois, esperado):
+    assert esperado in meu_loop(antes, depois)
+
+
 def test_descricoes(abrir, criar_resposta, monkeypatch, capsys):
     pedidos = [criar_resposta(ferramenta="calcular_frete", argumentos=a) for a in ('{"peso": 2.5}', '{"peso": 2500}')]
     exemplo = abrir("descricoes", *pedidos, criar_resposta("30"))

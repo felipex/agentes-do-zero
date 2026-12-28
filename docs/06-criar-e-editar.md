@@ -184,4 +184,8 @@ Os três erros passariam despercebidos no uso normal. O agente continuaria funci
 4. Seria recusado. Sem alguém para responder, a resposta é não.
 </details>
 
+## Para saber mais
+
+- [Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/), da OWASP: o risco de dar a um modelo mais poder que o necessário, e a recomendação de que uma pessoa aprove as ações de maior impacto.
+
 **O problema que ficou:** o agente só trabalha com o que já está na pasta. Se você precisar da lista oficial de municípios de um estado, ele não tem de onde tirar. É o assunto do [capítulo 7](07-internet.md).

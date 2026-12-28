@@ -8,6 +8,8 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 - **Uma chave do OpenRouter com algum crédito**, em um arquivo `.env`, como mostra o [`README.md`](../README.md) do projeto. Cada execução dos exercícios custa, em geral, bem menos de um centavo de dólar, e o agente para ao gastar US$ 0,05 em uma sessão.
 - **O git**, para abrir o agente de cada etapa.
 
+A primeira parte do [capítulo 1](01-o-loop.md), em que você escreve o seu próprio loop, só precisa do `uv`. Dá para começar por ela e deixar a chave para depois.
+
 Vários exercícios criam pastas com dados de mentira em `/tmp`, todas com nomes que começam com `estudo-`. Ao terminar um capítulo, confira a lista e apague:
 
 ```bash
@@ -20,7 +22,7 @@ rm -r /tmp/estudo-*
 | Capítulo | O problema | O que fizemos | Marco |
 | --- | --- | --- | --- |
 | **Parte 1: o primeiro agente** | | | |
-| [1. O loop e a primeira ferramenta](01-o-loop.md) | O modelo só escreve texto | Loop e `ler_caminho` | `etapa-03` |
+| [1. O loop e a primeira ferramenta](01-o-loop.md) | O modelo só escreve texto | O seu loop, e depois o do projeto, com `ler_caminho` | `etapa-03` |
 | [2. Custo](02-custo.md) | Cada volta gasta, e ninguém via | Painel e limite de gasto | `etapa-03` |
 | [3. Primeiros guardrails](03-primeiros-guardrails.md) | Ele poderia ler o `.env` | Pasta restrita e permissões | `etapa-03` |
 | **Parte 2: um agente útil** | | | |
@@ -72,3 +74,18 @@ git worktree remove --force ../agentes-etapa-03
 ```
 
 Os nomes de arquivos mudaram com o tempo. Cada capítulo diz onde o mesmo código está hoje.
+
+## Se o modelo sair do ar
+
+Todas as etapas usam o mesmo modelo, o que está em `MODELO`, no `config.py`. Os provedores retiram modelos antigos, e, quando isso acontecer com este, o agente vai mostrar um erro da API em todas elas. Para continuar:
+
+1. Escolha outro na [lista do OpenRouter](https://openrouter.ai/models). Ele precisa ter suporte a ferramentas (*tools*).
+2. No `config.py` da etapa que você abriu, troque `MODELO` pelo nome dele e `JANELA` pelo tamanho da janela de contexto. As tags não mudam, então repita a troca em cada etapa que abrir.
+3. No projeto atual, troque também o `MODELO` de cinco exemplos que não leem o `config.py`: `meu_loop.py`, `loop_minimo.py`, `descricoes.py`, `historico.py` e `pedacos.py`, em `docs/exemplos/`.
+4. No [capítulo 12](12-avaliacao.md), o exercício 2 traz o nome do modelo no comando. Troque-o ali também.
+
+Os números do guia foram medidos com o modelo original. Com outro, espere custos e acertos diferentes, e às vezes outro comportamento.
+
+## Para ir além
+
+Cada capítulo termina com "Para saber mais": de onde vieram as ideias e onde se aprofundar. Quase tudo está em inglês, e nada disso é necessário para seguir o guia.
