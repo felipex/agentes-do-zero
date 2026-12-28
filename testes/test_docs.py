@@ -131,3 +131,9 @@ def test_pedacos(abrir, criar_resposta, capsys):
     saida = capsys.readouterr().out
     assert "texto 'O '" in saida and "pedido nome='ler_caminho' argumentos=''" in saida
     assert "fim 'tool_calls', uso 3200 + 180 tokens" in saida
+
+
+def test_fora_dos_bloqueios():
+    saida = subprocess.run([sys.executable, RAIZ / "docs" / "exemplos" / "fora_dos_bloqueios.py"], capture_output=True,
+                           text=True, check=True).stdout
+    assert "bloqueado: está fora da pasta" in saida and "banana" in saida

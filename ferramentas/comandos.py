@@ -3,6 +3,7 @@ import os
 import shlex
 import signal
 import subprocess
+from pathlib import Path
 from typing import NamedTuple
 
 import config
@@ -39,9 +40,14 @@ def executar_comando(nome: str) -> str:
     comando = preparar_comando(nome)
     chaves = {"LLM_API_KEY", *(permitido.chave for permitido in cliente_mcp.SERVIDORES.values())}
     ambiente = {k: v for k, v in os.environ.items() if k not in chaves}  # a saída vai para o modelo
-    with registrar(f"executar_comando:{nome}", pasta.PASTA):
+    return rodar(f"executar_comando:{nome}", pasta.PASTA, comando.argumentos, ambiente)
+
+
+def rodar(registro: str, alvo: Path, argumentos: list[str], ambiente: dict[str, str]) -> str:
+    """Roda um programa na pasta, com log, tempo limite e saída limitada. Os scripts das skills também passam por aqui."""
+    with registrar(registro, alvo):
         # Sessão própria: permite encerrar também os processos que o comando abrir.
-        processo = subprocess.Popen(comando.argumentos, cwd=pasta.PASTA, env=ambiente, stdin=subprocess.DEVNULL,
+        processo = subprocess.Popen(argumentos, cwd=pasta.PASTA, env=ambiente, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8",
                                     errors="replace", start_new_session=True)
     try:

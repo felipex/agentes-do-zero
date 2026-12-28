@@ -24,6 +24,8 @@ REGRAS = {
     "listar_lembrancas": Regra.PERMITIR,
     "planejar": Regra.PERMITIR,  # só mostra a lista no terminal
     "carregar_skill": Regra.PERMITIR,  # só lê a pasta skills/ do projeto
+    "ler_arquivo_da_skill": Regra.PERMITIR,  # idem
+    "executar_script": Regra.CONFIRMAR,  # um programa, fora dos bloqueios de pasta.py
     "listar_municipios": Regra.PERMITIR,  # só envia a sigla da UF, sempre para o mesmo endereço público
 }
 

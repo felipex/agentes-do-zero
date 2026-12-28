@@ -169,7 +169,7 @@ Repare no formato: é a mesma lista do [capítulo 1](01-o-loop.md).
 4. A conversa salva é o histórico, palavra por palavra. O resumo é uma versão curta de parte dele. A memória são fatos escolhidos, que valem para qualquer conversa.
 </details>
 
-## Fim do guia
+## O caminho até aqui
 
 O agente começou com um loop e uma ferramenta. O loop de hoje ainda faz a mesma coisa: chama o modelo, executa o que ele pede, devolve o resultado e repete. Tudo o que veio nos outros capítulos ficou em volta dele.
 
@@ -180,4 +180,4 @@ Quatro ideias apareceram várias vezes:
 - **Tudo que entra no prompt custa**, em toda chamada: ferramentas, skills, lembranças.
 - **Meça antes de afirmar.** Várias previsões deste guia estavam erradas, e só apareceram porque foram testadas mais de uma vez.
 
-Para continuar, escolha algo que incomoda **você** no agente e percorra o mesmo caminho: qual é o problema, qual é a menor mudança que resolve, e como saber se resolveu.
+Para continuar, escolha algo que incomoda **você** no agente e percorra o mesmo caminho: qual é o problema, qual é a menor mudança que resolve, e como saber se resolveu. O [capítulo 16](16-skills-com-scripts.md) faz isso com as skills, que ganharam programas próprios.

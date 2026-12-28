@@ -32,6 +32,7 @@ Comece pelo [índice do guia](docs/README.md), que explica como abrir o agente d
 13. [Resumo e memória](docs/13-resumo-e-memoria.md)
 14. [Tarefas e hooks](docs/14-tarefas-e-hooks.md)
 15. [Uso diário](docs/15-uso-diario.md)
+16. [Skills com scripts](docs/16-skills-com-scripts.md)
 
 ## Estado atual
 
@@ -103,6 +104,8 @@ Como funciona:
 | `restaurar_arquivo` | Traz de volta a versão mais recente de um arquivo apagado, com confirmação |
 | `executar_comando` | Roda um comando da lista em `ferramentas/comandos.py`, com confirmação |
 | `carregar_skill` | Devolve as instruções completas de uma skill |
+| `ler_arquivo_da_skill` | Lê um arquivo de consulta de uma skill |
+| `executar_script` | Roda um script de uma skill sobre um arquivo da pasta, com confirmação. O script roda fora dos bloqueios de pasta |
 | `guardar_lembranca`, `esquecer_lembranca` | Guardam ou removem um fato que vale para as próximas conversas, com confirmação |
 | `listar_lembrancas` | Mostra o que está guardado |
 | `planejar` | Mostra uma lista de tarefas em pedidos com várias etapas |
@@ -182,6 +185,14 @@ A outra é `estrutura-de-orgao`, que responde sobre a hierarquia de um órgão n
 ```bash
 uv run --env-file .env agente.py "Na UFCA (órgão 122391 do SIORG), quais unidades estão ligadas à PROGRAD?"
 ```
+
+A terceira, `conferir-planilha`, tem um script próprio, que acha erros de preenchimento em um CSV:
+
+```bash
+uv run --env-file .env agente.py --pasta docs/exemplos/pasta_planilha "Confira pedidos_grande.csv"
+```
+
+Uma skill pode ter textos de consulta, em `referencias/` e `modelos/`, e programas em Python, em `scripts/`. **Um script roda fora dos bloqueios do agente**: como qualquer programa, ele pode abrir outros arquivos seus. Leia o código inteiro antes de pôr no projeto uma skill de outra pessoa. O agente mostra esse aviso e pergunta antes de rodar.
 
 Para criar outra, faça uma pasta em `skills/` com um `SKILL.md`. O nome da pasta é o nome da skill, e a descrição é o que o modelo usa para decidir quando carregá-la:
 
@@ -451,8 +462,8 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, listar lembranças, planejar, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar, guardar ou esquecer lembranças, rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
-- **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, listar lembranças, planejar, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar, guardar ou esquecer lembranças, rodar comandos, rodar scripts de skills e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
+- **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados. Vale para as ferramentas do agente, e não para servidores MCP locais, comandos e scripts de skills, que são programas à parte.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
 - **Permissão por ferramenta**: cada uma tem uma regra em `seguranca/permissoes.py`; sem regra, é recusada.
@@ -472,6 +483,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 | Apagar pastas ou esvaziar a lixeira | O agente não tem como fazer |
 | Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
 | Executar comandos | Só os da lista em `ferramentas/comandos.py`, sem argumentos do modelo, com confirmação |
+| Executar scripts | Só os que estão em `skills/*/scripts/`, sobre um arquivo da pasta, com confirmação |
 
 Regras gerais:
 

@@ -4,7 +4,7 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. A primeira versão do guia está completa, com 15 capítulos (veja `docs/README.md`). Falta:
+Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. A exceção foi a skill `conferir-planilha`, com script próprio, a pedido do usuário. A primeira versão do guia está completa, com 16 capítulos (veja `docs/README.md`). Falta:
 
 1. a revisão geral do guia com o usuário;
 2. rever os comentários do código, para que expliquem o porquê e apontem para o capítulo certo.

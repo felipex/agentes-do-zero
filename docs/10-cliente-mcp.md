@@ -127,6 +127,21 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 
 **O cliente foi escrito à mão.** Existe um SDK oficial, que cobre muito mais casos. Para estudar, ver as mensagens vale mais. Em um projeto de trabalho, eu usaria o SDK.
 
+## MCP local ou skill?
+
+Os dois ensinam algo novo ao agente sem mexer no loop, e é fácil confundi-los:
+
+| | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local |
+| --- | --- | --- |
+| O que é | Um texto com instruções | Um programa que fica rodando |
+| O que dá ao agente | Conhecimento: passos, regras, formato | Capacidade: ferramentas novas |
+| Quem executa | O modelo, com as ferramentas que já tem | O programa |
+| Custo | A descrição, sempre; o texto, só quando carregado | A descrição de todas as ferramentas, sempre |
+
+Pergunte o que falta. Se o agente tem as ferramentas e não sabe como você quer o trabalho, é uma skill. Se ele não consegue acessar ou fazer aquilo, é uma ferramenta, e o MCP vale a pena quando ela serve a mais de um agente ou já existe pronta.
+
+Uma skill também pode trazer um script, que roda e termina, sem protocolo. É o assunto do [capítulo 16](16-skills-com-scripts.md).
+
 ## O que mudou depois
 
 - Servidores **nossos** podem ser marcados com `confiavel=True` e dispensam a confirmação. Hoje, o `exemplo` é um deles. É uma comodidade que só faz sentido porque você escreveu o código, e nunca para os de terceiros.
