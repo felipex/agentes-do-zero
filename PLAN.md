@@ -11,6 +11,8 @@ Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é orga
 
 **Ideia guardada:** um filtro em `listar_municipios` ("começa com", "termina com", "contém"). Na avaliação, os três modelos erraram ao filtrar uma lista de 184 nomes sem essa ajuda.
 
+**Ideia guardada:** a mesma tarefa em três modos, para comparar ferramenta, skill com script e MCP e explicar a diferença a outras pessoas. A tarefa é achar um órgão pelo código, no SIORG. As três versões devem usar a mesma função de consulta, a de `servidores_mcp/siorg.py`, para que só mude o lugar do código. Comparar: arquivos criados, tokens, chamadas, tempo, confirmações e o que acontece quando algo falha. Na apresentação, mostrar primeiro a demonstração e depois a tabela do capítulo 10.
+
 **Fica para outro projeto:** vários agentes trabalhando juntos, busca em documentos por significado (RAG), isolamento em contêiner e publicar o `siorg_mcp` na internet.
 
 **Cuidado comum a rules, skills e MCP:** elas trazem texto de fora para o prompt, e esse texto pode ser malicioso. Nenhuma pode mudar permissões: as regras continuam no código.

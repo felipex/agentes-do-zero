@@ -129,7 +129,27 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 
 ## Ferramenta, skill ou MCP local?
 
-Os três ensinam algo novo ao agente sem mexer no loop, e é fácil confundi-los:
+Imagine que o agente precise achar o nome de um órgão a partir do código, consultando uma API. Dá para fazer com uma ferramenta, com uma skill que traga um script ou com um servidor MCP. A chamada HTTP pode ser a mesma nos três. Então, qual é a diferença?
+
+Não é o que cada um **consegue** fazer. É **onde mora o código, e quem cuida dele**:
+
+| | Onde fica a chamada à API | O que o agente faz para achar o órgão |
+| --- | --- | --- |
+| Ferramenta | Dentro do agente | Chama a função |
+| Skill com script | Em uma pasta que acompanha as instruções | Lê as instruções e depois roda o script |
+| MCP local | Em outro programa | Pede ao programa, que precisa estar disponível |
+
+Uma skill só de texto não faria a chamada: ela depende de um script ou de uma ferramenta que o agente já tenha.
+
+Pense em uma cozinha:
+
+- A **ferramenta** é o forno instalado nela: sempre à mão, mas só ali.
+- A **skill** é a receita, que pode vir com um utensílio próprio. Dá para emprestá-la a outra cozinha.
+- O **MCP** é o restaurante ao lado: você pede, e o prato chega. Várias casas podem pedir, mas ele precisa estar aberto.
+
+Os três servem o jantar. Em uma frase: a ferramenta é o que o agente sabe fazer, a skill é como você quer que ele faça, e o MCP é o que outros fazem por ele.
+
+Agora, em detalhes. Aqui, a skill é a só de texto, como as do capítulo 9:
 
 | | Ferramenta do agente ([capítulo 4](04-mais-ferramentas.md)) | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local (este capítulo) |
 | --- | --- | --- | --- |
