@@ -106,7 +106,7 @@ Quantas voltas você espera para cada pergunta? Anote antes de rodar.
 <details><summary>O que observar</summary>
 
 1. Uma, em 5 de 5 vezes.
-2. Eu esperava uma e errei: foram três, em 5 de 5. O modelo listou a pasta e leu dois arquivos antes de responder a conta. O prompt de sistema diz "Você explora uma pasta de arquivos para responder perguntas", e ele levou isso ao pé da letra.
+2. Eu esperava uma e errei: quase sempre foram três. O modelo listou a pasta e leu dois arquivos antes de responder a conta. O exercício 4 mostra o motivo.
 3. Eu esperava duas, listar e responder. Foram três, em 3 de 3: na segunda volta, o modelo pediu a leitura dos nove arquivos **de uma vez**. Vários pedidos na mesma volta custam uma chamada só.
 4. Três. Ele listou a pasta, achou `contrato.txt`, leu, respondeu e avisou da troca do nome.
 
@@ -142,6 +142,23 @@ A reação depende do modelo. Em 28/12/2026, testei também outros dois, três v
 - **Qwen4 35B:** respondeu "5 e 5" como se tivesse recebido o resultado.
 
 O último é o mais perigoso. O número estava certo, mas não veio da ferramenta, e nada na resposta avisa disso. Um histórico errado nem sempre causa um erro visível, então cabe ao programa mantê-lo correto.
+</details>
+
+### 4. O prompt de sistema também decide
+
+O `config.py` da `etapa-03` apresenta o agente assim: "Você explora uma pasta de arquivos para responder perguntas. Responda em português." Troque o texto de `SISTEMA` só por `"Responda em português."` e pergunte de novo `"Quanto é 17 × 23?"`. O que muda?
+
+<details><summary>O que observar</summary>
+
+Rodei 5 vezes com cada texto (28/12/2026). A conta saiu certa em todas:
+
+| Prompt de sistema | Leu arquivos sem precisar |
+| --- | --- |
+| O da `etapa-03` | 4 de 5 |
+| Só "Responda em português." | 0 de 5 |
+| O do projeto atual | 0 de 5 |
+
+O modelo levou ao pé da letra que o trabalho dele era explorar a pasta. O prompt atual, em [`config.py`](../config.py), descreve o agente inteiro e diz quando **não** usar ferramentas. Ele é maior, 273 tokens contra 80 do texto anterior a ele (contando um "oi"), e isso é enviado em toda chamada.
 </details>
 
 ## Para conferir se entendeu
