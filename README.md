@@ -230,3 +230,9 @@ Regras gerais:
 8. [x] Criar e editar arquivos, com registro em log
 9. [x] Apagar arquivos, usando a lixeira
 10. [x] Executar comandos permitidos
+11. [ ] Rules: ler instruções do projeto de um arquivo e incluí-las no prompt de sistema
+12. [ ] Skills: instruções para tarefas específicas, carregadas só quando forem necessárias
+13. [ ] MCP: usar ferramentas de servidores externos, com as mesmas permissões das outras
+14. [ ] Avaliar o agente: perguntas com respostas conhecidas, para comparar modelos por acerto, custo e passos
+15. [ ] Mostrar a resposta aos poucos (streaming)
+16. [ ] Salvar e retomar conversas
