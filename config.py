@@ -12,6 +12,7 @@ PRECO_SAIDA = None
 SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie, edite, apague ou restaure arquivos, ou rode comandos, se o usuário pedir. "
            "Responda em português.")
 
+PASTA_SKILLS = Path(__file__).parent / "skills"
 LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar
 
 MAX_PASSOS = 10  # por pergunta

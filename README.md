@@ -11,7 +11,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, nove ferramentas e um loop, divididos em poucos arquivos:
+Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -24,7 +24,8 @@ Um LLM, nove ferramentas e um loop, divididos em poucos arquivos:
 | `comandos.py` | A lista de comandos que o agente pode rodar |
 | `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
-| `instrucoes.py` | Leitura do `AGENTS.md` da pasta |
+| `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
+| `skills.py` | Leitura das skills da pasta `skills/` |
 | `contexto.py` | Redução do histórico quando ele fica grande |
 | `uso.py` | Tokens, custo e painel |
 | `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
@@ -45,6 +46,7 @@ Como funciona:
 | `apagar_arquivo` | Move um arquivo para a lixeira, com confirmação |
 | `restaurar_arquivo` | Traz de volta a versão mais recente de um arquivo apagado, com confirmação |
 | `executar_comando` | Roda um comando da lista em `comandos.py`, com confirmação |
+| `carregar_skill` | Devolve as instruções completas de uma skill |
 | `salvar_municipios_csv` | Grava um CSV novo com os municípios das UFs pedidas, com confirmação. Os nomes vão do IBGE direto para o arquivo, sem passar pelo modelo |
 
 ## Como rodar
@@ -85,6 +87,24 @@ O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem 
 Se a pasta escolhida tiver um `AGENTS.md`, o agente o soma ao prompt de sistema e avisa ao carregar. Use-o para o que vale sempre naquela pasta, como o tom das respostas ou o significado dos arquivos. Ele é reenviado em toda chamada, então mantenha-o curto: acima de `MAX_CARACTERES_INSTRUCOES`, o resto é cortado.
 
 Mudanças no arquivo valem a partir de uma nova conversa ou de `/limpar`. Em pastas que vieram de outra pessoa, leia o `AGENTS.md` antes: ele não muda permissões, mas influencia o que o modelo diz e pede.
+
+### Skills
+
+Uma skill é o passo a passo de uma tarefa. O modelo recebe só o nome e a descrição de cada uma; o texto completo entra no contexto quando ele chama `carregar_skill`. A primeira é `relatorio-municipios`:
+
+```bash
+uv run --env-file .env agente.py --pasta data "Gere o relatório de municípios"
+```
+
+Para criar outra, faça uma pasta em `skills/` com um `SKILL.md`. O nome da pasta é o nome da skill, e a descrição é o que o modelo usa para decidir quando carregá-la:
+
+```
+---
+description: O que a skill faz e quando usar
+---
+
+1. Primeiro passo
+```
 
 ### Criar e editar arquivos
 
@@ -193,7 +213,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos mostram o que vai acontecer e perguntam antes.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.

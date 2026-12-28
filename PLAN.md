@@ -6,12 +6,11 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 Os detalhes, as tarefas e o critério de pronto de cada etapa estão nas [issues do GitHub](https://github.com/felipex/agentes-do-zero/issues). Aqui fica só a ordem:
 
-1. [#2](https://github.com/felipex/agentes-do-zero/issues/2) Skills: instruções carregadas só quando necessárias
-2. [#3](https://github.com/felipex/agentes-do-zero/issues/3) MCP: usar ferramentas de servidores externos
-3. [#4](https://github.com/felipex/agentes-do-zero/issues/4) Avaliar o agente e comparar modelos
-4. [#5](https://github.com/felipex/agentes-do-zero/issues/5) Mostrar a resposta aos poucos (streaming)
-5. [#6](https://github.com/felipex/agentes-do-zero/issues/6) Salvar e retomar conversas
-6. [#7](https://github.com/felipex/agentes-do-zero/issues/7) Mostrar o gasto e o limite da chave
+1. [#3](https://github.com/felipex/agentes-do-zero/issues/3) MCP: usar ferramentas de servidores externos
+2. [#4](https://github.com/felipex/agentes-do-zero/issues/4) Avaliar o agente e comparar modelos
+3. [#5](https://github.com/felipex/agentes-do-zero/issues/5) Mostrar a resposta aos poucos (streaming)
+4. [#6](https://github.com/felipex/agentes-do-zero/issues/6) Salvar e retomar conversas
+5. [#7](https://github.com/felipex/agentes-do-zero/issues/7) Mostrar o gasto e o limite da chave
 
 **Cuidado comum a rules, skills e MCP:** elas trazem texto de fora para o prompt, e esse texto pode ser malicioso. Nenhuma pode mudar permissões: as regras continuam no código.
 

@@ -25,6 +25,7 @@ def ambiente_isolado(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "TEMPO_LIMITE_COMANDO", 30)
     monkeypatch.setattr(config, "MAX_CARACTERES_SAIDA", 10_000)
     monkeypatch.setattr(config, "MAX_CARACTERES_INSTRUCOES", 8_000)
+    monkeypatch.setattr(config, "PASTA_SKILLS", tmp_path / "skills")
     monkeypatch.setattr("pasta.PASTA", tmp_path)  # nunca a pasta real do projeto
     monkeypatch.setattr(config, "MAX_PASSOS", 10)
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)

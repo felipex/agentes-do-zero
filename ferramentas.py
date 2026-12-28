@@ -8,6 +8,7 @@ from ibge import UFS, listar_municipios
 from leitura import buscar_texto, ler_caminho
 from lixeira import apagar_arquivo, mostrar_exclusao, mostrar_restauracao, restaurar_arquivo
 from permissoes import autorizar, visivel
+from skills import carregar_skill
 
 FERRAMENTAS = [{
     "type": "function",
@@ -127,6 +128,17 @@ FERRAMENTAS = [{
             "required": ["nome"],
         },
     },
+}, {
+    "type": "function",
+    "function": {
+        "name": "carregar_skill",
+        "description": "Devolve as instruções completas de uma das skills listadas no início da conversa.",
+        "parameters": {
+            "type": "object",
+            "properties": {"nome": {"type": "string", "description": "Nome da skill"}},
+            "required": ["nome"],
+        },
+    },
 }]
 
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
@@ -134,7 +146,7 @@ FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
            "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv,
            "apagar_arquivo": apagar_arquivo, "restaurar_arquivo": restaurar_arquivo,
-           "executar_comando": executar_comando}
+           "executar_comando": executar_comando, "carregar_skill": carregar_skill}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
