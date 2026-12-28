@@ -2,7 +2,7 @@
 
 Este arquivo orienta o Claude Code (claude.ai/code) ao trabalhar com o código deste repositório.
 
-O `README.md` descreve o que o projeto faz hoje, e o `PLAN.md`, o que falta. Ao concluir uma etapa, marque-a no `PLAN.md` e atualize o `README.md`.
+O `README.md` descreve o que o projeto faz hoje, e o `PLAN.md`, a ordem do que falta. Os detalhes de cada etapa estão nas issues do GitHub (`gh issue view N`). Ao concluir uma etapa: confira o critério de pronto da issue, atualize o `README.md`, retire-a do `PLAN.md` e inclua `Closes #N` na mensagem do commit.
 
 ## Comandos
 

@@ -4,43 +4,21 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-### 1. Rules
+Os detalhes, as tarefas e o critério de pronto de cada etapa estão nas [issues do GitHub](https://github.com/felipex/agentes-do-zero/issues). Aqui fica só a ordem:
 
-Ler instruções do projeto de um arquivo e incluí-las no prompt de sistema.
+1. [#1](https://github.com/felipex/agentes-do-zero/issues/1) Rules: ler instruções do projeto de um `AGENTS.md`
+2. [#2](https://github.com/felipex/agentes-do-zero/issues/2) Skills: instruções carregadas só quando necessárias
+3. [#3](https://github.com/felipex/agentes-do-zero/issues/3) MCP: usar ferramentas de servidores externos
+4. [#4](https://github.com/felipex/agentes-do-zero/issues/4) Avaliar o agente e comparar modelos
+5. [#5](https://github.com/felipex/agentes-do-zero/issues/5) Mostrar a resposta aos poucos (streaming)
+6. [#6](https://github.com/felipex/agentes-do-zero/issues/6) Salvar e retomar conversas
+7. [#7](https://github.com/felipex/agentes-do-zero/issues/7) Mostrar o gasto e o limite da chave
 
-- [ ] Ler o `AGENTS.md` da pasta escolhida, com limite de tamanho, porque ele é cobrado em toda chamada
-- [ ] Avisar o usuário quando um `AGENTS.md` for carregado
-
-### 2. Skills
-
-Instruções para tarefas específicas, carregadas só quando forem necessárias.
-
-- [ ] Uma pasta `skills/` no projeto, com um `SKILL.md` para cada skill
-- [ ] Incluir só o nome e a descrição de cada uma no prompt de sistema
-- [ ] Ferramenta `carregar_skill`, que devolve o texto completo
-- [ ] Primeiro exemplo: gerar o relatório de municípios com as ferramentas do IBGE
-
-### 3. MCP
-
-Usar ferramentas de servidores externos.
-
-- [ ] Cliente mínimo escrito à mão, para servidores locais (entrada e saída padrão)
-- [ ] Lista de servidores permitidos, definida pelo usuário
-- [ ] Toda ferramenta de MCP começa com a regra `CONFIRMAR`
-- [ ] Depois, avaliar o SDK oficial
-
-### Cuidado comum às três
-
-Elas trazem texto de fora para o prompt, e esse texto pode ser malicioso. Nenhuma pode mudar permissões: as regras continuam no código. Um servidor MCP é um programa rodando na máquina, fora dos bloqueios de `pasta.py`.
-
-### Depois
-
-- [ ] Avaliar o agente: perguntas com respostas conhecidas, para comparar modelos por acerto, custo e passos
-- [ ] Mostrar a resposta aos poucos (streaming)
-- [ ] Salvar e retomar conversas
-- [ ] `consultar_chave()`: mostrar o gasto e o limite restante da chave (`GET /api/v1/key`)
+**Cuidado comum a rules, skills e MCP:** elas trazem texto de fora para o prompt, e esse texto pode ser malicioso. Nenhuma pode mudar permissões: as regras continuam no código.
 
 ## Feito
+
+Etapas anteriores às issues. As seguintes ficam registradas nas [issues fechadas](https://github.com/felipex/agentes-do-zero/issues?q=is%3Aissue+is%3Aclosed).
 
 - [x] Mostrar tokens e custo a cada chamada (mini dashboard)
 - [x] Limitar o gasto por sessão
