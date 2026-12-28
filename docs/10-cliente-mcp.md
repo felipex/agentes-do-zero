@@ -127,20 +127,32 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 
 **O cliente foi escrito à mão.** Existe um SDK oficial, que cobre muito mais casos. Para estudar, ver as mensagens vale mais. Em um projeto de trabalho, eu usaria o SDK.
 
-## MCP local ou skill?
+## Ferramenta, skill ou MCP local?
 
-Os dois ensinam algo novo ao agente sem mexer no loop, e é fácil confundi-los:
+Os três ensinam algo novo ao agente sem mexer no loop, e é fácil confundi-los:
 
-| | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local |
-| --- | --- | --- |
-| O que é | Um texto com instruções | Um programa que fica rodando |
-| O que dá ao agente | Conhecimento: passos, regras, formato | Capacidade: ferramentas novas |
-| Quem executa | O modelo, com as ferramentas que já tem | O programa |
-| Custo | A descrição, sempre; o texto, só quando carregado | A descrição de todas as ferramentas, sempre |
+| | Ferramenta do agente | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local |
+| --- | --- | --- | --- |
+| O que é | Uma função no nosso código | Um texto com instruções | Outro programa, que fica rodando |
+| O que dá ao agente | Capacidade: fazer algo novo | Conhecimento: passos, regras, formato | Capacidade, vinda de fora |
+| Quem executa | O nosso código | O modelo, com as ferramentas que já tem | O programa |
+| Para acrescentar | Função, descrição e regra | Uma pasta com um `SKILL.md` | Uma linha em `SERVIDORES` |
+| Quem mais pode usar | Só este agente | Outros agentes, se o formato for aceito | Qualquer agente com um cliente MCP |
+| Bloqueios de pasta | Valem, se a função usar `resolver` | Valem: ela só usa as ferramentas | **Não valem** |
+| Custo em tokens | A descrição, sempre | A descrição, sempre; o texto, só quando carregado | A descrição de cada ferramenta aceita, sempre |
+| No projeto | `ler_caminho`, `listar_municipios` | `relatorio-municipios` | `git` |
 
-Pergunte o que falta. Se o agente tem as ferramentas e não sabe como você quer o trabalho, é uma skill. Se ele não consegue acessar ou fazer aquilo, é uma ferramenta, e o MCP vale a pena quando ela serve a mais de um agente ou já existe pronta.
+A ferramenta é a base das outras duas. Uma skill não faz nada sozinha: ela diz como usar as ferramentas. E o que um servidor MCP oferece são ferramentas, só que escritas e executadas fora do agente. Para o modelo, `ler_caminho` e `mcp__git__git_log` são a mesma coisa.
 
-Uma skill também pode trazer um script, que roda e termina, sem protocolo. É o assunto do [capítulo 16](16-skills-com-scripts.md).
+Para escolher, pergunte o que falta:
+
+1. **O agente já consegue, mas não sabe como você quer?** Uma skill.
+2. **Ele não consegue, e só este agente precisa?** Uma ferramenta. É o mais simples: não há outro programa nem protocolo.
+3. **Ele não consegue, e outros agentes também precisam, ou alguém já fez?** Um MCP.
+
+Eles se combinam. O relatório de municípios usa uma skill para os passos e uma ferramenta para buscar os dados no IBGE.
+
+Uma skill também pode trazer um script, que roda e termina, sem protocolo. É um meio-termo, e, como o MCP local, fica fora dos bloqueios de pasta. É o assunto do [capítulo 16](16-skills-com-scripts.md).
 
 ## O que mudou depois
 
