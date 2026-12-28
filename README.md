@@ -2,16 +2,18 @@
 
 Projeto de estudo sobre a criação de agentes de IA desde o zero, sem frameworks.
 
+> **É só para estudo.** O objetivo é entender como um agente funciona, não ter um produto. Por isso, o código prefere clareza a recursos, várias partes que já existem prontas foram escritas à mão, e nada aqui foi feito para ser publicado na internet ou usado em produção.
+
 ## Intenção
 
 - **Entender como um agente funciona por dentro**, escrevendo cada parte em vez de escondê-la atrás de uma biblioteca.
-- **Evoluir o harness aos poucos**, acrescentando as ferramentas necessárias uma de cada vez. As próximas etapas estão no [PLAN.md](PLAN.md).
+- **Evoluir o harness aos poucos**, acrescentando as ferramentas necessárias uma de cada vez. O desenvolvimento de funcionalidades está em pausa; as ideias guardadas estão no [PLAN.md](PLAN.md).
 
 *Harness* é todo o código em volta do modelo: o loop, as ferramentas, os limites de segurança, o tratamento de erros e o histórico de mensagens. O modelo decide o que fazer; o harness executa e devolve o resultado.
 
 ## Estado atual
 
-Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
+Um LLM, 14 ferramentas e um loop, divididos em poucos arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |

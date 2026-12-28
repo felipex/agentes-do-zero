@@ -4,7 +4,9 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Nada pendente no momento. As próximas etapas entram aqui, em ordem, com os detalhes nas [issues do GitHub](https://github.com/felipex/agentes-do-zero/issues).
+Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo.
+
+**Ideia guardada:** um filtro em `listar_municipios` ("começa com", "termina com", "contém"). Na avaliação, os três modelos erraram ao filtrar uma lista de 184 nomes sem essa ajuda.
 
 **Fica para outro projeto:** vários agentes trabalhando juntos, busca em documentos por significado (RAG), isolamento em contêiner e publicar o `siorg_mcp` na internet.
 
