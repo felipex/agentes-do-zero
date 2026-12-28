@@ -27,6 +27,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 8. [Apagar e rodar comandos](docs/08-apagar-e-rodar-comandos.md)
 9. [Rules e skills](docs/09-rules-e-skills.md)
 10. [Cliente MCP](docs/10-cliente-mcp.md)
+11. [Servidor MCP](docs/11-servidor-mcp.md)
 
 ## Estado atual
 

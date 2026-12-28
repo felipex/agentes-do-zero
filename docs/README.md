@@ -19,7 +19,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | **Parte 3: ensinar sem mudar o código** | | | |
 | [9. Rules e skills](09-rules-e-skills.md) | Repetir instruções toda vez | `AGENTS.md` e `skills/` | `etapa-09` |
 | [10. Cliente MCP](10-cliente-mcp.md) | Usar ferramentas dos outros | Exemplo e git | `etapa-10` |
-| 11. Servidor MCP | Oferecer as nossas | `siorg_mcp`, local e web | `etapa-11` |
+| [11. Servidor MCP](11-servidor-mcp.md) | Oferecer as nossas | `siorg_mcp`, local e web | `etapa-11` |
 | **Parte 4: trabalhos maiores** | | | |
 | 12. Avaliação | Não sabíamos se ele respondia bem | `avaliar.py` | `etapa-12` |
 | 13. Resumo e memória | Conversas longas, e fatos perdidos entre elas | Resumo e lembranças | `etapa-13` |

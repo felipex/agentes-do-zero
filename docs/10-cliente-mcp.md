@@ -130,7 +130,7 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 ## O que mudou depois
 
 - Servidores **nossos** podem ser marcados com `confiavel=True` e dispensam a confirmação. Hoje, o `exemplo` é um deles. É uma comodidade que só faz sentido porque você escreveu o código, e nunca para os de terceiros.
-- O cliente também fala com servidores na web, que são o assunto do capítulo 11.
+- O cliente também fala com servidores na web, que são o assunto do [capítulo 11](11-servidor-mcp.md).
 
 ## Exercícios
 
@@ -211,4 +211,4 @@ Desfaça com `git restore servidores_mcp/exemplo.py`.
 4. Aceitar só as duas. As outras custam tokens em toda chamada, confundem a escolha e podem fazer o que você não quer.
 </details>
 
-**O problema que ficou:** usamos ferramentas dos outros. E o contrário? Se você tiver algo útil para oferecer a vários agentes, como fazer um servidor, e o que muda quando ele fica na web? É o assunto do capítulo 11.
+**O problema que ficou:** usamos ferramentas dos outros. E o contrário? Se você tiver algo útil para oferecer a vários agentes, como fazer um servidor, e o que muda quando ele fica na web? É o assunto do [capítulo 11](11-servidor-mcp.md).
