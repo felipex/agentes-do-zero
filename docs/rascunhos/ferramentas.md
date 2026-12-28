@@ -2,10 +2,6 @@
 
 O que sobrou do antigo capítulo sobre ferramentas. O resto foi para o [capítulo 4](../04-mais-ferramentas.md).
 
-**Para o capítulo 7 (internet).** O resultado traz só o necessário: para o Ceará, a API do IBGE devolve 78.944 caracteres, e `listar_municipios` devolve só os nomes, 1.838.
-
-Exercício: no [`descricoes.py`](../exemplos/descricoes.py), faça `calcular_frete` devolver sempre `"R$ 999,00"`. Nas 9 execuções, 3 por modelo da avaliação, o valor foi repassado; em 3 delas, o modelo comentou que parecia alto. O modelo trata o resultado de uma ferramenta como verdade.
-
 **Para o capítulo 8 (comandos).** Os argumentos aceitam o mínimo: `executar_comando` recebe o nome de um comando de uma lista, não um texto livre.
 
 **Para o capítulo 14 (hooks).** `executar`, sem os detalhes:

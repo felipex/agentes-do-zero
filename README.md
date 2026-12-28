@@ -23,6 +23,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 4. [Mais ferramentas](docs/04-mais-ferramentas.md)
 5. [Conversa](docs/05-conversa.md)
 6. [Criar e editar](docs/06-criar-e-editar.md)
+7. [Internet](docs/07-internet.md)
 
 ## Estado atual
 

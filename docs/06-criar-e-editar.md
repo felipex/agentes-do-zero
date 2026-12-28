@@ -184,4 +184,4 @@ Os três erros passariam despercebidos no uso normal. O agente continuaria funci
 4. Seria recusado. Sem alguém para responder, a resposta é não.
 </details>
 
-**O problema que ficou:** o agente só trabalha com o que já está na pasta. Se você precisar da lista oficial de municípios de um estado, ele não tem de onde tirar. É o assunto do capítulo 7.
+**O problema que ficou:** o agente só trabalha com o que já está na pasta. Se você precisar da lista oficial de municípios de um estado, ele não tem de onde tirar. É o assunto do [capítulo 7](07-internet.md).
