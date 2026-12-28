@@ -30,6 +30,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 11. [Servidor MCP](docs/11-servidor-mcp.md)
 12. [Avaliação](docs/12-avaliacao.md)
 13. [Resumo e memória](docs/13-resumo-e-memoria.md)
+14. [Tarefas e hooks](docs/14-tarefas-e-hooks.md)
 
 ## Estado atual
 
@@ -269,7 +270,7 @@ Em pedidos com três ou mais etapas, o agente mostra uma lista e a atualiza:
   [ ] Trocar rascunho por revisado
 ```
 
-Ela serve para você acompanhar. Em um pedido de quatro etapas, repetido 6 vezes com e 6 sem a lista, o agente acertou todas nos dois casos, e a lista custou 24% a mais. Pode ajudar em trabalhos mais longos, mas isso ainda não foi medido.
+Ela serve para você acompanhar. Em um pedido de quatro etapas, repetido 6 vezes com e 6 sem a lista, o agente acertou todas nos dois casos, e a lista custou 24% a mais. Em um de doze etapas, também acertou todas nos dois casos, e a lista custou 48% a mais.
 
 ### Hooks
 

@@ -23,10 +23,10 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | **Parte 4: trabalhos maiores** | | | |
 | [12. Avaliação](12-avaliacao.md) | Não sabíamos se ele respondia bem | `avaliar.py` | `etapa-12` |
 | [13. Resumo e memória](13-resumo-e-memoria.md) | Conversas longas, e fatos perdidos entre elas | Resumo e lembranças | `etapa-13` |
-| 14. Tarefas e hooks | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
+| [14. Tarefas e hooks](14-tarefas-e-hooks.md) | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
 | 15. Uso diário | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
 
-Os capítulos sem link ainda não foram escritos. A pasta [`rascunhos/`](rascunhos/) guarda o que ainda falta aproveitar de uma versão anterior do guia, organizada por assunto.
+O capítulo sem link ainda não foi escrito.
 
 ## Como abrir o agente de cada etapa
 

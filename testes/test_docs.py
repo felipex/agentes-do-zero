@@ -106,3 +106,19 @@ def test_resumo(modelo, criar_resposta, monkeypatch, capsys, argumentos, resumiu
     assert len(enviadas) == 6 + resumiu
     assert ("--- o resumo que ficou" in capsys.readouterr().out) == resumiu
     assert any("Sala 120" in str(m) or "sala 120" in str(m) for m in enviadas[1])
+
+
+def test_meu_hook(monkeypatch, capsys):
+    especificacao = importlib.util.spec_from_file_location("meu_hook", RAIZ / "docs" / "exemplos" / "meu_hook.py")
+    exemplo = importlib.util.module_from_spec(especificacao)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    especificacao.loader.exec_module(exemplo)
+    monkeypatch.setattr(exemplo.pasta, "PASTA", exemplo.pasta.PASTA)
+    exemplo.main()
+    assert "2 furo(s) em 5" in capsys.readouterr().out
+    # A solução do capítulo.
+    monkeypatch.setattr(exemplo, "FERRAMENTAS", ("criar_arquivo", "editar_arquivo", "apagar_arquivo", "restaurar_arquivo"))
+    monkeypatch.setattr(exemplo, "proteger_contrato", lambda ferramenta, argumentos: (
+        "não" if exemplo.pasta.resolver(argumentos["nome"]).name == "contrato.txt" else None))
+    exemplo.main()
+    assert "0 furo(s) em 5" in capsys.readouterr().out
