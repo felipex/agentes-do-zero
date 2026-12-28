@@ -131,7 +131,7 @@ Só protege se você ler. Uma soma não precisa de um contrato.
 
 Os três ensinam algo novo ao agente sem mexer no loop, e é fácil confundi-los:
 
-| | Ferramenta do agente | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local |
+| | Ferramenta do agente ([capítulo 4](04-mais-ferramentas.md)) | Skill ([capítulo 9](09-rules-e-skills.md)) | MCP local (este capítulo) |
 | --- | --- | --- | --- |
 | O que é | Uma função no nosso código | Um texto com instruções | Outro programa, que fica rodando |
 | O que dá ao agente | Capacidade: fazer algo novo | Conhecimento: passos, regras, formato | Capacidade, vinda de fora |
