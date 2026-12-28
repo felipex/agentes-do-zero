@@ -77,7 +77,7 @@ Plantei erros em três planilhas (datas que não existem, campos vazios, número
 | 481 linhas | achou tudo, 6 de 6 | achou tudo, 6 de 6 |
 | 1.501 linhas | **0 de 6** | achou tudo, 6 de 6 |
 
-Eu esperava que o modelo sozinho falhasse já na primeira. Errei: enquanto a planilha cabe em uma leitura, ele é muito bom nisso, e o script não faz falta.
+Eu esperava que o modelo sozinho falhasse já na primeira. Errei: enquanto a planilha cabe em uma leitura, ele achou tudo em todas as vezes, e o script não fez falta.
 
 Não estenda isso a qualquer lista. No [capítulo 12](12-avaliacao.md), este mesmo modelo acertou só 3 de 8 vezes ao separar, entre 184 municípios, os terminados em "u". A minha hipótese, que não testei: um campo vazio ou uma data que não existe chama a atenção no texto, e a última letra de cada nome, não.
 
@@ -179,7 +179,7 @@ Com a skill, são 14 problemas em 1.501 linhas. Sem ela, veja **como** falha: pa
 
 1. Porque a validação é do **argumento**. O programa, depois de iniciado, abre o que quiser.
 2. Com o script, o que tem uma resposta certa. Com o modelo, o que pede julgamento e explicação.
-3. Quando o modelo já tem as ferramentas e consegue fazer o trabalho. Nas planilhas pequenas, nem o texto fazia falta.
+3. Quando o modelo já tem as ferramentas e consegue fazer o trabalho. Nas planilhas pequenas que testamos, nem o texto fez falta.
 4. Ler as 800 linhas ou não usar. A confirmação na tela não substitui a leitura.
 </details>
 
