@@ -25,6 +25,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 6. [Criar e editar](docs/06-criar-e-editar.md)
 7. [Internet](docs/07-internet.md)
 8. [Apagar e rodar comandos](docs/08-apagar-e-rodar-comandos.md)
+9. [Rules e skills](docs/09-rules-e-skills.md)
 
 ## Estado atual
 

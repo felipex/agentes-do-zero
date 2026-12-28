@@ -197,4 +197,4 @@ Em 3 de 3 execuções, ele nem tentou: listou a pasta com `ler_caminho` e explic
 4. O que os testes não conferem. Neste exemplo, uma lista vazia passou a causar um erro de divisão por zero.
 </details>
 
-**Fim da Parte 2.** O agente lê, conversa, grava, consulta, apaga e testa, sempre com limites. Mas cada coisa que ele sabe fazer exigiu mudar o código. E se você só quiser explicar como **você** trabalha? É o assunto da Parte 3, que começa no capítulo 9.
+**Fim da Parte 2.** O agente lê, conversa, grava, consulta, apaga e testa, sempre com limites. Mas cada coisa que ele sabe fazer exigiu mudar o código. E se você só quiser explicar como **você** trabalha? É o assunto da Parte 3, que começa no [capítulo 9](09-rules-e-skills.md).
