@@ -2,6 +2,7 @@
 import json
 
 import cliente_mcp
+import hooks
 import pasta
 from cliente_mcp import ErroMCP, Servidor
 from comandos import COMANDOS, executar_comando, mostrar_comando
@@ -288,8 +289,12 @@ def executar(chamada) -> dict:
     print(f"  -> {nome}({pedido if len(pedido) <= 200 else pedido[:200] + '...'})")
     try:
         argumentos = json.loads(chamada.function.arguments)  # chegam como texto JSON
-        motivo = autorizar(nome, argumentos, PREVIAS.get(nome))
-        conteudo = f"Recusado: {motivo}" if motivo else FUNCOES[nome](**argumentos)
+        # O hook vem antes, para não pedir ao usuário que confirme algo que será impedido.
+        motivo = hooks.rodar_antes(nome, argumentos) or autorizar(nome, argumentos, PREVIAS.get(nome))
+        if motivo:
+            conteudo = f"Recusado: {motivo}"
+        else:
+            conteudo = hooks.rodar_depois(nome, argumentos, FUNCOES[nome](**argumentos))
     except Exception as erro:
         conteudo = f"Erro: {erro}"
     return {"role": "tool", "tool_call_id": chamada.id, "content": conteudo}

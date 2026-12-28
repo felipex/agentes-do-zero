@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
 | `tarefas.py` | A lista de tarefas |
 | `memoria.py` | Lembranças entre conversas |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
@@ -203,6 +204,19 @@ Em pedidos com três ou mais etapas, o agente mostra uma lista e a atualiza:
 ```
 
 Ela serve para você acompanhar. Em um pedido de quatro etapas, repetido 6 vezes com e 6 sem a lista, o agente acertou todas nos dois casos, e a lista custou 24% a mais. Pode ajudar em trabalhos mais longos, mas isso ainda não foi medido.
+
+### Hooks
+
+Um hook é uma função sua que roda sempre antes ou depois de uma ferramenta, sem depender de o modelo lembrar. Ficam nas listas `ANTES` e `DEPOIS`, no `hooks.py`. Há um exemplo de cada:
+
+| Hook | Quando | O que faz |
+| --- | --- | --- |
+| `recusar_segredos` | Antes de criar ou editar | Impede gravar um texto com formato de chave de acesso |
+| `conferir_python` | Depois de criar ou editar | Se um `.py` ficou com erro de sintaxe, avisa o modelo, que pode corrigir |
+
+- **Antes:** devolver um texto impede a ação, e o modelo recebe o motivo. Se o hook falhar ou demorar demais, a ação também não acontece.
+- **Depois:** devolver um texto o acrescenta ao resultado. Se o hook falhar, só aparece um aviso no terminal.
+- Um hook não substitui a confirmação, e nem o modelo nem o `AGENTS.md` podem desligá-lo.
 
 ### Avaliação
 

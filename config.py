@@ -30,6 +30,7 @@ MAX_CARACTERES_ARQUIVO = 20_000
 MAX_RESULTADOS_BUSCA = 50  # linhas encontradas
 MAX_CARACTERES_LINHA = 200  # por linha encontrada
 TEMPO_LIMITE_COMANDO = 120  # segundos
+TEMPO_LIMITE_HOOK = 10  # segundos; aumente se um hook rodar algo demorado
 MAX_CARACTERES_SAIDA = 10_000  # da saída de um comando; guarda o fim
 TEMPO_LIMITE_MCP = 30  # segundos, por pedido a um servidor MCP
 MAX_FERRAMENTAS_MCP = 20  # por servidor; as descrições são reenviadas e cobradas em toda chamada

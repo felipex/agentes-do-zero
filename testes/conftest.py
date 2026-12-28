@@ -36,6 +36,7 @@ def ambiente_isolado(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "MAX_FERRAMENTAS_MCP", 20)
     monkeypatch.setattr(config, "MAX_CARACTERES_FERRAMENTA_MCP", 4_000)
     monkeypatch.setattr(config, "TEMPO_LIMITE_COMANDO", 30)
+    monkeypatch.setattr(config, "TEMPO_LIMITE_HOOK", 5)
     monkeypatch.setattr(config, "MAX_CARACTERES_SAIDA", 10_000)
     monkeypatch.setattr(config, "MAX_CARACTERES_INSTRUCOES", 8_000)
     monkeypatch.setattr(config, "PASTA_SKILLS", tmp_path / "skills")
