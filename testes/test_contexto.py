@@ -3,11 +3,10 @@ from types import SimpleNamespace
 import pytest
 from openai import APIConnectionError
 
-import agente
 import config
-import contexto
-from contexto import ABERTURA, REMOVIDO, achar_corte, transcrever
-from uso import Uso
+from nucleo import contexto, loop
+from nucleo.contexto import ABERTURA, REMOVIDO, achar_corte, transcrever
+from nucleo.uso import Uso
 
 
 def pedido(numero, resultado="r"):
@@ -40,7 +39,7 @@ def cliente(modelo):
     """Um cliente com respostas prontas, como o `agente` criaria."""
     def _cliente(*respostas):
         enviadas = modelo(*respostas)
-        return agente.OpenAI(), enviadas
+        return loop.OpenAI(), enviadas
     return _cliente
 
 
@@ -140,7 +139,7 @@ def test_resume_no_meio_de_uma_pergunta(pasta, modelo, criar_resposta, monkeypat
     (pasta / "grande.txt").write_text("z" * 5000)
     ler = criar_resposta(ferramenta="ler_caminho", argumentos='{"caminho": "grande.txt"}')
     enviadas = modelo(ler, ler, criar_resposta("li o arquivo"), criar_resposta("pronto"))
-    assert agente.agente("leia duas vezes") == "pronto"
+    assert loop.agente("leia duas vezes") == "pronto"
     ultima = enviadas[-1]
     assert ultima[1]["content"] == ABERTURA + "li o arquivo" and ultima[2]["content"] == "leia duas vezes"
     valido(ultima)
@@ -149,5 +148,5 @@ def test_resume_no_meio_de_uma_pergunta(pasta, modelo, criar_resposta, monkeypat
 def test_resumo_que_estoura_o_limite_de_gasto_para_a_sessao(pasta, modelo, criar_resposta, recentes):
     enviadas = modelo(criar_resposta("resumo", custo=1.0))
     uso = Uso(contexto=60_000)
-    assert "limite de gasto" in agente.agente("oi", conversa(), uso)
+    assert "limite de gasto" in loop.agente("oi", conversa(), uso)
     assert len(enviadas) == 1

@@ -6,7 +6,7 @@ aqui, com confirmação, porque o que entra nele vale para todas as conversas se
 import re
 
 import config
-from escrita import registrar
+from ferramentas.escrita import registrar
 
 # Uma rede de segurança, não uma garantia: quem decide é o usuário, que vê o texto inteiro antes de confirmar.
 SEGREDO = re.compile(r"\b(senha|password|token|secret|segredo|chave|api[ _-]?key)\b[^:=]{0,30}(:|=|\bé\b)\s*\S"

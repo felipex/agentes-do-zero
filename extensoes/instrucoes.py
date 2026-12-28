@@ -3,9 +3,9 @@
 Rules são instruções do projeto, lidas do AGENTS.md da pasta. O arquivo é texto de fora: influencia o modelo, mas não muda permissões, que ficam no código.
 """
 import config
-from memoria import resumir_lembrancas
-from pasta import resolver
-from skills import resumir_skills
+from extensoes.memoria import resumir_lembrancas
+from extensoes.skills import resumir_skills
+from seguranca.pasta import resolver
 
 ARQUIVO = "AGENTS.md"
 

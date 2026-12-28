@@ -2,9 +2,9 @@
 from datetime import datetime
 from pathlib import Path
 
-import pasta
-from escrita import registrar
-from pasta import resolver
+from ferramentas.escrita import registrar
+from seguranca import pasta
+from seguranca.pasta import resolver
 
 
 def pasta_da_lixeira() -> Path:

@@ -8,7 +8,7 @@ import json
 from openai import APIError
 
 import config
-from uso import Uso, registrar_uso, verificar_orcamento
+from nucleo.uso import Uso, registrar_uso, verificar_orcamento
 
 REMOVIDO = "[resultado antigo removido para economizar contexto; chame a ferramenta de novo se precisar]"
 PEDIDO = ("Resuma a conversa entre um usuário e um assistente, para que o assistente possa continuá-la sem lê-la de novo. "

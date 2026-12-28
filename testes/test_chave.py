@@ -4,8 +4,8 @@ import pytest
 from openai import APIConnectionError
 
 import agente
-import chave
 import config
+from nucleo import chave
 
 DADOS = {"label": "sk-or-v1-abc...xyz", "creator_user_id": "user_1", "limit": 5, "limit_remaining": 4.25,
          "usage": 0.75, "usage_daily": 0.0123, "usage_monthly": 0.5}

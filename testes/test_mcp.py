@@ -6,13 +6,13 @@ from datetime import datetime
 
 import pytest
 
-import agente
-import cliente_mcp
 import config
-import ferramentas
-import permissoes
-from cliente_mcp import Permitido
-from permissoes import Regra
+from extensoes import cliente_mcp
+from extensoes.cliente_mcp import Permitido
+from ferramentas import registro
+from nucleo import loop
+from seguranca import permissoes
+from seguranca.permissoes import Regra
 
 EXEMPLO = cliente_mcp.SERVIDORES["exemplo"]._replace(confiavel=False)
 SOMAR = "mcp__exemplo__somar"
@@ -38,13 +38,13 @@ def conectar(monkeypatch):
     def _conectar(**servidores):
         prontos = {n: Permitido([sys.executable, "-c", FALSO % s], None) if isinstance(s, str) else s for n, s in servidores.items()}
         monkeypatch.setattr(cliente_mcp, "SERVIDORES", prontos)
-        ferramentas.conectar_mcp()
+        registro.conectar_mcp()
     yield _conectar
-    ferramentas.desconectar_mcp()
+    registro.desconectar_mcp()
 
 
 def nomes():
-    return [f["function"]["name"] for f in ferramentas.FERRAMENTAS]
+    return [f["function"]["name"] for f in registro.FERRAMENTAS]
 
 
 def test_lista_e_usa_o_servidor_de_exemplo(pasta, conectar, chamar, responder, capsys):
@@ -63,7 +63,7 @@ def test_o_modelo_recebe_e_usa_a_ferramenta(pasta, conectar, modelo, criar_respo
     conectar(exemplo=EXEMPLO)
     responder("s")
     enviadas = modelo(criar_resposta(ferramenta=SOMAR, argumentos='{"a": 1, "b": 2}'), criar_resposta())
-    agente.agente("some 1 e 2")
+    loop.agente("some 1 e 2")
     assert enviadas[1][-1]["content"] == "3"
     assert SOMAR in nomes()
 
@@ -105,15 +105,15 @@ def test_regra_definida_pelo_usuario_e_respeitada(pasta, conectar, chamar, monke
     monkeypatch.setitem(permissoes.REGRAS, SOMAR, Regra.PERMITIR)
     conectar(exemplo=EXEMPLO)
     assert chamar(SOMAR, {"a": 1, "b": 1}) == "2"
-    ferramentas.desconectar_mcp()
+    registro.desconectar_mcp()
     assert permissoes.REGRAS[SOMAR] is Regra.PERMITIR
 
 
 def test_desconectar_remove_tudo(conectar, chamar):
-    antes = (nomes(), dict(ferramentas.FUNCOES), dict(ferramentas.PREVIAS), dict(permissoes.REGRAS))
+    antes = (nomes(), dict(registro.FUNCOES), dict(registro.PREVIAS), dict(permissoes.REGRAS))
     conectar(exemplo=EXEMPLO)
-    ferramentas.desconectar_mcp()
-    assert antes == (nomes(), ferramentas.FUNCOES, ferramentas.PREVIAS, permissoes.REGRAS)
+    registro.desconectar_mcp()
+    assert antes == (nomes(), registro.FUNCOES, registro.PREVIAS, permissoes.REGRAS)
     assert chamar(SOMAR, {"a": 1, "b": 1}).startswith("Recusado:")  # fora da lista, nada é iniciado
 
 
@@ -242,7 +242,7 @@ def test_so_registra_as_ferramentas_aceitas(conectar, chamar, capsys):
 
 def test_argumento_fixo_fica_escondido_e_nao_pode_ser_trocado(pasta, conectar, chamar, responder, capsys):
     conectar(eco=Permitido([sys.executable, "-c", FALSO % ECO], ("ler",), {"raiz": "/certa"}))
-    esquema = ferramentas.FERRAMENTAS[-1]["function"]["parameters"]
+    esquema = registro.FERRAMENTAS[-1]["function"]["parameters"]
     assert list(esquema["properties"]) == ["x"] and esquema["required"] == ["x"]
     responder("s")
     for argumentos in ({"x": "1"}, {"x": "1", "raiz": "/errada"}):

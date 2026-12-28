@@ -2,7 +2,7 @@
 
 A lista inteira vem em cada chamada e fica no histórico, então nada é guardado aqui: a ferramenta só confere e mostra.
 """
-from permissoes import visivel
+from seguranca.permissoes import visivel
 
 SINAIS = {"a fazer": "[ ]", "fazendo": "[>]", "feita": "[x]"}
 MAX_TAREFAS = 20

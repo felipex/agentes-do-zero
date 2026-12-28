@@ -12,8 +12,8 @@ from collections.abc import Callable
 from typing import NamedTuple
 
 import config
-from pasta import resolver
-from permissoes import visivel
+from seguranca.pasta import resolver
+from seguranca.permissoes import visivel
 
 
 class Hook(NamedTuple):

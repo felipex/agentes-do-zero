@@ -5,10 +5,10 @@ import signal
 import subprocess
 from typing import NamedTuple
 
-import cliente_mcp
 import config
-import pasta
-from escrita import registrar
+from extensoes import cliente_mcp
+from ferramentas.escrita import registrar
+from seguranca import pasta
 
 
 class Comando(NamedTuple):

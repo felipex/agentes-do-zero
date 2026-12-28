@@ -1,28 +1,28 @@
 import pytest
 
-import ferramentas
-import permissoes
-from permissoes import Regra
+from ferramentas import registro
+from seguranca import permissoes
+from seguranca.permissoes import Regra
 
 
 @pytest.fixture
 def apagados(monkeypatch):
     """Registra uma ferramenta falsa, sem regra, que só anota o que apagaria."""
     lista = []
-    monkeypatch.setitem(ferramentas.FUNCOES, "apagar", lambda caminho: lista.append(caminho) or "feito")
+    monkeypatch.setitem(registro.FUNCOES, "apagar", lambda caminho: lista.append(caminho) or "feito")
     return lista
 
 
 def test_toda_ferramenta_tem_descricao_funcao_e_regra():
-    descritas = {f["function"]["name"] for f in ferramentas.FERRAMENTAS}
-    assert descritas == set(ferramentas.FUNCOES) == set(permissoes.REGRAS)
+    descritas = {f["function"]["name"] for f in registro.FERRAMENTAS}
+    assert descritas == set(registro.FUNCOES) == set(permissoes.REGRAS)
 
 
 def test_so_consultas_dispensam_confirmacao():
     livres = {nome for nome, regra in permissoes.REGRAS.items() if regra is Regra.PERMITIR}
     assert livres == {"ler_caminho", "buscar_texto", "listar_municipios", "carregar_skill",
                       "listar_lembrancas", "planejar"}
-    assert set(ferramentas.PREVIAS) == set(permissoes.REGRAS) - livres
+    assert set(registro.PREVIAS) == set(permissoes.REGRAS) - livres
 
 
 def test_sem_regra_e_recusada(apagados, chamar):

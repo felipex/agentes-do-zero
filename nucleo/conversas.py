@@ -9,8 +9,8 @@ from datetime import datetime
 from pathlib import Path
 
 import config
-import pasta
-from permissoes import visivel
+from seguranca import pasta
+from seguranca.permissoes import visivel
 
 
 @dataclass

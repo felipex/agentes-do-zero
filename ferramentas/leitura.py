@@ -1,7 +1,7 @@
 """Ferramentas que só leem: listar, ler e buscar."""
 import config
-import pasta
-from pasta import resolver
+from seguranca import pasta
+from seguranca.pasta import resolver
 
 
 def ler_caminho(caminho: str) -> str:

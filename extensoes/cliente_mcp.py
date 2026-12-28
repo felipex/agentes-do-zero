@@ -25,7 +25,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 import config
 
-RAIZ = Path(__file__).parent
+RAIZ = Path(__file__).parent.parent
 
 
 class Permitido(NamedTuple):
@@ -38,7 +38,7 @@ class Permitido(NamedTuple):
 
 
 # Os únicos servidores que o agente usa. Um servidor local é um programa com acesso à sua máquina, fora dos bloqueios de
-# pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
+# seguranca/pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
     "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None, confiavel=True),
     "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: servidores_mcp/siorg_web.py

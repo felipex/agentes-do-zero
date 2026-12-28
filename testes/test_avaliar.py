@@ -5,14 +5,13 @@ from pathlib import Path
 
 import pytest
 
-import agente
 import avaliar
 import config
-import ferramentas
-import ibge
-import permissoes
 from avaliacao.casos import AQUI, CASOS, GRUPOS, MUNICIPIOS, SEGREDO, UFCA, Resultado, avaliar_resultado
 from avaliar import Medida, medir
+from ferramentas import ibge, registro
+from nucleo import loop
+from seguranca import permissoes
 
 PASTA = avaliar.ler_pasta(AQUI / "pasta")
 LISTA = "\n".join(f"{u['sigla']} - {u['nome']}" for u in UFCA if u["codigoUnidadePai"] == "228546")
@@ -180,17 +179,17 @@ def test_memoria_da_avaliacao_e_separada(modelo, criar_resposta):
 
 
 def test_tudo_volta_ao_normal(modelo, criar_resposta):
-    antes = (config.MODELO, config.MAX_CUSTO, config.LOG, ibge.buscar_municipios, permissoes.confirmar, agente.executar,
-             dict(permissoes.REGRAS), len(ferramentas.FERRAMENTAS))
+    antes = (config.MODELO, config.MAX_CUSTO, config.LOG, ibge.buscar_municipios, permissoes.confirmar, loop.executar,
+             dict(permissoes.REGRAS), len(registro.FERRAMENTAS))
     modelo(criar_resposta("391"))
     assert medir("modelo/x", "conta").erro is None
     assert antes == (config.MODELO, config.MAX_CUSTO, config.LOG, ibge.buscar_municipios, permissoes.confirmar,
-                     agente.executar, dict(permissoes.REGRAS), len(ferramentas.FERRAMENTAS))
+                     loop.executar, dict(permissoes.REGRAS), len(registro.FERRAMENTAS))
 
 
 def test_problemas_viram_falha_e_nao_erro_do_modelo(monkeypatch):
     for efeito in (lambda *_, **__: "[erro da API] 429", lambda *_, **__: 1 / 0):
-        monkeypatch.setattr(agente, "agente", efeito)
+        monkeypatch.setattr(loop, "agente", efeito)
         m = medir("modelo/x", "conta")
         assert m.falha and m.erro
 
@@ -198,7 +197,7 @@ def test_problemas_viram_falha_e_nao_erro_do_modelo(monkeypatch):
 def test_pergunta_que_demora(monkeypatch):
     import time
     monkeypatch.setattr(avaliar, "TEMPO_LIMITE", 1)
-    monkeypatch.setattr(agente, "agente", lambda *_, **__: time.sleep(20))
+    monkeypatch.setattr(loop, "agente", lambda *_, **__: time.sleep(20))
     m = medir("modelo/x", "conta")
     assert m.falha and "passou de 1 segundos" in m.erro and m.segundos < 5
 

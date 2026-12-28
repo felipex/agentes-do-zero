@@ -5,7 +5,7 @@ from urllib.error import URLError
 import pytest
 
 import config
-import ibge
+from ferramentas import ibge
 
 
 @pytest.fixture

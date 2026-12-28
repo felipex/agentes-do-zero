@@ -5,9 +5,9 @@ import time
 
 import pytest
 
-import comandos
 import config
-from comandos import Comando
+from ferramentas import comandos
+from ferramentas.comandos import Comando
 
 
 @pytest.fixture

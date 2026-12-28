@@ -3,8 +3,8 @@ import time
 import pytest
 
 import config
-import hooks
-from hooks import Hook
+from seguranca import hooks
+from seguranca.hooks import Hook
 
 
 @pytest.fixture

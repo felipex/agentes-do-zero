@@ -6,8 +6,8 @@ import pytest
 
 import agente
 import config
-import conversas
-import pasta as modulo_pasta
+from nucleo import conversas, loop
+from seguranca import pasta as modulo_pasta
 
 LER = dict(ferramenta="ler_caminho", argumentos='{"caminho": "ok.txt"}')
 
@@ -105,7 +105,7 @@ def test_arquivo_com_problema_e_ignorado(pasta, capsys, conteudo):
 def test_salva_mesmo_se_interrompida(pasta, modelo, criar_resposta, digitar, monkeypatch):
     def interromper(_):
         raise KeyboardInterrupt
-    monkeypatch.setattr(agente, "executar", interromper)
+    monkeypatch.setattr(loop, "executar", interromper)
     modelo(criar_resposta(**LER))
     digitar("p1")
     agente.conversar()

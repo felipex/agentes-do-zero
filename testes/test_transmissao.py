@@ -7,8 +7,9 @@ import pytest
 import agente
 import config
 from conftest import montar_pedaco
-from transmissao import Tela, receber
-from uso import Uso
+from nucleo import loop
+from nucleo.transmissao import Tela, receber
+from nucleo.uso import Uso
 
 USO = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15, "cost": 0.001}
 
@@ -96,7 +97,7 @@ def test_sem_motivo_do_fim_e_tratada_como_cortada():
 def test_pela_rede(servidor_sse, capsys):
     servidor_sse.pedacos = [montar_pedaco(*p).model_dump() for p in (({"content": "olá"},), ({}, "stop", USO))]
     uso = Uso()
-    assert agente.agente("oi", uso=uso, tela=Tela()) == "olá"
+    assert loop.agente("oi", uso=uso, tela=Tela()) == "olá"
     assert uso.total_custo == 0.001 and "olá" in capsys.readouterr().out
 
 
@@ -106,32 +107,32 @@ def test_falha_no_meio_vira_mensagem_e_mantem_o_historico(servidor_sse, cortar, 
     servidor_sse.pedacos = [montar_pedaco({"content": "come"}).model_dump(), *extra]
     servidor_sse.cortar = cortar
     mensagens = []
-    resposta = agente.agente("oi", mensagens)
+    resposta = loop.agente("oi", mensagens)
     assert resposta.startswith("[erro da API]") and motivo in resposta
     assert ("Confira a internet" in resposta) is cortar  # a dica não serve para um erro do provedor
     assert [m["role"] for m in mensagens] == ["system", "user"]
 
 
 def test_resposta_200_sem_pedacos(servidor_sse):
-    assert "resposta vazia" in agente.agente("oi")
+    assert "resposta vazia" in loop.agente("oi")
 
 
 def test_interromper_no_meio_do_texto(modelo, criar_resposta, digitar, capsys):
     class Interrompida:
         choices, usage = None, None
     enviadas = modelo(Interrompida(), criar_resposta("r2"))
-    original = agente.receber
+    original = loop.receber
 
     def receber_e_parar(pedacos, tela):
         if isinstance(pedacos.pedacos[0], Interrompida):
             pedacos.pedacos = [montar_pedaco({"content": "come"}), KeyboardInterrupt()]
         return original(pedacos, tela)
-    agente.receber = receber_e_parar
+    loop.receber = receber_e_parar
     try:
         digitar("p1", "p2")
         agente.conversar()
     finally:
-        agente.receber = original
+        loop.receber = original
     saida = capsys.readouterr().out
     assert "come" in saida and "interrompido" in saida and "não entrou na conta" in saida
     assert [m["role"] for m in enviadas[1]] == ["system", "user", "assistant", "user"]

@@ -1,7 +1,7 @@
 import pytest
 
 import config
-from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
+from nucleo.uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
 
 
 def test_soma_a_sessao_e_guarda_a_ultima_chamada(criar_resposta):

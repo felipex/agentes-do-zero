@@ -10,9 +10,9 @@ from datetime import datetime
 from pathlib import Path
 
 import config
-import pasta
-from ibge import montar_csv, municipios_por_uf
-from pasta import resolver
+from ferramentas.ibge import montar_csv, municipios_por_uf
+from seguranca import pasta
+from seguranca.pasta import resolver
 
 
 @contextmanager

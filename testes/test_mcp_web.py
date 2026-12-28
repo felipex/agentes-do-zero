@@ -7,12 +7,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-import cliente_mcp
 import config
-import ferramentas
 import siorg
 import siorg_web
-from cliente_mcp import Permitido
+from extensoes import cliente_mcp
+from extensoes.cliente_mcp import Permitido
+from ferramentas import registro
 
 UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Universidade Federal do Cariri"}}
 CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
@@ -38,9 +38,9 @@ def no_ar():
 def conectar(monkeypatch):
     def _conectar(endereco):
         monkeypatch.setattr(cliente_mcp, "SERVIDORES", {"siorg_mcp": Permitido(endereco, None, chave="SIORG_MCP_CHAVE")})
-        ferramentas.conectar_mcp()
+        registro.conectar_mcp()
     yield _conectar
-    ferramentas.desconectar_mcp()
+    registro.desconectar_mcp()
 
 
 @pytest.fixture
@@ -96,7 +96,7 @@ def test_servidor_fora_do_ar_nao_impede_o_agente(conectar, capsys):
     conectar("http://127.0.0.1:1/mcp")
     tela = capsys.readouterr().out
     assert "[MCP siorg_mcp não conectou: o servidor siorg_mcp não está no ar em http://127.0.0.1:1/mcp]" in tela
-    assert not any(f["function"]["name"].startswith("mcp__") for f in ferramentas.FERRAMENTAS)
+    assert not any(f["function"]["name"].startswith("mcp__") for f in registro.FERRAMENTAS)
 
 
 def test_servidor_que_cai_durante_a_conversa(pasta, monkeypatch, conectar, chamar, responder):

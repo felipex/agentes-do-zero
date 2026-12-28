@@ -17,7 +17,7 @@ REGRAS = {
     "editar_arquivo": Regra.CONFIRMAR,
     "apagar_arquivo": Regra.CONFIRMAR,
     "restaurar_arquivo": Regra.CONFIRMAR,
-    "executar_comando": Regra.CONFIRMAR,  # a lista de comandos fica em comandos.py
+    "executar_comando": Regra.CONFIRMAR,  # a lista de comandos fica em ferramentas/comandos.py
     "salvar_municipios_csv": Regra.CONFIRMAR,
     "guardar_lembranca": Regra.CONFIRMAR,  # vale para todas as conversas seguintes
     "esquecer_lembranca": Regra.CONFIRMAR,

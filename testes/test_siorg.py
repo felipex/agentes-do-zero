@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-import cliente_mcp
-import ferramentas
+from extensoes import cliente_mcp
+from ferramentas import registro
 import siorg as logica
 import siorg_mcp
 
@@ -33,10 +33,10 @@ def pedido(metodo, **parametros):
 @pytest.fixture
 def siorg(monkeypatch, pasta, responder):
     monkeypatch.setattr(cliente_mcp, "SERVIDORES", {"siorg_mcp": SIORG})
-    ferramentas.conectar_mcp()
+    registro.conectar_mcp()
     responder("s")
     yield
-    ferramentas.desconectar_mcp()
+    registro.desconectar_mcp()
 
 
 @pytest.fixture

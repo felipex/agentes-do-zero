@@ -2,9 +2,9 @@ import json
 
 import pytest
 
-import agente
 import config
-import memoria
+from extensoes import memoria
+from nucleo import loop
 
 
 def test_guarda_em_uma_conversa_e_usa_em_outra(pasta, chamar, responder, modelo, criar_resposta, capsys):
@@ -13,14 +13,14 @@ def test_guarda_em_uma_conversa_e_usa_em_outra(pasta, chamar, responder, modelo,
     assert config.MEMORIA.read_text() == "- prefere respostas em tópicos\n"
     assert "prefere respostas em tópicos" in capsys.readouterr().out  # o usuário viu o texto inteiro
     enviadas = modelo(criar_resposta())
-    agente.agente("oi")
+    loop.agente("oi")
     assert "- prefere respostas em tópicos" in enviadas[0][0]["content"]
     assert json.loads(config.LOG.read_text())["ferramenta"] == "guardar_lembranca"
 
 
 def test_sem_lembrancas_o_prompt_nao_muda(modelo, criar_resposta):
     enviadas = modelo(criar_resposta())
-    agente.agente("oi")
+    loop.agente("oi")
     assert enviadas[0][0]["content"] == config.SISTEMA
 
 

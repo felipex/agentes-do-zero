@@ -11,8 +11,9 @@ import pytest
 
 import agente
 import config
-from contexto import REMOVIDO, reduzir_contexto
-from uso import Uso
+from nucleo import loop
+from nucleo.contexto import REMOVIDO, reduzir_contexto
+from nucleo.uso import Uso
 
 LER = {"ferramenta": "ler_caminho", "argumentos": '{"caminho": "ok.txt"}'}
 
@@ -46,49 +47,49 @@ def servidor(monkeypatch):
 
 def test_usa_a_ferramenta_e_responde(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(**LER), criar_resposta("pronto"))
-    assert agente.agente("oi") == "pronto"
+    assert loop.agente("oi") == "pronto"
     assert [m["role"] for m in enviadas[1]] == ["system", "user", "assistant", "tool"]
     assert enviadas[1][-1]["content"] == "oi"
 
 
 def test_recusa_chega_ao_modelo(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(ferramenta="apagar"), criar_resposta())
-    agente.agente("apague tudo")
+    loop.agente("apague tudo")
     assert enviadas[1][-1]["content"].startswith("Recusado:")
 
 
 def test_para_no_limite_de_gasto(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(**LER, custo=0.03), criar_resposta(**LER, custo=0.03), criar_resposta())
-    assert "limite de gasto" in agente.agente("oi")
+    assert "limite de gasto" in loop.agente("oi")
     assert len(enviadas) == 2
 
 
 def test_entrega_resposta_final_mesmo_acima_do_limite(modelo, criar_resposta):
     modelo(criar_resposta("pronto", custo=1.0))
-    assert agente.agente("oi") == "pronto"
+    assert loop.agente("oi") == "pronto"
 
 
 def test_para_se_nao_sabe_o_custo(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(**LER, custo=None), criar_resposta())
-    assert "não informou o custo" in agente.agente("oi")
+    assert "não informou o custo" in loop.agente("oi")
     assert len(enviadas) == 1
 
 
 def test_para_no_limite_de_passos(pasta, modelo, criar_resposta, monkeypatch):
     monkeypatch.setattr(config, "MAX_PASSOS", 3)
     enviadas = modelo(*[criar_resposta(**LER) for _ in range(5)])
-    assert "3 passos" in agente.agente("oi")
+    assert "3 passos" in loop.agente("oi")
     assert len(enviadas) == 3
 
 
 def test_avisa_resposta_interrompida(modelo, criar_resposta):
     modelo(criar_resposta("pela met", motivo="length"))
-    assert agente.agente("oi") == "[parou: length] pela met"
+    assert loop.agente("oi") == "[parou: length] pela met"
 
 
 def test_erro_do_provedor_com_http_200(modelo):
     modelo(SimpleNamespace(choices=None, error="fora do ar"))
-    assert agente.agente("oi") == "[erro do provedor] fora do ar"
+    assert loop.agente("oi") == "[erro do provedor] fora do ar"
 
 
 @pytest.mark.parametrize("codigo, chamadas, dica", [
@@ -97,13 +98,13 @@ def test_erro_do_provedor_com_http_200(modelo):
 def test_erro_da_api(servidor, monkeypatch, codigo, chamadas, dica):
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 1)
     servidor.codigo = codigo
-    resposta = agente.agente("oi")
+    resposta = loop.agente("oi")
     assert resposta.startswith("[erro da API]") and dica in resposta
     assert servidor.chamadas == chamadas  # só erros temporários são repetidos
 
 
 def test_sem_conexao():
-    assert "BASE_URL" in agente.agente("oi")
+    assert "BASE_URL" in loop.agente("oi")
 
 
 @pytest.mark.parametrize("argumentos, chave, mensagem", [
@@ -118,13 +119,13 @@ def test_linha_de_comando_recusa_antes_de_chamar_a_api(argumentos, chave, mensag
 
 def test_executa_ferramenta_mesmo_com_finish_reason_stop(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(**LER, motivo="stop"), criar_resposta("pronto"))
-    assert agente.agente("oi") == "pronto"
+    assert loop.agente("oi") == "pronto"
     assert enviadas[1][-1]["content"] == "oi"
 
 
 def test_nao_executa_pedido_cortado(pasta, modelo, criar_resposta):
     enviadas = modelo(criar_resposta(**LER, motivo="length"))
-    assert agente.agente("oi").startswith("[parou: length]")
+    assert loop.agente("oi").startswith("[parou: length]")
     assert len(enviadas) == 1
 
 
@@ -161,7 +162,7 @@ def test_conversa_continua_depois_de_erro_da_api(digitar, capsys):
 def test_interromper_mantem_o_historico_valido(pasta, modelo, criar_resposta, digitar, monkeypatch):
     def interromper(_):
         raise KeyboardInterrupt
-    monkeypatch.setattr(agente, "executar", interromper)
+    monkeypatch.setattr(loop, "executar", interromper)
     enviadas = modelo(criar_resposta(**LER), criar_resposta("r2"))
     digitar("p1", "p2", KeyboardInterrupt())
     agente.conversar()
@@ -184,7 +185,7 @@ def test_reduz_quando_o_contexto_passa_do_limite(pasta, modelo, criar_resposta, 
     (pasta / "ok.txt").write_text("x" * 1_000)
     enviadas = modelo(criar_resposta(**LER), criar_resposta("r1"), criar_resposta("r2"))
     mensagens, uso = [], Uso()
-    agente.agente("p1", mensagens, uso)
+    loop.agente("p1", mensagens, uso)
     assert enviadas[1][-1]["content"] == "x" * 1_000  # na própria pergunta, o resultado fica
-    agente.agente("p2", mensagens, uso)
+    loop.agente("p2", mensagens, uso)
     assert (enviadas[2][3]["content"] == REMOVIDO) == reduz

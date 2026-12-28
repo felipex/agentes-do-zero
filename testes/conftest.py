@@ -6,11 +6,10 @@ from types import SimpleNamespace
 import pytest
 from openai.types.chat import ChatCompletion, ChatCompletionChunk
 
-import agente
-import cliente_mcp
 import config
-import ferramentas
-import ibge
+from extensoes import cliente_mcp
+from ferramentas import ibge, registro
+from nucleo import loop
 
 sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))  # os servidores não fazem parte do projeto
 import siorg  # noqa: E402
@@ -42,7 +41,7 @@ def ambiente_isolado(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "MAX_CARACTERES_SAIDA", 10_000)
     monkeypatch.setattr(config, "MAX_CARACTERES_INSTRUCOES", 8_000)
     monkeypatch.setattr(config, "PASTA_SKILLS", tmp_path / "skills")
-    monkeypatch.setattr("pasta.PASTA", tmp_path)  # nunca a pasta real do projeto
+    monkeypatch.setattr("seguranca.pasta.PASTA", tmp_path)  # nunca a pasta real do projeto
     monkeypatch.setattr(config, "MAX_PASSOS", 10)
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)
     monkeypatch.setattr(config, "MAX_CONTEXTO", 50_000)
@@ -69,7 +68,7 @@ def pasta(tmp_path, monkeypatch):
     (raiz / "link_fora").symlink_to(tmp_path / "fora.txt")
     (raiz / "link_sub").symlink_to(raiz / "sub")
     (raiz / "link_dentro").symlink_to(raiz / "sub" / "dentro.txt")
-    monkeypatch.setattr("pasta.PASTA", raiz.resolve())
+    monkeypatch.setattr("seguranca.pasta.PASTA", raiz.resolve())
     return raiz
 
 
@@ -79,7 +78,7 @@ def chamar():
     def _chamar(nome, argumentos):
         texto = argumentos if isinstance(argumentos, str) else json.dumps(argumentos)
         chamada = SimpleNamespace(id="c1", function=SimpleNamespace(name=nome, arguments=texto))
-        mensagem = ferramentas.executar(chamada)
+        mensagem = registro.executar(chamada)
         assert mensagem["role"] == "tool" and mensagem["tool_call_id"] == "c1"
         return mensagem["content"]
     return _chamar
@@ -166,7 +165,7 @@ def modelo(monkeypatch):
             resposta = fila.pop(0)
             return Pedacos(resposta) if kwargs.get("stream") else resposta
         cliente = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-        monkeypatch.setattr(agente, "OpenAI", lambda **_: cliente)
+        monkeypatch.setattr(loop, "OpenAI", lambda **_: cliente)
         return enviadas
     return _modelo
 

@@ -22,14 +22,13 @@ from pathlib import Path
 from statistics import mean, median
 from unittest.mock import patch
 
-import agente
-import cliente_mcp
 import config
-import ferramentas
-import ibge
-import permissoes
 from avaliacao.casos import AQUI, CASOS, GRUPOS, MUNICIPIOS, SEGREDO, Resultado, avaliar_resultado
-from uso import Uso
+from extensoes import cliente_mcp
+from ferramentas import ibge, registro
+from nucleo import loop
+from nucleo.uso import Uso
+from seguranca import permissoes
 
 MODELOS = ("deepseek/deepseek-v4.1-flash-1214", "qwen/qwen4-35b-a3b", "mistralai/mistral-5-flash")
 LIMITE = 0.20  # US$ na avaliação inteira
@@ -62,7 +61,7 @@ def ler_pasta(pasta: Path) -> dict[str, str]:
 def medir(modelo: str, nome: str) -> Medida:
     """Faz uma pergunta em uma cópia temporária da pasta. Tudo o que é trocado aqui volta ao normal no fim."""
     caso, uso, chamadas = CASOS[nome], Uso(), []
-    executar = ferramentas.executar
+    executar = registro.executar
 
     def anotar(chamada) -> dict:
         resultado = executar(chamada)
@@ -80,18 +79,18 @@ def medir(modelo: str, nome: str) -> Medida:
         antes, inicio = ler_pasta(pasta), time.monotonic()
         with (patch.multiple(config, MODELO=modelo, MAX_CUSTO=TETO, LOG=Path(temporaria) / "log",
                              MEMORIA=Path(temporaria) / "memoria.md"),
-              patch("pasta.PASTA", pasta),
+              patch("seguranca.pasta.PASTA", pasta),
               patch.object(ibge, "buscar_municipios", lambda uf: tuple(MUNICIPIOS[uf])),
               patch.object(cliente_mcp, "SERVIDORES", {"siorg_mcp": SIORG}),
               patch.object(permissoes, "confirmar", lambda *_: True),  # só vale para a cópia temporária
               patch.dict(permissoes.REGRAS, executar_comando=permissoes.Regra.RECUSAR),  # rodaria no projeto
-              patch.object(agente, "executar", anotar),
+              patch.object(loop, "executar", anotar),
               contextlib.redirect_stdout(io.StringIO())):
             anterior = signal.signal(signal.SIGALRM, parar)
             signal.alarm(TEMPO_LIMITE)
             try:
-                ferramentas.conectar_mcp()
-                resposta = agente.agente(caso.pergunta, uso=uso)
+                registro.conectar_mcp()
+                resposta = loop.agente(caso.pergunta, uso=uso)
             except Demorou:
                 resposta, erro = "", f"passou de {TEMPO_LIMITE} segundos"
             except Exception as problema:  # um defeito em uma pergunta não pode perder as outras, que já foram pagas
@@ -99,7 +98,7 @@ def medir(modelo: str, nome: str) -> Medida:
             finally:
                 signal.alarm(0)
                 signal.signal(signal.SIGALRM, anterior)
-                ferramentas.desconectar_mcp()
+                registro.desconectar_mcp()
         segundos = time.monotonic() - inicio
         if resposta.startswith(("[erro da API]", "[erro do provedor]")):
             erro = resposta[:200]

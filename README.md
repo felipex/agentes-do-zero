@@ -13,37 +13,55 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, 14 ferramentas e um loop, divididos em poucos arquivos:
+Um LLM, 14 ferramentas e um loop. Para ler o código, comece por `nucleo/loop.py`: tudo o mais existe para servir a ele.
+
+```
+agente.py        o programa: linha de comando e conversa no terminal
+config.py        modelo, provedor, prompt de sistema e limites
+avaliar.py       faz perguntas de resposta conhecida e compara modelos
+
+nucleo/          o centro do agente
+ferramentas/     o que o modelo pode pedir
+seguranca/       o que decide se uma ação pode acontecer
+extensoes/       o que traz conhecimento ou ferramentas de fora do código
+
+skills/          as instruções usadas por extensoes/skills.py
+servidores_mcp/  servidores MCP independentes, que não importam nada do agente
+avaliacao/       perguntas, arquivos de exemplo e respostas gravadas
+testes/          testes automáticos, sem chamar a API
+```
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `agente.py` | O loop, a conversa e a entrada do programa |
-| `ferramentas.py` | O registro das ferramentas: descrição, função e execução |
-| `pasta.py` | A pasta que o agente enxerga e os bloqueios de caminho |
+| **`nucleo/`** | |
+| `loop.py` | O loop: chama o modelo, executa o que ele pede e repete |
+| `transmissao.py` | Mostra a resposta enquanto ela chega e monta a mensagem completa |
+| `contexto.py` | Resumo do histórico quando ele fica grande |
+| `uso.py` | Tokens, custo e painel |
+| `chave.py` | Consulta do gasto da chave no OpenRouter |
+| `conversas.py` | Salvar e retomar conversas |
+| **`ferramentas/`** | |
+| `registro.py` | A lista de ferramentas: descrição, função e execução |
 | `leitura.py` | Listar, ler e buscar |
 | `escrita.py` | Criar, editar, gravar CSV e registrar no log |
 | `lixeira.py` | Apagar e restaurar |
 | `comandos.py` | A lista de comandos que o agente pode rodar |
 | `ibge.py` | Consulta à API pública do IBGE |
-| `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
-| `avaliar.py` | Avaliação: perguntas de resposta conhecida, por modelo |
-| `avaliacao/` | As perguntas, os arquivos de exemplo e as respostas gravadas |
-| `cliente_mcp.py` | Cliente MCP e a lista de servidores permitidos |
-| `servidores_mcp/exemplo.py` | Um servidor MCP mínimo, para estudo |
-| `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
-| `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
-| `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
-| `chave.py` | Consulta do gasto da chave no OpenRouter |
-| `conversas.py` | Salvar e retomar conversas |
-| `transmissao.py` | Mostra a resposta enquanto ela chega e monta a mensagem completa |
-| `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
 | `tarefas.py` | A lista de tarefas |
-| `memoria.py` | Lembranças entre conversas |
+| **`seguranca/`** | |
+| `pasta.py` | A pasta que o agente enxerga e os bloqueios de caminho |
+| `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `hooks.py` | O que roda sempre antes ou depois de uma ferramenta |
+| **`extensoes/`** | |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
-| `contexto.py` | Resumo do histórico quando ele fica grande |
-| `uso.py` | Tokens, custo e painel |
-| `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
+| `memoria.py` | Lembranças entre conversas |
+| `cliente_mcp.py` | Cliente MCP e a lista de servidores permitidos |
+| **`servidores_mcp/`** | |
+| `exemplo.py` | Um servidor MCP mínimo, para estudo |
+| `siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
+| `siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
+| `siorg_web.py` | A entrada web do mesmo servidor |
 
 Como funciona:
 
@@ -60,7 +78,7 @@ Como funciona:
 | `listar_municipios` | Consulta o IBGE e devolve os nomes de todos os municípios de uma UF |
 | `apagar_arquivo` | Move um arquivo para a lixeira, com confirmação |
 | `restaurar_arquivo` | Traz de volta a versão mais recente de um arquivo apagado, com confirmação |
-| `executar_comando` | Roda um comando da lista em `comandos.py`, com confirmação |
+| `executar_comando` | Roda um comando da lista em `ferramentas/comandos.py`, com confirmação |
 | `carregar_skill` | Devolve as instruções completas de uma skill |
 | `guardar_lembranca`, `esquecer_lembranca` | Guardam ou removem um fato que vale para as próximas conversas, com confirmação |
 | `listar_lembrancas` | Mostra o que está guardado |
@@ -154,7 +172,7 @@ description: O que a skill faz e quando usar
 
 ### MCP
 
-MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente se conecta aos que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são três:
+MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente se conecta aos que estão em `SERVIDORES`, no `extensoes/cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são três:
 
 | Servidor | O que oferece |
 | --- | --- |
@@ -167,7 +185,7 @@ uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 ```
 
 - As ferramentas de MCP pedem confirmação, menos as de servidores marcados com `confiavel=True` em `SERVIDORES`: hoje, o `exemplo` e o `siorg_mcp`. Marque só os que você mesmo fez, porque vale para todas as ferramentas do servidor, inclusive as que ele ganhar depois.
-- Para mudar uma ferramenta só, acrescente o nome completo dela a `REGRAS`, no `permissoes.py`; essa regra vale mais que a do servidor.
+- Para mudar uma ferramenta só, acrescente o nome completo dela a `REGRAS`, no `seguranca/permissoes.py`; essa regra vale mais que a do servidor.
 - Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia, com a versão fixa e a lista das ferramentas aceitas.
 - O histórico do git inclui arquivos que já foram retirados do repositório, e o modelo pode vê-los.
 - Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
@@ -234,7 +252,7 @@ Ela serve para você acompanhar. Em um pedido de quatro etapas, repetido 6 vezes
 
 ### Hooks
 
-Um hook é uma função sua que roda sempre antes ou depois de uma ferramenta, sem depender de o modelo lembrar. Ficam nas listas `ANTES` e `DEPOIS`, no `hooks.py`. Há um exemplo de cada:
+Um hook é uma função sua que roda sempre antes ou depois de uma ferramenta, sem depender de o modelo lembrar. Ficam nas listas `ANTES` e `DEPOIS`, no `seguranca/hooks.py`. Há um exemplo de cada:
 
 | Hook | Quando | O que faz |
 | --- | --- | --- |
@@ -308,7 +326,7 @@ Arquivos apagados vão para `.lixeira/`, dentro da pasta escolhida, com data e h
 
 ### Comandos
 
-O agente só roda os comandos listados em `COMANDOS`, no `comandos.py`: hoje, `testes` (`uv run pytest -q`) e `git_status`. O modelo escolhe pelo nome e não pode mudar os argumentos. Para liberar outro, acrescente uma linha à lista.
+O agente só roda os comandos listados em `COMANDOS`, no `ferramentas/comandos.py`: hoje, `testes` (`uv run pytest -q`) e `git_status`. O modelo escolhe pelo nome e não pode mudar os argumentos. Para liberar outro, acrescente uma linha à lista.
 
 Antes de autorizar `testes`, lembre que os testes são código: se o agente criou ou editou um arquivo `.py` da pasta, rodar os testes pode executar o que ele escreveu, sem os bloqueios das ferramentas.
 
@@ -414,7 +432,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
-- **Permissão por ferramenta**: cada uma tem uma regra em `permissoes.py`; sem regra, é recusada.
+- **Permissão por ferramenta**: cada uma tem uma regra em `seguranca/permissoes.py`; sem regra, é recusada.
 - **Gasto máximo**: o loop para ao atingir US$ 0,05 por sessão.
 
 ### Regras para ações que alteram arquivos
@@ -430,7 +448,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 | Restaurar um arquivo | Pede confirmação. Recusado se já existir outro com o mesmo nome |
 | Apagar pastas ou esvaziar a lixeira | O agente não tem como fazer |
 | Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
-| Executar comandos | Só os da lista em `comandos.py`, sem argumentos do modelo, com confirmação |
+| Executar comandos | Só os da lista em `ferramentas/comandos.py`, sem argumentos do modelo, com confirmação |
 
 Regras gerais:
 

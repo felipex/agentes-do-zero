@@ -2,10 +2,10 @@ from pathlib import Path
 
 import pytest
 
-import agente
 import config
-import ferramentas
-import skills
+from extensoes import skills
+from ferramentas import registro
+from nucleo import loop
 
 VALIDA = "---\ndescription: Faz café\n---\n\n# Passos\n1. Ferva a água.\n"
 
@@ -26,7 +26,7 @@ def test_sem_skills_o_prompt_nao_muda():
 def test_prompt_tem_so_nome_e_descricao(pasta, modelo, criar_resposta, criar_skill):
     criar_skill("cafe")
     enviadas = modelo(criar_resposta())
-    agente.agente("que horas são?")
+    loop.agente("que horas são?")
     enviado = str(enviadas[0])
     assert "- cafe: Faz café" in enviado and "Ferva" not in enviado
 
@@ -34,7 +34,7 @@ def test_prompt_tem_so_nome_e_descricao(pasta, modelo, criar_resposta, criar_ski
 def test_modelo_carrega_o_texto_completo(pasta, modelo, criar_resposta, criar_skill):
     criar_skill("cafe")
     enviadas = modelo(criar_resposta(ferramenta="carregar_skill", argumentos='{"nome": "cafe"}'), criar_resposta())
-    agente.agente("faça um café")
+    loop.agente("faça um café")
     assert enviadas[1][-1]["content"] == "# Passos\n1. Ferva a água."
 
 
@@ -64,9 +64,9 @@ def test_descricao_com_dois_pontos_e_quebras_do_windows():
 
 def test_skills_do_projeto(monkeypatch):
     """As skills de verdade são válidas e só citam ferramentas que existem."""
-    monkeypatch.setattr(config, "PASTA_SKILLS", Path(skills.__file__).parent / "skills")
+    monkeypatch.setattr(config, "PASTA_SKILLS", Path(skills.__file__).parent.parent / "skills")
     validas, invalidas = skills.ler_skills()
     assert "relatorio-municipios" in validas and invalidas == []
     texto = validas["relatorio-municipios"].texto
     for nome in ("salvar_municipios_csv", "listar_municipios", "criar_arquivo"):
-        assert nome in texto and nome in ferramentas.FUNCOES
+        assert nome in texto and nome in registro.FUNCOES

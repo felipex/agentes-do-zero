@@ -1,21 +1,20 @@
 """O registro das ferramentas: o que o modelo vê (descrição), qual função roda e como ela é executada."""
 import json
 
-import cliente_mcp
-import hooks
-import pasta
-from cliente_mcp import ErroMCP, Servidor
-from comandos import COMANDOS, executar_comando, mostrar_comando
-from escrita import (criar_arquivo, editar_arquivo, mostrar_csv, mostrar_diferenca, preparar_criacao, preparar_edicao,
-                     registrar, salvar_municipios_csv)
-from ibge import UFS, listar_municipios
-from leitura import buscar_texto, ler_caminho
-from lixeira import apagar_arquivo, mostrar_exclusao, mostrar_restauracao, restaurar_arquivo
-from memoria import (esquecer_lembranca, guardar_lembranca, listar_lembrancas, mostrar_esquecimento,
-                     mostrar_lembranca)
-from permissoes import REGRAS, Regra, autorizar, visivel
-from skills import carregar_skill
-from tarefas import SINAIS, planejar
+from extensoes import cliente_mcp
+from extensoes.cliente_mcp import ErroMCP, Servidor
+from extensoes.memoria import (esquecer_lembranca, guardar_lembranca, listar_lembrancas, mostrar_esquecimento,
+                               mostrar_lembranca)
+from extensoes.skills import carregar_skill
+from ferramentas.comandos import COMANDOS, executar_comando, mostrar_comando
+from ferramentas.escrita import (criar_arquivo, editar_arquivo, mostrar_csv, mostrar_diferenca, preparar_criacao,
+                                 preparar_edicao, registrar, salvar_municipios_csv)
+from ferramentas.ibge import UFS, listar_municipios
+from ferramentas.leitura import buscar_texto, ler_caminho
+from ferramentas.lixeira import apagar_arquivo, mostrar_exclusao, mostrar_restauracao, restaurar_arquivo
+from ferramentas.tarefas import SINAIS, planejar
+from seguranca import hooks, pasta
+from seguranca.permissoes import REGRAS, Regra, autorizar, visivel
 
 FERRAMENTAS = [{
     "type": "function",
@@ -199,7 +198,7 @@ FERRAMENTAS = [{
     },
 }]
 
-# Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
+# Nome que o modelo usa -> função. A regra de cada uma fica em seguranca/permissoes.py.
 FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
            "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv,
@@ -217,7 +216,7 @@ PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(*
 
 
 conexoes: list[Servidor] = []
-regras_mcp: set[str] = set()  # as que não foram definidas em permissoes.py
+regras_mcp: set[str] = set()  # as que não foram definidas em seguranca/permissoes.py
 
 
 def conectar_mcp() -> None:
