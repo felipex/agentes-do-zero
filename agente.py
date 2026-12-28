@@ -12,7 +12,7 @@ from openai import APIError, APIStatusError, OpenAI
 import config
 import ferramentas
 import pasta
-from contexto import reduzir_contexto
+from contexto import ajustar_contexto
 from ferramentas import FERRAMENTAS, executar
 from instrucoes import montar_sistema
 from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
@@ -41,13 +41,16 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None)
         return motivo
     if not mensagens:
         mensagens.append({"role": "system", "content": montar_sistema()})
-    if uso.contexto > config.MAX_CONTEXTO:
-        print(f"[contexto acima de {config.MAX_CONTEXTO} tokens: {reduzir_contexto(mensagens)} resultado(s) antigo(s) "
-              "removido(s). Use /limpar para recomeçar]")
-    mensagens.append({"role": "user", "content": pergunta})
     cliente = OpenAI(base_url=config.BASE_URL, api_key=os.environ["LLM_API_KEY"],
                      max_retries=config.MAX_TENTATIVAS)
+    ajustar_contexto(cliente, mensagens, uso)
+    atual = {"role": "user", "content": pergunta}
+    mensagens.append(atual)
     for passo in range(1, config.MAX_PASSOS + 1):
+        if passo > 1:
+            ajustar_contexto(cliente, mensagens, uso, atual)
+        if motivo := verificar_orcamento(uso):  # o resumo também custa
+            return motivo
         try:
             resposta = cliente.chat.completions.create(
                 model=config.MODELO, max_tokens=config.MAX_TOKENS_SAIDA, tools=FERRAMENTAS, messages=mensagens)

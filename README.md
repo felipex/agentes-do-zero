@@ -33,7 +33,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
-| `contexto.py` | Redução do histórico quando ele fica grande |
+| `contexto.py` | Resumo do histórico quando ele fica grande |
 | `uso.py` | Tokens, custo e painel |
 | `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
 
@@ -264,7 +264,7 @@ Referências: [contabilização de uso](https://openrouter.ai/docs/guides/admini
 | `registrar_uso(uso, resposta)` | Ler `usage` e somar aos totais da sessão |
 | `mostrar_painel(uso, passo)` | Imprimir o mini dashboard após cada chamada |
 | `verificar_orcamento(uso)` | Parar o loop ao atingir o gasto máximo da sessão |
-| `reduzir_contexto(mensagens)` | Trocar resultados antigos por um aviso quando o contexto passar do limite |
+| `ajustar_contexto(cliente, mensagens, uso, pergunta)` | Trocar a parte antiga da conversa por um resumo quando o contexto passar do limite |
 
 ### Mini dashboard
 
@@ -281,7 +281,12 @@ Exemplo do painel após cada chamada (valores ilustrativos):
 
 ### Limite de contexto
 
-Numa conversa, se a última chamada passou de `MAX_CONTEXTO` tokens, os resultados antigos de ferramentas são trocados por um aviso curto antes da próxima pergunta. Perguntas e respostas ficam, e o modelo pode chamar a ferramenta de novo se precisar. É só uma redução: ela não impede que uma única pergunta ultrapasse o valor.
+Se a última chamada passou de `MAX_CONTEXTO` tokens, a parte antiga da conversa é trocada por um resumo, feito pelo próprio modelo em uma chamada à parte. Isso pode acontecer antes de uma pergunta ou no meio dela, e aparece no terminal com o custo, que entra no limite da sessão.
+
+- **Ficam inteiros:** o prompt de sistema, a pergunta em andamento e o fim da conversa (`MAX_CARACTERES_RECENTES`). Um pedido de ferramenta e o resultado dele nunca se separam.
+- **Se o resumo falhar**, vier cortado ou não houver orçamento, só os resultados antigos de ferramentas são trocados por um aviso curto. O modelo pode chamar a ferramenta de novo se precisar.
+- **O resumo perde detalhes.** Para recomeçar do zero, use `/limpar`.
+- Ele entra como mensagem comum, com o aviso de que é só informação, porque pode conter texto de arquivos.
 
 ### Limite de gasto
 
