@@ -1,7 +1,7 @@
 """Servidor MCP siorg_mcp: oferece a lógica de siorg.py como ferramenta.
 
 `responder` trata um pedido e não sabe como ele chegou. `main` é a entrada local: um JSON por linha na entrada padrão,
-uma resposta por linha na saída padrão. A versão web terá outra entrada e usará o mesmo `responder`.
+uma resposta por linha na saída padrão. A entrada web fica em siorg_web.py e usa o mesmo `responder`.
 Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
 """
 import json

@@ -28,6 +28,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/exemplo.py` | Um servidor MCP mínimo, para estudo |
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
+| `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
 | `contexto.py` | Redução do histórico quando ele fica grande |
@@ -130,6 +131,24 @@ uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 - Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
 - O servidor não recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
 - O cliente só fala a versão 2026-07-28 do protocolo, por entrada e saída padrão. Servidores mais antigos são recusados com um aviso.
+
+#### O siorg_mcp na web
+
+O mesmo servidor também funciona por HTTP: fica sempre no ar e atende vários clientes. Por enquanto, só neste computador, e o nosso agente ainda usa a versão local.
+
+```bash
+python3 servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
+```
+
+Em outro terminal:
+
+```bash
+curl http://127.0.0.1:8765/mcp -H 'Content-Type: application/json' -H 'MCP-Protocol-Version: 2026-07-28' \
+  -H 'Mcp-Method: tools/call' -H 'Mcp-Name: consultar_unidade' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"consultar_unidade","arguments":{"codigo":"122391"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28"}}}'
+```
+
+Não o publique na internet como está: faltam controle de acesso, limite de uso e HTTPS.
 
 ### Criar e editar arquivos
 

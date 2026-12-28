@@ -1,0 +1,138 @@
+import http.client
+import io
+import json
+import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+
+import cliente_mcp
+
+sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
+import siorg  # noqa: E402
+import siorg_web  # noqa: E402
+
+VERSAO = "2026-07-28"
+UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Universidade Federal do Cariri"}}
+
+
+@pytest.fixture
+def porta(monkeypatch):
+    monkeypatch.setattr(siorg, "urlopen", lambda *_, **__: io.BytesIO(json.dumps(UFCA).encode()))
+    monkeypatch.setattr(siorg_web.Entrada, "log_message", lambda *_: None)
+    with siorg_web.criar_servidor(0) as servidor:  # 0: o sistema escolhe uma porta livre
+        threading.Thread(target=servidor.serve_forever, args=(0.01,), daemon=True).start()
+        yield servidor.server_address[1]
+        servidor.shutdown()
+
+
+def enviar(porta, corpo, metodo="POST", caminho="/mcp", **cabecalhos):
+    """Um cabeçalho com valor None não é enviado."""
+    if not isinstance(corpo, (str, bytes)):
+        parametros = corpo.get("params", {})
+        cabecalhos = {"MCP-Protocol-Version": VERSAO, "Mcp-Method": corpo.get("method"),
+                      "Mcp-Name": parametros.get("name")} | cabecalhos
+        corpo = json.dumps(corpo)
+    cabecalhos = {"Content-Type": "application/json"} | cabecalhos
+    conexao = http.client.HTTPConnection("127.0.0.1", porta, timeout=10)
+    conexao.request(metodo, caminho, corpo, {n: v for n, v in cabecalhos.items() if v is not None})
+    resposta = conexao.getresponse()
+    texto = resposta.read()
+    conexao.close()
+    return resposta.status, json.loads(texto) if texto else None
+
+
+def pedido(metodo="tools/call", versao=VERSAO, **parametros):
+    if metodo == "tools/call":
+        parametros = {"name": "consultar_unidade", "arguments": {"codigo": "122391"}} | parametros
+    return {"jsonrpc": "2.0", "id": 7, "method": metodo,
+            "params": parametros | {"_meta": {"io.modelcontextprotocol/protocolVersion": versao}}}
+
+
+def test_lista_e_usa_as_ferramentas(porta):
+    status, resposta = enviar(porta, pedido("tools/list"))
+    assert status == 200
+    assert [f["name"] for f in resposta["result"]["tools"]] == ["consultar_unidade", "listar_unidades"]
+    status, resposta = enviar(porta, pedido())
+    assert status == 200 and resposta["id"] == 7
+    assert resposta["result"]["content"][0]["text"] == "UFCA - Universidade Federal do Cariri"
+
+
+def test_so_atende_este_computador():
+    with siorg_web.criar_servidor(0) as servidor:
+        assert servidor.server_address[0] == "127.0.0.1"
+
+
+@pytest.mark.parametrize("cabecalhos", [
+    {"MCP-Protocol-Version": None}, {"MCP-Protocol-Version": "2025-11-25"}, {"Mcp-Method": None},
+    {"Mcp-Method": "tools/list"}, {"Mcp-Name": None}, {"Mcp-Name": "listar_unidades"}, {"Mcp-Name": "=?base64?!!?="},
+])
+def test_cabecalho_diferente_do_corpo(porta, cabecalhos):
+    status, resposta = enviar(porta, pedido(), **cabecalhos)
+    assert (status, resposta["error"]["code"], resposta["id"]) == (400, -32020, 7)
+
+
+def test_nome_em_base64(porta):
+    status, resposta = enviar(porta, pedido(), **{"Mcp-Name": "=?base64?Y29uc3VsdGFyX3VuaWRhZGU=?="})
+    assert status == 200 and not resposta["result"]["isError"]
+
+
+@pytest.mark.parametrize("corpo, status, codigo", [
+    ("não é json", 400, -32700), (b"\xff\xfe", 400, -32700), ("[1]", 400, -32600), ('{"id": 1, "params": 3}', 400, -32600),
+    ("[" * 90_000, 400, -32700), (pedido("outro"), 404, -32601), (pedido(name="outra"), 200, -32602),
+])
+def test_pedido_ruim(porta, corpo, status, codigo):
+    recebido, resposta = enviar(porta, corpo)
+    assert (recebido, resposta["error"]["code"]) == (status, codigo)
+
+
+def test_versao_nao_suportada(porta):
+    status, resposta = enviar(porta, pedido(versao="2099-01-01"), **{"MCP-Protocol-Version": "2099-01-01"})
+    assert status == 400 and resposta["error"]["data"]["supported"] == [VERSAO]
+
+
+@pytest.mark.parametrize("opcoes, status", [
+    ({"Origin": "https://site.exemplo"}, 403), ({"Origin": "null"}, 403), ({"caminho": "/"}, 404),
+    ({"metodo": "GET"}, 405), ({"metodo": "DELETE"}, 405), ({"Content-Type": "text/plain"}, 415),
+    ({"Content-Length": "x"}, 411), ({"Content-Length": "-1"}, 411), ({"Content-Length": "999999999999"}, 413),
+])
+def test_recusas_do_http(porta, opcoes, status):
+    assert enviar(porta, pedido(), **opcoes)[0] == status
+
+
+def test_notificacao_e_aceita_sem_resposta(porta):
+    assert enviar(porta, {"jsonrpc": "2.0", "method": "notifications/cancelled"}) == (202, None)
+
+
+def test_um_cliente_parado_nao_impede_os_outros(porta):
+    parado = http.client.HTTPConnection("127.0.0.1", porta)
+    parado.connect()
+    assert enviar(porta, pedido())[0] == 200
+    parado.close()
+
+
+def test_pedidos_simultaneos_consultam_a_api_um_de_cada_vez(porta, monkeypatch):
+    ativos, maximo = [], []
+
+    def abrir(*_, **__):
+        ativos.append(1)
+        maximo.append(len(ativos))
+        time.sleep(0.02)
+        ativos.pop()
+        return io.BytesIO(json.dumps(UFCA).encode())
+
+    monkeypatch.setattr(siorg, "urlopen", abrir)
+    with ThreadPoolExecutor(5) as grupo:
+        respostas = list(grupo.map(lambda _: enviar(porta, pedido()), range(5)))
+    assert all(r["result"]["content"][0]["text"].startswith("UFCA") for _, r in respostas)
+    assert maximo == [1] * 5
+
+
+def test_fila_cheia_desiste_com_aviso(porta, monkeypatch):
+    monkeypatch.setattr(siorg, "ESPERA_NA_FILA", 0.05)
+    with siorg.FILA:
+        _, resposta = enviar(porta, pedido())
+    assert resposta["result"]["isError"] and "ocupado" in resposta["result"]["content"][0]["text"]
+    assert not enviar(porta, pedido())[1]["result"]["isError"]

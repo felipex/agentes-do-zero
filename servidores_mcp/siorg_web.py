@@ -1,0 +1,105 @@
+"""Entrada web do siorg_mcp: fica sempre no ar e atende vários clientes por HTTP.
+
+O protocolo e as ferramentas são os mesmos da entrada local: só muda como o pedido chega. Cada pedido é um POST em /mcp.
+Atende apenas este computador (127.0.0.1). Para publicar, faltam controle de acesso, limite de uso e HTTPS.
+    python servidores_mcp/siorg_web.py          # Ctrl+C encerra
+Protocolo: https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http
+"""
+import base64
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from siorg_mcp import responder
+
+PORTA = 8765
+CAMINHO = "/mcp"
+MAX_BYTES = 100_000  # um pedido normal tem cerca de 300
+# Código de erro do protocolo: status HTTP. Os outros erros respondem 200, com o erro no JSON.
+STATUS = {-32700: 400, -32600: 400, -32020: 400, -32022: 400, -32601: 404}
+
+
+def erro(codigo: int, mensagem: str, id_pedido=None) -> str:
+    return json.dumps({"jsonrpc": "2.0", "id": id_pedido, "error": {"code": codigo, "message": mensagem}})
+
+
+def decodificar(valor: str) -> str | None:
+    """Nomes com acento chegam em base64, porque cabeçalhos HTTP só aceitam ASCII."""
+    if valor.startswith("=?base64?") and valor.endswith("?="):
+        try:
+            return base64.b64decode(valor[9:-2], validate=True).decode()
+        except ValueError:
+            return None
+    return valor
+
+
+def conferir_cabecalhos(cabecalhos, corpo: str) -> str | None:
+    """O protocolo repete dados do pedido em cabeçalhos e exige que sejam iguais aos do corpo. Devolve o erro, se houver."""
+    try:
+        pedido = json.loads(corpo)
+        if "id" not in pedido:
+            return None
+        parametros = pedido.get("params", {})
+        esperados = {"MCP-Protocol-Version": parametros.get("_meta", {}).get("io.modelcontextprotocol/protocolVersion"),
+                     "Mcp-Method": pedido.get("method")}
+        if pedido.get("method") == "tools/call":
+            esperados["Mcp-Name"] = parametros.get("name")
+    except (ValueError, RecursionError, TypeError, AttributeError):
+        return None  # pedido malformado: `responder` explica o que há de errado
+    for nome, esperado in esperados.items():
+        recebido = cabecalhos.get(nome)
+        if recebido is None or (decodificar(recebido) if nome == "Mcp-Name" else recebido) != esperado:
+            return erro(-32020, f"O cabeçalho {nome} falta ou não corresponde ao pedido", pedido["id"])
+    return None
+
+
+class Entrada(BaseHTTPRequestHandler):
+    timeout = 10  # segundos sem receber nada; sem isso, um cliente parado prenderia a conexão para sempre
+    server_version, sys_version = "siorg_mcp", ""  # não informa a versão do Python
+
+    def do_POST(self) -> None:
+        # Navegadores enviam Origin. Recusar todos impede que uma página aberta neste computador use o servidor.
+        if self.headers.get("Origin") is not None:
+            return self.enviar(403, erro(-32600, "Pedidos de páginas web não são aceitos"))
+        if self.path != CAMINHO:
+            return self.enviar(404)
+        if self.headers.get_content_type() != "application/json":
+            return self.enviar(415, erro(-32600, "Use Content-Type: application/json"))
+        tamanho = self.headers.get("Content-Length", "")
+        if not (tamanho.isascii() and tamanho.isdigit()):
+            return self.enviar(411, erro(-32600, "Falta o Content-Length"))
+        if len(tamanho) > 9 or int(tamanho) > MAX_BYTES:
+            return self.enviar(413, erro(-32600, "Pedido grande demais"))
+        corpo = self.rfile.read(int(tamanho)).decode("utf-8", errors="replace")
+        resposta = conferir_cabecalhos(self.headers, corpo) or responder(corpo)
+        if resposta is None:  # notificação
+            return self.enviar(202)
+        self.enviar(STATUS.get(json.loads(resposta).get("error", {}).get("code"), 200), resposta)
+
+    def do_GET(self) -> None:
+        self.enviar(405)
+
+    do_DELETE = do_GET
+
+    def enviar(self, status: int, corpo: str = "") -> None:
+        dados = corpo.encode()
+        self.send_response(status)
+        if dados:
+            self.send_header("Content-Type", "application/json")
+        if status == 405:
+            self.send_header("Allow", "POST")
+        self.send_header("Content-Length", str(len(dados)))
+        self.end_headers()
+        self.wfile.write(dados)
+
+
+def criar_servidor(porta: int = PORTA) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer(("127.0.0.1", porta), Entrada)  # atende cada pedido em uma thread
+
+
+if __name__ == "__main__":
+    with criar_servidor() as servidor:
+        print(f"siorg_mcp no ar em http://127.0.0.1:{PORTA}{CAMINHO} (Ctrl+C encerra)", flush=True)
+        try:
+            servidor.serve_forever()
+        except KeyboardInterrupt:
+            print("\nEncerrado.")
