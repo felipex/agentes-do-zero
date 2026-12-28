@@ -24,6 +24,7 @@ Um LLM, nove ferramentas e um loop, divididos em poucos arquivos:
 | `comandos.py` | A lista de comandos que o agente pode rodar |
 | `ibge.py` | Consulta à API pública do IBGE |
 | `permissoes.py` | A regra de cada ferramenta: permitir, confirmar ou recusar |
+| `instrucoes.py` | Leitura do `AGENTS.md` da pasta |
 | `contexto.py` | Redução do histórico quando ele fica grande |
 | `uso.py` | Tokens, custo e painel |
 | `config.py` | Provedor (`BASE_URL`), modelo, prompt de sistema e limites |
@@ -78,6 +79,12 @@ uv run --env-file .env agente.py --pasta ~/documentos "Resuma os arquivos"
 ```
 
 O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem `--pasta`, vale a pasta atual. Subpastas não são listadas nem lidas; o modelo só é avisado de que elas existem. O conteúdo que ele lê é enviado ao provedor do modelo, e o uso pode ser cobrado conforme o modelo escolhido em `MODELO`, no `config.py`.
+
+### Instruções da pasta (rules)
+
+Se a pasta escolhida tiver um `AGENTS.md`, o agente o soma ao prompt de sistema e avisa ao carregar. Use-o para o que vale sempre naquela pasta, como o tom das respostas ou o significado dos arquivos. Ele é reenviado em toda chamada, então mantenha-o curto: acima de `MAX_CARACTERES_INSTRUCOES`, o resto é cortado.
+
+Mudanças no arquivo valem a partir de uma nova conversa ou de `/limpar`. Em pastas que vieram de outra pessoa, leia o `AGENTS.md` antes: ele não muda permissões, mas influencia o que o modelo diz e pede.
 
 ### Criar e editar arquivos
 

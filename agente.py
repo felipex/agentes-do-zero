@@ -13,6 +13,7 @@ import config
 import pasta
 from contexto import reduzir_contexto
 from ferramentas import FERRAMENTAS, executar
+from instrucoes import montar_sistema
 from uso import Uso, mostrar_painel, registrar_uso, verificar_orcamento
 
 
@@ -38,7 +39,7 @@ def agente(pergunta: str, mensagens: list | None = None, uso: Uso | None = None)
     if motivo := verificar_orcamento(uso):  # a sessão pode ter estourado o limite na pergunta anterior
         return motivo
     if not mensagens:
-        mensagens.append({"role": "system", "content": config.SISTEMA})
+        mensagens.append({"role": "system", "content": montar_sistema()})
     if uso.contexto > config.MAX_CONTEXTO:
         print(f"[contexto acima de {config.MAX_CONTEXTO} tokens: {reduzir_contexto(mensagens)} resultado(s) antigo(s) "
               "removido(s). Use /limpar para recomeçar]")

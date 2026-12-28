@@ -18,21 +18,6 @@ LER = {"ferramenta": "ler_caminho", "argumentos": '{"caminho": "ok.txt"}'}
 
 
 @pytest.fixture
-def modelo(monkeypatch):
-    """Troca o cliente da API por respostas prontas. Devolve as mensagens enviadas em cada chamada."""
-    def _modelo(*respostas):
-        fila, enviadas = list(respostas), []
-
-        def create(**kwargs):
-            enviadas.append(list(kwargs["messages"]))
-            return fila.pop(0)
-        cliente = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
-        monkeypatch.setattr(agente, "OpenAI", lambda **_: cliente)
-        return enviadas
-    return _modelo
-
-
-@pytest.fixture
 def servidor(monkeypatch):
     """Um servidor local que sempre responde com o código HTTP escolhido e conta as chamadas."""
     estado = SimpleNamespace(codigo=500, chamadas=0)
@@ -128,21 +113,6 @@ def test_linha_de_comando_recusa_antes_de_chamar_a_api(argumentos, chave, mensag
     r = subprocess.run([sys.executable, str(programa), *argumentos], capture_output=True, text=True,
                        env={**os.environ, "LLM_API_KEY": chave})
     assert r.returncode == 2 and mensagem in r.stderr
-
-
-@pytest.fixture
-def digitar(monkeypatch):
-    """Simula o que o usuário digita na conversa. Uma exceção na lista é lançada; no fim, Ctrl+D."""
-    def _digitar(*entradas):
-        fila = [*entradas, EOFError()]
-
-        def entrada(_):
-            item = fila.pop(0)
-            if isinstance(item, BaseException):
-                raise item
-            return item
-        monkeypatch.setattr("builtins.input", entrada)
-    return _digitar
 
 
 def test_executa_ferramenta_mesmo_com_finish_reason_stop(pasta, modelo, criar_resposta):

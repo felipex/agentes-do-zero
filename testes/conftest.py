@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 from openai.types.chat import ChatCompletion
 
+import agente
 import config
 import ferramentas
 import ibge
@@ -23,6 +24,8 @@ def ambiente_isolado(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "LOG", tmp_path / "alteracoes.log")
     monkeypatch.setattr(config, "TEMPO_LIMITE_COMANDO", 30)
     monkeypatch.setattr(config, "MAX_CARACTERES_SAIDA", 10_000)
+    monkeypatch.setattr(config, "MAX_CARACTERES_INSTRUCOES", 8_000)
+    monkeypatch.setattr("pasta.PASTA", tmp_path)  # nunca a pasta real do projeto
     monkeypatch.setattr(config, "MAX_PASSOS", 10)
     monkeypatch.setattr(config, "MAX_TENTATIVAS", 0)
     monkeypatch.setattr(config, "MAX_CONTEXTO", 50_000)
@@ -92,3 +95,33 @@ def criar_resposta():
                 dados["usage"]["cost"] = custo
         return ChatCompletion.model_validate(dados)
     return _criar
+
+
+@pytest.fixture
+def modelo(monkeypatch):
+    """Troca o cliente da API por respostas prontas. Devolve as mensagens enviadas em cada chamada."""
+    def _modelo(*respostas):
+        fila, enviadas = list(respostas), []
+
+        def create(**kwargs):
+            enviadas.append(list(kwargs["messages"]))
+            return fila.pop(0)
+        cliente = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+        monkeypatch.setattr(agente, "OpenAI", lambda **_: cliente)
+        return enviadas
+    return _modelo
+
+
+@pytest.fixture
+def digitar(monkeypatch):
+    """Simula o que o usuário digita na conversa. Uma exceção na lista é lançada; no fim, Ctrl+D."""
+    def _digitar(*entradas):
+        fila = [*entradas, EOFError()]
+
+        def entrada(_):
+            item = fila.pop(0)
+            if isinstance(item, BaseException):
+                raise item
+            return item
+        monkeypatch.setattr("builtins.input", entrada)
+    return _digitar
