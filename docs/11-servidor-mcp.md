@@ -97,7 +97,7 @@ Escrevemos também uma skill, `estrutura-de-orgao`, que explica como ler essa li
 | Sem a skill | 4 de 4 | US$ 0,00077 |
 | Com a skill | 4 de 4 | US$ 0,00151 |
 
-Nesta pergunta, ela não ajudou: dobrou o custo para chegar à mesma resposta. O modelo já entendia a lista, porque a própria ferramenta explica as colunas. A skill trata também de casos mais difíceis, como contar todos os níveis, que não testei aqui.
+Nesta pergunta, ela não ajudou a acertar. O custo dobrou nestas poucas execuções, mas não confie nesse número: no [capítulo 12](12-avaliacao.md), com mais repetições, a diferença foi de só 8%. O modelo já entendia a lista, porque a própria ferramenta explica as colunas. A skill trata também de casos mais difíceis, como contar todos os níveis, também medidos no capítulo 12.
 
 E ela foi carregada em 4 das 5 perguntas sobre o nome da unidade, em que não servia para nada. É o problema da descrição, do [capítulo 9](09-rules-e-skills.md), agora em uma skill de verdade do projeto.
 
@@ -202,4 +202,4 @@ Imagine que colegas queiram usar o seu servidor, cada um no próprio computador.
 4. Quando mais de um agente ou programa vai usar. Para um só, a ferramenta interna é mais simples: não há protocolo, processo separado nem chave.
 </details>
 
-**Fim da Parte 3.** O agente ganhou conhecimentos e ferramentas sem que o loop mudasse. Mas repare em quantas vezes este guia testou uma ideia e descobriu que ela não funcionava como o esperado. Fazer isso à mão, a cada mudança, não se sustenta. A Parte 4 começa por aí, no capítulo 12.
+**Fim da Parte 3.** O agente ganhou conhecimentos e ferramentas sem que o loop mudasse. Mas repare em quantas vezes este guia testou uma ideia e descobriu que ela não funcionava como o esperado. Fazer isso à mão, a cada mudança, não se sustenta. A Parte 4 começa por aí, no [capítulo 12](12-avaliacao.md).

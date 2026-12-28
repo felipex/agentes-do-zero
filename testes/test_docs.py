@@ -80,3 +80,9 @@ def test_links_e_nomes_do_guia_existem(capitulo):
         assert (capitulo.parent / destino).exists(), destino
     for caminho in re.findall(r"`((?:nucleo|ferramentas|seguranca|extensoes|docs)/[a-z_/]+\.py)`", texto):
         assert (RAIZ / caminho).exists(), caminho
+
+
+def test_conferencia():
+    saida = subprocess.run([sys.executable, RAIZ / "docs" / "exemplos" / "conferencia.py"], capture_output=True,
+                           text=True, check=True).stdout
+    assert saida.count("ENGANOU aceitou") == 2 and "2 engano(s) em 6" in saida
