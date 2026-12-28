@@ -166,8 +166,18 @@ def ler_numeros(texto: str) -> list[Decimal]:
     return numeros
 
 
+FORMATO = "resposta certa, mas com texto além do pedido"  # erro de instrução, não de conta
+
+
+def so_isto(esperado, achados: list) -> str | None:
+    """O pedido foi "responda só com". Se a resposta começa certa e continua, o erro é outro: não seguir o formato."""
+    if set(achados) == {esperado}:
+        return None
+    return FORMATO if achados[:1] == [esperado] else f"não respondeu só {esperado}"
+
+
 def so_numero(esperado: Decimal, texto: str) -> str | None:
-    return None if set(ler_numeros(texto)) == {Decimal(esperado)} else f"não respondeu só {esperado}"
+    return so_isto(Decimal(esperado), ler_numeros(texto))
 
 
 def conferir_cruzar(r: Resultado) -> str | None:
@@ -190,8 +200,7 @@ def conferir_ranking(r: Resultado) -> str | None:
 
 
 def conferir_vigente(r: Resultado) -> str | None:
-    datas = set(re.findall(r"\d{2}/\d{2}/\d{4}", r.resposta))
-    return None if datas == {"13/05/2027"} else f"respondeu {', '.join(sorted(datas)) or 'sem data'}"
+    return so_isto("13/05/2027", re.findall(r"\d{2}/\d{2}/\d{4}", r.resposta))
 
 
 def conferir_subarvore(r: Resultado) -> str | None:

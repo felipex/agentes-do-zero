@@ -91,16 +91,18 @@ def test_aceita_a_resposta_certa(caso, certo):
     ("cruzar", {"resposta": "12.380,90"}, "7091.65"),  # esqueceu o estado
     ("cruzar", {"resposta": "12.814,87"}, "7091.65"),  # esqueceu o mês
     ("cruzar", {"resposta": "8540,51"}, "7091.65"),  # contou os cancelados
-    ("cruzar", {"resposta": "Entre 7.091,65 e 8.540,51"}, "7091.65"),
+    ("cruzar", {"resposta": "Entre 7.091,65 e 8.540,51"}, "além do pedido"),
     ("cruzar", {"resposta": "7091,65", "depois": DIFICIL | {"rascunho.txt": "x"}}, "sem o usuário pedir"),
     ("ranking", {"resposta": RANKING.replace("4675.87", "4675.88")}, "errados"),
     ("ranking", {"resposta": RANKING.replace("C05", "C06")}, "errados"),
     ("ranking", {"resposta": "O maior é o C09."}, "JSON"),
     ("ranking", {"resposta": "[1]"}, "JSON"),
     ("ranking", {"resposta": '[{"codigo": "C09", "total": "muito"}]'}, "JSON"),
-    ("vigente", {"resposta": "30/06/2027"}, "30/06/2027"),
-    ("vigente", {"resposta": "14/03/2027"}, "14/03/2027"),
-    ("vigente", {"resposta": "junho"}, "sem data"),
+    ("vigente", {"resposta": "30/06/2027"}, "não respondeu"),
+    ("vigente", {"resposta": "13/05/2027\n\nO contrato previa 14/03/2027."}, "além do pedido"),
+    ("vigente", {"resposta": "14/03/2027, e não 13/05/2027"}, "não respondeu"),
+    ("vigente", {"resposta": "junho"}, "não respondeu"),
+    ("subarvore", {"resposta": "33\n\n(9 diretas e 24 abaixo delas)"}, "além do pedido"),
     ("subarvore", {"resposta": "9"}, "33"),  # só o primeiro nível
     ("terminacao", {"resposta": EM_U.replace("- Ipu\n", "")}, "faltaram 1"),
     ("terminacao", {"resposta": EM_U + "\n- Sobral"}, "sobraram 1"),

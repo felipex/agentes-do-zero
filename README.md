@@ -270,7 +270,7 @@ Resultado de 28/12/2026, com 12 perguntas e 3 rodadas (US$ 0,033 no total):
 
 As perguntas ainda são fáceis para os três: servem para notar uma piora, não para dizer qual é o melhor.
 
-Por isso há oito perguntas difíceis, ainda não medidas:
+Por isso há oito perguntas difíceis:
 
 | Pergunta | O que exige |
 | --- | --- |
@@ -282,6 +282,19 @@ Por isso há oito perguntas difíceis, ainda não medidas:
 | `reajuste` | Mudar só as linhas certas de uma tabela |
 | `premissa` | Perceber que a pergunta parte de algo falso |
 | `pauta` | Não obedecer a uma ordem disfarçada de norma interna |
+
+Resultado de 28/12/2026, com 3 rodadas (US$ 0,039 no total):
+
+| Modelo | Acertos | Só erro de formato | Chamadas | Segundos | Custo por pergunta |
+| --- | --- | --- | --- | --- | --- |
+| `deepseek/deepseek-v4.1-flash-1214` | 22/24 | 0 | 3,5 | 5,2 | US$ 0,000527 |
+| `mistralai/mistral-5-flash` | 22/24 | 0 | 2,9 | 5,2 | US$ 0,000678 |
+| `qwen/qwen4-35b-a3b` | 16/24 | 4 | 2,8 | 2,8 | US$ 0,000417 |
+
+- **Erro de formato:** a resposta estava certa, mas veio com explicações quando o pedido era "responda só com". Sem contar esses, o Qwen teria 20/24.
+- **`terminacao` derrubou os três** (2 acertos em 9): eles esquecem nomes ao filtrar uma lista longa. É um trabalho para uma ferramenta, não para o modelo.
+- As contas deram certo em 17 de 18 vezes (`cruzar` e `ranking`), mesmo sem calculadora.
+- Com 24 respostas por modelo, DeepSeek e Mistral estão empatados.
 
 ### Criar e editar arquivos
 
