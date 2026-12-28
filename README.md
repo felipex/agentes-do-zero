@@ -33,6 +33,7 @@ Comece pelo [índice do guia](docs/README.md), que explica como abrir o agente d
 14. [Tarefas e hooks](docs/14-tarefas-e-hooks.md)
 15. [Uso diário](docs/15-uso-diario.md)
 16. [Skills com scripts](docs/16-skills-com-scripts.md)
+17. [A mesma tarefa em três modos](docs/17-tres-modos.md)
 
 ## Estado atual
 
@@ -105,7 +106,7 @@ Como funciona:
 | `executar_comando` | Roda um comando da lista em `ferramentas/comandos.py`, com confirmação |
 | `carregar_skill` | Devolve as instruções completas de uma skill |
 | `ler_arquivo_da_skill` | Lê um arquivo de consulta de uma skill |
-| `executar_script` | Roda um script de uma skill sobre um arquivo da pasta, com confirmação. O script roda fora dos bloqueios de pasta |
+| `executar_script` | Roda um script de uma skill com um arquivo da pasta ou um código só de algarismos, com confirmação. O script roda fora dos bloqueios de pasta |
 | `guardar_lembranca`, `esquecer_lembranca` | Guardam ou removem um fato que vale para as próximas conversas, com confirmação |
 | `listar_lembrancas` | Mostra o que está guardado |
 | `planejar` | Mostra uma lista de tarefas em pedidos com várias etapas |
@@ -483,7 +484,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 | Apagar pastas ou esvaziar a lixeira | O agente não tem como fazer |
 | Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
 | Executar comandos | Só os da lista em `ferramentas/comandos.py`, sem argumentos do modelo, com confirmação |
-| Executar scripts | Só os que estão em `skills/*/scripts/`, sobre um arquivo da pasta, com confirmação |
+| Executar scripts | Só os que estão em `skills/*/scripts/`, com um arquivo da pasta ou um código só de algarismos, com confirmação |
 
 Regras gerais:
 

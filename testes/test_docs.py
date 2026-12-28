@@ -137,3 +137,36 @@ def test_fora_dos_bloqueios():
     saida = subprocess.run([sys.executable, RAIZ / "docs" / "exemplos" / "fora_dos_bloqueios.py"], capture_output=True,
                            text=True, check=True).stdout
     assert "bloqueado: está fora da pasta" in saida and "banana" in saida
+
+
+@pytest.fixture
+def tres_modos(monkeypatch):
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    especificacao = importlib.util.spec_from_file_location("comparar", RAIZ / "docs/exemplos/tres_modos/comparar.py")
+    exemplo = importlib.util.module_from_spec(especificacao)
+    especificacao.loader.exec_module(exemplo)
+    return exemplo
+
+
+@pytest.mark.parametrize("modo, nova", [("nenhum", None), ("ferramenta", "consultar_unidade"), ("skill", None),
+                                        ("mcp", "mcp__siorg__consultar_unidade")])
+def test_tres_modos_liga_um_e_desfaz(tres_modos, modo, nova):
+    from extensoes import skills
+    registro, regras = tres_modos.registro, tres_modos.permissoes.REGRAS
+    nomes = lambda: {f["function"]["name"] for f in registro.FERRAMENTAS}  # noqa: E731
+    antes = nomes(), set(registro.FUNCOES), dict(regras), dict(tres_modos.cliente_mcp.SERVIDORES)
+    with tres_modos.preparar(modo):
+        assert nomes() - antes[0] == ({nova} if nova else set())
+        assert not nova or (nova in registro.FUNCOES and nova in regras)
+        assert ("consultar-orgao" in skills.resumir_skills()) == (modo == "skill")
+        if modo == "skill":
+            programa, codigo = skills.preparar_script("consultar-orgao", "consultar.py", codigo="122391")
+            assert programa.is_file() and codigo == "122391"
+    assert antes == (nomes(), set(registro.FUNCOES), dict(regras), dict(tres_modos.cliente_mcp.SERVIDORES))
+
+
+def test_script_dos_tres_modos_acha_a_funcao():
+    """Um código inválido falha antes de usar a internet, mas depois de importar o siorg.py."""
+    script = RAIZ / "docs/exemplos/tres_modos/skills/consultar-orgao/scripts/consultar.py"
+    fim = subprocess.run([sys.executable, "-I", script, "abc"], capture_output=True, text=True)
+    assert fim.returncode == 1 and fim.stderr.startswith("Erro: ")

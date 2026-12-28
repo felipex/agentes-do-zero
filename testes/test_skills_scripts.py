@@ -68,12 +68,20 @@ def test_sem_autorizacao_nao_roda(pasta, chamar, responder, skill, texto, intera
 @pytest.mark.parametrize("trocas", [
     {"skill": "outra"}, {"skill": "../skills/cafe"}, {"script": "nada.py"}, {"script": "../scripts/moer.py"},
     {"script": "moer.py; ls"}, {"arquivo": ".env"}, {"arquivo": "../fora.txt"}, {"arquivo": "sub/dentro.txt"},
-    {"arquivo": "link_fora"}, {"arquivo": "nada.csv"}, {"arquivo": "."}, {"opcoes": "--tudo"}])
+    {"arquivo": "link_fora"}, {"arquivo": "nada.csv"}, {"arquivo": "."}, {"opcoes": "--tudo"}, {"arquivo": ""}, {"codigo": "123"},
+    *({"arquivo": "", "codigo": c} for c in ("--tudo", "../fora.txt", "ok", "12 3", "1" * 21, "١٢٣", 123))])
 def test_pedido_invalido_falha_antes_de_perguntar(chamar, responder, skill, monkeypatch, trocas):
     responder("s")
     monkeypatch.setattr("builtins.input", lambda _: pytest.fail("não deveria pedir confirmação"))
     monkeypatch.setattr(comandos.subprocess, "Popen", lambda *_, **__: pytest.fail("não deveria rodar"))
     assert rodar(chamar, **trocas).startswith("Erro:")
+
+
+def test_aceita_um_codigo_no_lugar_do_arquivo(chamar, responder, skill, capsys):
+    responder("s")
+    assert "recebi ['122391']" in chamar("executar_script", {"skill": "cafe", "script": "moer.py", "codigo": "122391"})
+    assert "código que ele vai receber: 122391" in capsys.readouterr().out
+    assert json.loads(config.LOG.read_text())["arquivo"].endswith("moer.py")
 
 
 def test_nao_recebe_nenhuma_chave(chamar, responder, skill, monkeypatch):

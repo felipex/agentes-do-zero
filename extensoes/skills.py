@@ -11,6 +11,7 @@ FORA dos bloqueios de seguranca/pasta.py: como um servidor MCP local, ele pode a
 os que você leu. Veja docs/16-skills-com-scripts.md.
 """
 import os
+import re
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -97,25 +98,35 @@ def ler_arquivo_da_skill(skill: str, arquivo: str) -> str:
     return texto
 
 
-def preparar_script(skill: str, script: str, arquivo: str) -> tuple[Path, Path]:
-    """Valida sem rodar. Devolve o script e o arquivo que ele vai receber, que precisa ser um que o agente possa ler."""
-    programa, alvo = escolher(skill, script, achar_scripts), pasta.resolver(arquivo)
-    if not alvo.is_file():
-        raise FileNotFoundError(f"arquivo não encontrado: {arquivo}")
+def preparar_script(skill: str, script: str, arquivo: str = "", codigo: str = "") -> tuple[Path, Path | str]:
+    """Valida sem rodar. Devolve o script e o que ele vai receber: um arquivo que o agente possa ler ou um código."""
+    programa = escolher(skill, script, achar_scripts)
+    if bool(arquivo) == bool(codigo):
+        raise ValueError("informe o arquivo ou o código, um dos dois")
+    if codigo:
+        # Só algarismos: não vira caminho nem opção do programa, e quase não serve para enviar texto para fora.
+        if not isinstance(codigo, str) or not re.fullmatch(r"[0-9]{1,20}", codigo):
+            raise ValueError("o código precisa ter de 1 a 20 algarismos")
+        dado = codigo
+    else:
+        dado = pasta.resolver(arquivo)
+        if not dado.is_file():
+            raise FileNotFoundError(f"arquivo não encontrado: {arquivo}")
     if programa.resolve().parent == pasta.PASTA:  # o agente altera arquivos em PASTA: poderia reescrever o script
         raise PermissionError("os scripts não rodam quando a pasta do agente é a dos próprios scripts")
-    return programa, alvo
+    return programa, dado
 
 
-def mostrar_script(skill: str, script: str, arquivo: str) -> str:
-    programa, alvo = preparar_script(skill, script, arquivo)
-    return (f"script: {programa}\narquivo que ele vai receber: {alvo}\n"
+def mostrar_script(skill: str, script: str, arquivo: str = "", codigo: str = "") -> str:
+    programa, dado = preparar_script(skill, script, arquivo, codigo)
+    return (f"script: {programa}\n{'código' if codigo else 'arquivo'} que ele vai receber: {dado}\n"
             "ATENÇÃO: o script roda fora dos bloqueios do agente e pode abrir outros arquivos seus.")
 
 
-def executar_script(skill: str, script: str, arquivo: str) -> str:
-    programa, alvo = preparar_script(skill, script, arquivo)
+def executar_script(skill: str, script: str, arquivo: str = "", codigo: str = "") -> str:
+    programa, dado = preparar_script(skill, script, arquivo, codigo)
     # Só o básico do ambiente, sem nenhuma chave. Com -I, o Python só importa os módulos instalados: um csv.py ao lado do
     # script não toma o lugar do verdadeiro, e ler o script basta para saber o que roda.
     ambiente = {k: os.environ[k] for k in AMBIENTE if k in os.environ}
-    return rodar(f"executar_script:{skill}/{script}", alvo, [sys.executable, "-I", str(programa), str(alvo)], ambiente)
+    alvo = dado if arquivo else programa  # o que vai para o log
+    return rodar(f"executar_script:{skill}/{script}", alvo, [sys.executable, "-I", str(programa), str(dado)], ambiente)

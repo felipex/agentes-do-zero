@@ -4,14 +4,12 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. A exceção foi a skill `conferir-planilha`, com script próprio, a pedido do usuário. A primeira versão do guia está completa, com 16 capítulos (veja `docs/README.md`). Falta:
+Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. As exceções, a pedido do usuário, foram a skill `conferir-planilha`, com script próprio, e a comparação da mesma tarefa em três modos. A primeira versão do guia está completa, com 17 capítulos (veja `docs/README.md`). Falta:
 
 1. a revisão geral do guia com o usuário;
 2. rever os comentários do código, para que expliquem o porquê e apontem para o capítulo certo.
 
 **Ideia guardada:** um filtro em `listar_municipios` ("começa com", "termina com", "contém"). Na avaliação, os três modelos erraram ao filtrar uma lista de 184 nomes sem essa ajuda.
-
-**Ideia guardada:** a mesma tarefa em três modos, para comparar ferramenta, skill com script e MCP e explicar a diferença a outras pessoas. A tarefa é achar um órgão pelo código, no SIORG. As três versões devem usar a mesma função de consulta, a de `servidores_mcp/siorg.py`, para que só mude o lugar do código. Comparar: arquivos criados, tokens, chamadas, tempo, confirmações e o que acontece quando algo falha. Na apresentação, mostrar primeiro a demonstração e depois a tabela do capítulo 10.
 
 **Fica para outro projeto:** vários agentes trabalhando juntos, busca em documentos por significado (RAG), isolamento em contêiner e publicar o `siorg_mcp` na internet.
 

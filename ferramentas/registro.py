@@ -161,13 +161,14 @@ FERRAMENTAS = [{
     "type": "function",
     "function": {
         "name": "executar_script",
-        "description": "Roda um script de uma skill já carregada sobre um arquivo da pasta e devolve o que ele escreveu. "
+        "description": "Roda um script de uma skill já carregada, com um arquivo da pasta ou um código, e devolve o que ele escreveu. "
                        "Não aceita outros argumentos. O usuário precisa confirmar.",
         "parameters": {
             "type": "object",
             "properties": {"skill": {"type": "string"}, "script": {"type": "string", "description": "Ex.: 'x.py'"},
-                           "arquivo": {"type": "string", "description": "Nome de um arquivo da pasta"}},
-            "required": ["skill", "script", "arquivo"],
+                           "arquivo": {"type": "string", "description": "Nome de um arquivo da pasta"},
+                           "codigo": {"type": "string", "description": "Só algarismos, no lugar do arquivo"}},
+            "required": ["skill", "script"],
         },
     },
 }, {

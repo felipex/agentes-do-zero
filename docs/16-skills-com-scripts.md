@@ -115,6 +115,10 @@ Testei também a skill só com texto, mandando ler com atenção, na planilha de
 
 **O preço de existir.** As duas ferramentas e a descrição da skill somam 274 tokens em toda chamada, mesmo em um "oi".
 
+## O que mudou depois
+
+`executar_script` também aceita um código, só de algarismos, no lugar do arquivo. O motivo está no [capítulo 17](17-tres-modos.md).
+
 ## Exercícios
 
 Os exercícios 1 e 2 não usam a API. O 3 custa bem menos de um centavo de dólar.

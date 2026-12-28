@@ -174,6 +174,8 @@ Eles se combinam. O relatório de municípios usa uma skill para os passos e uma
 
 Uma skill também pode trazer um script, que roda e termina, sem protocolo. É um meio-termo, e, como o MCP local, fica fora dos bloqueios de pasta. É o assunto do [capítulo 16](16-skills-com-scripts.md).
 
+Para ver os três fazendo a mesma consulta, lado a lado, vá ao [capítulo 17](17-tres-modos.md).
+
 ## O que mudou depois
 
 - Servidores **nossos** podem ser marcados com `confiavel=True` e dispensam a confirmação. Hoje, o `exemplo` é um deles. É uma comodidade que só faz sentido porque você escreveu o código, e nunca para os de terceiros.

@@ -26,6 +26,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | [14. Tarefas e hooks](14-tarefas-e-hooks.md) | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
 | [15. Uso diário](15-uso-diario.md) | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
 | [16. Skills com scripts](16-skills-com-scripts.md) | Instruções não bastam em trabalhos longos | `conferir-planilha` e `executar_script` | `etapa-16` |
+| [17. A mesma tarefa em três modos](17-tres-modos.md) | Ferramenta, skill e MCP parecem fazer o mesmo | A mesma consulta nos três, lado a lado | `etapa-17` |
 
 ## Como abrir o agente de cada etapa
 
