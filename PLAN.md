@@ -4,7 +4,7 @@ O que já foi feito e o que vem a seguir. Uma etapa por vez, na ordem da lista. 
 
 ## A fazer
 
-Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo.
+Funcionalidades novas estão em pausa desde 28/12/2026. O trabalho agora é organizar o código e as explicações para facilitar o estudo. O próximo passo é a Parte 2 do guia (capítulos 4 a 8 de `docs/README.md`).
 
 **Ideia guardada:** um filtro em `listar_municipios` ("começa com", "termina com", "contém"). Na avaliação, os três modelos erraram ao filtrar uma lista de 184 nomes sem essa ajuda.
 

@@ -1,4 +1,4 @@
-"""O que acontece se o modelo pedir algo perigoso? Acompanha docs/03-seguranca.md.
+"""O que acontece se o modelo pedir algo perigoso? Acompanha docs/rascunhos/seguranca.md.
 
     uv run docs/exemplos/pedidos_perigosos.py
 

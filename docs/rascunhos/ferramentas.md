@@ -1,10 +1,10 @@
 # 2. Ferramentas
 
-**No código:** [`docs/exemplos/descricoes.py`](exemplos/descricoes.py) (exemplo), [`ferramentas/registro.py`](../ferramentas/registro.py) (a lista e a execução) e [`ferramentas/leitura.py`](../ferramentas/leitura.py) (duas ferramentas simples).
+**No código:** [`docs/exemplos/descricoes.py`](../exemplos/descricoes.py) (exemplo), [`ferramentas/registro.py`](../../ferramentas/registro.py) (a lista e a execução) e [`ferramentas/leitura.py`](../../ferramentas/leitura.py) (duas ferramentas simples).
 
 ## A ideia
 
-No [capítulo 1](01-o-loop.md), o modelo pedia e o programa executava. Falta ver como o modelo sabe o que pode pedir.
+No [capítulo 1](../01-o-loop.md), o modelo pedia e o programa executava. Falta ver como o modelo sabe o que pode pedir.
 
 Uma ferramenta tem dois lados:
 

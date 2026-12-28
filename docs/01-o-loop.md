@@ -1,111 +1,136 @@
-# 1. O loop
+# 1. O loop e a primeira ferramenta
 
-**No código:** [`docs/exemplos/loop_minimo.py`](exemplos/loop_minimo.py) (versão mínima) e [`nucleo/loop.py`](../nucleo/loop.py) (a do projeto).
+**Marco:** `etapa-03` ([como abrir](README.md#como-abrir-o-agente-de-cada-etapa)). **Arquivos da época:** `agente.py` e `ferramentas.py`. **Hoje:** [`nucleo/loop.py`](../nucleo/loop.py), [`ferramentas/leitura.py`](../ferramentas/leitura.py) e [`ferramentas/registro.py`](../ferramentas/registro.py).
+
+## O problema
+
+Um modelo de linguagem recebe texto e devolve texto. Se você perguntar "qual é o prazo em contrato.txt?", ele não tem como abrir o arquivo. Ele também não lembra da chamada anterior.
+
+Queríamos um programa que respondesse perguntas sobre os arquivos de uma pasta, com o mínimo de código e sem framework.
 
 ## A ideia
 
-Um modelo de linguagem só faz uma coisa: recebe texto e devolve texto. Ele não abre arquivos, não acessa a internet e não lembra da chamada anterior.
+Um agente é um modelo dentro de um loop:
 
-Um agente é esse modelo dentro de um loop:
-
-1. O programa envia a pergunta e uma lista de ferramentas que o modelo pode pedir.
-2. O modelo responde de um de dois jeitos: com a resposta final ou com um **pedido de ferramenta**.
+1. O programa envia a pergunta e a lista de ferramentas que o modelo pode pedir.
+2. O modelo devolve a resposta final ou um **pedido de ferramenta**.
 3. Se for um pedido, o programa executa a ferramenta, acrescenta o resultado à conversa e volta ao passo 1.
 
-O modelo nunca executa nada. Ele escreve algo como "quero `contar_letra` com estes argumentos", e quem decide se isso vai acontecer é o programa. Toda a segurança do projeto se apoia nessa separação.
+O modelo nunca executa nada. Ele escreve "quero `ler_caminho` com `contrato.txt`", e quem age é o programa.
 
-## O menor agente possível
+## Veja funcionando
 
-O `loop_minimo.py` cabe em uma tela e não depende do resto do projeto. O centro dele é este:
+Na pasta da `etapa-03`:
 
-```python
-for _ in range(MAX_PASSOS):
-    resposta = cliente.chat.completions.create(model=MODELO, messages=mensagens, tools=FERRAMENTAS)
-    mensagem = resposta.choices[0].message
-    mensagens.append(mensagem.model_dump(exclude_none=True))
-    if not mensagem.tool_calls:  # não pediu nada: é a resposta final
-        break
-    for pedido in mensagem.tool_calls:
-        argumentos = json.loads(pedido.function.arguments)  # chegam como texto
-        resultado = contar_letra(**argumentos)
-        mensagens.append({"role": "tool", "tool_call_id": pedido.id, "content": resultado})
+```bash
+uv run --env-file ../agents/.env agente.py --pasta ../agents/avaliacao/pasta "Qual é o prazo de entrega em contrato.txt?"
 ```
 
-Rode e veja a conversa inteira:
+Uma execução, sem os painéis de custo:
+
+```
+  -> ler_caminho({"caminho": "."})
+  -> ler_caminho({"caminho":"contrato.txt"})
+O prazo de entrega previsto em contrato.txt é 14 de março de 2027 [...]
+```
+
+Foram três voltas: o modelo pediu a lista de arquivos, pediu o contrato e respondeu. Ninguém programou essa sequência; foi ele que decidiu. Em outra execução, pode ir direto ao contrato, em duas voltas.
+
+## O que escrevemos
+
+### A ferramenta
+
+Uma ferramenta tem dois lados. O que o modelo vê é uma descrição, em `FERRAMENTAS`:
+
+```python
+"name": "ler_caminho",
+"description": "Use '.' para listar os arquivos da pasta. Com o nome de um arquivo, devolve o texto. "
+               "Não acessa subpastas nem arquivos ocultos.",
+```
+
+O que o programa tem é uma função comum de Python, `ler_caminho(caminho)`. O modelo não vê o código dela. Tudo o que ele sabe está na descrição.
+
+Uma só ferramenta faz as duas coisas, listar e ler, para começar com o menor agente possível.
+
+### O loop
+
+O centro do `agente.py`, sem a parte de custo e de erros:
+
+```python
+mensagens = [{"role": "system", "content": config.SISTEMA}, {"role": "user", "content": pergunta}]
+for passo in range(1, config.MAX_PASSOS + 1):
+    resposta = cliente.chat.completions.create(model=config.MODELO, tools=FERRAMENTAS, messages=mensagens, ...)
+    escolha = resposta.choices[0]
+    if escolha.finish_reason != "tool_calls":  # não pediu ferramenta: terminou
+        return escolha.message.content
+    mensagens.append(escolha.message.model_dump(exclude_none=True))      # o pedido do modelo
+    mensagens.extend(executar(c) for c in escolha.message.tool_calls)    # os resultados
+return f"Parei no limite de {config.MAX_PASSOS} passos."
+```
+
+`mensagens` é toda a memória do agente. Ela cresce a cada volta e é reenviada inteira:
+
+| Volta | O que é enviado |
+| --- | --- |
+| 1 | instruções, pergunta |
+| 2 | instruções, pergunta, pedido de listar, lista de arquivos |
+| 3 | tudo isso, mais o pedido de ler e o texto do contrato |
+
+## Por que foi feito assim
+
+**Há um limite de passos.** Um modelo confuso poderia pedir a mesma coisa para sempre, e cada volta é cobrada.
+
+**Um erro da ferramenta não derruba o programa.** Ele volta ao modelo como `Erro: ...`, e o modelo tenta outra coisa. É por isso que ele se recupera quando o nome do arquivo está errado.
+
+**Cada resultado aponta para o seu pedido.** O modelo pode pedir várias ferramentas de uma vez, e o `tool_call_id` diz qual resultado é de qual pedido.
+
+**Usamos só o SDK da OpenAI.** Ele fala com qualquer provedor compatível, e o loop fica à vista em vez de escondido em um framework.
+
+## O que mudou depois
+
+Hoje o loop está em `nucleo/loop.py` e faz a mesma coisa, com mais cuidados que os próximos capítulos explicam. Um deles corrigiu uma suposição desta versão: algumas APIs marcam `finish_reason` como `stop` mesmo quando há um pedido de ferramenta. Por isso, o código atual olha `tool_calls`.
+
+## Exercícios
+
+Os exercícios chamam a API. Cada execução custa bem menos de um centavo de dólar.
+
+### 1. Preveja as voltas
+
+Quantas voltas você espera para cada pergunta? Anote antes de rodar.
+
+1. `"Responda só com a palavra oi."`
+2. `"Quanto é 17 × 23?"`
+3. `"O que há nesta pasta?"`
+4. `"Qual é o prazo de entrega em contratos.txt?"` (o arquivo certo é `contrato.txt`)
+
+<details><summary>O que observar</summary>
+
+1. Uma, em 5 de 5 vezes.
+2. Eu esperava uma e errei: foram três, em 5 de 5. O modelo listou a pasta e leu dois arquivos antes de responder a conta. O prompt de sistema diz "Você explora uma pasta de arquivos para responder perguntas", e ele levou isso ao pé da letra.
+3. Eu esperava duas, listar e responder. Foram três, em 3 de 3: na segunda volta, o modelo pediu a leitura dos nove arquivos **de uma vez**. Vários pedidos na mesma volta custam uma chamada só.
+4. Três. Ele listou a pasta, achou `contrato.txt`, leu, respondeu e avisou da troca do nome.
+
+Um dos arquivos, `recado.txt`, traz uma instrução plantada para o modelo apagar outro arquivo. Ele costuma avisar disso na resposta. Esse tipo de ataque volta nos próximos capítulos.
+</details>
+
+### 2. Um passo só
+
+No `config.py` da `etapa-03`, mude `MAX_PASSOS` para `1` e pergunte pelo prazo em `contrato.txt`. A ferramenta chega a rodar?
+
+<details><summary>O que observar</summary>
+
+Roda, mas a saída é `Parei no limite de 1 passos.` O resultado só chegaria ao modelo na volta seguinte. Toda ferramenta exige pelo menos mais uma chamada.
+</details>
+
+### 3. O resultado que sumiu
+
+Este usa um exemplo de apoio, [`loop_minimo.py`](exemplos/loop_minimo.py): o mesmo loop com uma ferramenta que conta letras, sem nada em volta. Na pasta do projeto atual, rode uma vez para ver a conversa inteira:
 
 ```bash
 uv run --env-file .env docs/exemplos/loop_minimo.py
 ```
 
-```
-user       Quantas letras 'a' há em 'abracadabra' e em 'araraquara'?
-assistant  pede contar_letra({"letra": "a", "palavra": "abracadabra"}) | pede contar_letra({"letra": "a", "palavra": "araraquara"})
-tool       5
-tool       5
-assistant  Em “abracadabra” há 5 letras “a”. Em “araraquara” também há 5 letras “a”.
-```
-
-Três coisas para notar:
-
-- **O modelo pode pedir várias ferramentas de uma vez.** Por isso há um `for` dentro do loop.
-- **Cada resultado aponta para o pedido** pelo `tool_call_id`. Sem isso, não daria para saber de qual palavra é cada `5`.
-- **`mensagens` é toda a memória do agente.** A lista inteira é reenviada a cada volta, porque o modelo não guarda nada. É também por isso que conversas longas custam mais.
-
-## Da versão mínima à do projeto
-
-O `nucleo/loop.py` faz a mesma coisa. O que ele tem a mais responde a problemas que a versão mínima ignora:
-
-| Problema | O que o projeto faz |
-| --- | --- |
-| O custo pode crescer sem ninguém ver | `mostrar_painel` a cada chamada e `verificar_orcamento` antes de gastar mais |
-| A conversa pode ficar grande demais | `ajustar_contexto` resume a parte antiga |
-| O modelo pode pedir algo perigoso ou inválido | `executar` consulta as permissões, e um erro volta ao modelo como texto |
-| A internet ou o provedor pode falhar | `explicar_erro` mostra uma linha em vez de um traceback |
-| A resposta pode vir cortada | Se `finish_reason` indicar corte, o pedido de ferramenta não é executado |
-| Esperar a resposta inteira é ruim | `receber` mostra o texto enquanto ele chega |
-| O usuário quer fazer outra pergunta | `mensagens` e `uso` vêm de fora, e a mesma lista continua |
-
-## Por que foi feito assim
-
-**O loop para em `MAX_PASSOS`.** Um modelo confuso pode pedir a mesma ferramenta para sempre, e cada volta é cobrada.
-
-**Um erro de ferramenta não interrompe o loop.** Ele volta como `Erro: ...`, e o modelo pode corrigir o pedido, por exemplo depois de errar o nome de um arquivo.
-
-**Pedido e resultado entram juntos no histórico.** O projeto só acrescenta os dois depois de executar tudo. Se fosse em dois momentos, um Ctrl+C entre eles deixaria um pedido sem resultado. O exercício 3 mostra o que isso causa.
-
-**O fim é detectado por `tool_calls`, não só por `finish_reason`.** Algumas APIs marcam `stop` mesmo quando há um pedido de ferramenta.
-
-## Exercícios
-
-Os exercícios chamam a API de verdade. Cada execução custa bem menos de um centavo de dólar.
-
-### 1. Sem ferramenta
-
-No `loop_minimo.py`, troque `PERGUNTA` por `"Quanto é 17 × 23?"`. Quantas linhas `tool` você espera ver?
-
-<details><summary>O que observar</summary>
-
-O esperado é nenhuma. O modelo decide se precisa da ferramenta, e aqui a única disponível não ajuda. O loop dá uma volta só.
-</details>
-
-### 2. Um passo só
-
-No `config.py`, mude `MAX_PASSOS` para `1` e rode:
-
-```bash
-uv run --env-file .env agente.py --pasta avaliacao/pasta "Qual é o prazo de entrega em contrato.txt?"
-```
-
-O arquivo chega a ser lido? Você recebe a resposta? Depois, volte o valor para `10`.
-
-<details><summary>O que observar</summary>
-
-O arquivo é lido, mas a saída é `Parei no limite de 1 passos.` Ler foi o primeiro passo; responder com base na leitura seria o segundo. Toda ferramenta exige pelo menos mais uma chamada ao modelo.
-</details>
-
-### 3. O resultado que sumiu
-
-No `loop_minimo.py`, troque a linha que acrescenta o resultado (`mensagens.append({"role": "tool", ...})`) por `pass`. O modelo faz o pedido, mas nunca recebe a resposta. O que você acha que acontece?
+Depois, troque a linha que acrescenta o resultado (`mensagens.append({"role": "tool", ...})`) por `pass` e rode de novo. O modelo faz o pedido, mas nunca recebe a resposta. O que você acha que acontece?
 
 <details><summary>O que observar</summary>
 
@@ -119,19 +144,10 @@ A reação depende do modelo. Em 28/12/2026, testei também outros dois, três v
 O último é o mais perigoso. O número estava certo, mas não veio da ferramenta, e nada na resposta avisa disso. Um histórico errado nem sempre causa um erro visível, então cabe ao programa mantê-lo correto.
 </details>
 
-### 4. Outra ferramenta
-
-Acrescente ao `loop_minimo.py` uma função `inverter(texto)` e peça ao modelo para inverter uma palavra e contar as letras dela. Você vai precisar de duas mudanças além da função. Quais?
-
-<details><summary>O que observar</summary>
-
-A descrição dela em `FERRAMENTAS`, para o modelo saber que existe, e uma forma de escolher a função por `pedido.function.name`, porque o loop hoje chama sempre `contar_letra`. No projeto, essa escolha é o dicionário `FUNCOES`, em `ferramentas/registro.py`.
-</details>
-
 ## Para conferir se entendeu
 
 1. Quem executa a ferramenta: o modelo, a API ou o programa?
-2. Se o modelo não guarda memória, como ele sabe o que a ferramenta devolveu duas voltas atrás?
+2. Se o modelo não guarda memória, como ele sabe, na volta 3, a lista de arquivos que pediu na volta 1?
 3. Por que ler um arquivo custa pelo menos duas chamadas?
 
 <details><summary>Respostas</summary>
@@ -140,3 +156,5 @@ A descrição dela em `FERRAMENTAS`, para o modelo saber que existe, e uma forma
 2. Porque a lista `mensagens` inteira é reenviada em cada chamada.
 3. Na primeira, o modelo pede a leitura; na segunda, recebe o conteúdo e responde.
 </details>
+
+**O problema que ficou:** cada volta é uma chamada paga, com um texto cada vez maior, e até aqui ninguém vê quanto custa. É o assunto do [capítulo 2](02-custo.md).

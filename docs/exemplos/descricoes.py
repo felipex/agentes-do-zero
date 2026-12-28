@@ -1,4 +1,4 @@
-"""O que o modelo sabe de uma ferramenta é só o que você escreve. Acompanha docs/02-ferramentas.md.
+"""O que o modelo sabe de uma ferramenta é só o que você escreve. Acompanha docs/rascunhos/ferramentas.md.
 
     uv run --env-file .env docs/exemplos/descricoes.py
 

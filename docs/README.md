@@ -1,0 +1,60 @@
+# Guia de estudo
+
+O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a anterior deixou um problema, e cada capítulo conta qual era o problema, o que mudou no código, por que foi feito assim e o que experimentar.
+
+## Os capítulos
+
+| Capítulo | O problema | O que fizemos | Marco |
+| --- | --- | --- | --- |
+| **Parte 1: o primeiro agente** | | | |
+| [1. O loop e a primeira ferramenta](01-o-loop.md) | O modelo só escreve texto | Loop e `ler_caminho` | `etapa-03` |
+| [2. Custo](02-custo.md) | Cada volta gasta, e ninguém via | Painel e limite de gasto | `etapa-03` |
+| [3. Primeiros guardrails](03-primeiros-guardrails.md) | Ele poderia ler o `.env` | Pasta restrita e permissões | `etapa-03` |
+| **Parte 2: um agente útil** | | | |
+| 4. Mais ferramentas | Achar algo exigia ler tudo | `buscar_texto` | `etapa-04` |
+| 5. Conversa | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
+| 6. Criar e editar | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
+| 7. Internet | Faltavam dados de fora | IBGE e CSV | `etapa-07` |
+| 8. Apagar e rodar comandos | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
+| **Parte 3: ensinar sem mudar o código** | | | |
+| 9. Rules e skills | Repetir instruções toda vez | `AGENTS.md` e `skills/` | `etapa-09` |
+| 10. Cliente MCP | Usar ferramentas dos outros | Exemplo e git | `etapa-10` |
+| 11. Servidor MCP | Oferecer as nossas | `siorg_mcp`, local e web | `etapa-11` |
+| **Parte 4: trabalhos maiores** | | | |
+| 12. Avaliação | Não sabíamos se ele respondia bem | `avaliar.py` | `etapa-12` |
+| 13. Resumo e memória | Conversas longas, e fatos perdidos entre elas | Resumo e lembranças | `etapa-13` |
+| 14. Tarefas e hooks | Pedidos longos e regras que não podem falhar | `planejar` e `hooks.py` | `etapa-14` |
+| 15. Uso diário | Esperar a resposta e perder a conversa | Streaming e conversas salvas | `etapa-15` |
+
+Os capítulos sem link ainda não foram escritos. A pasta [`rascunhos/`](rascunhos/) guarda três textos da versão anterior do guia, organizados por assunto, que serão divididos entre eles.
+
+## Como abrir o agente de cada etapa
+
+Cada marco é uma *tag* do git: o projeto inteiro como estava ao fim daquela etapa. Os capítulos 1 a 3 dividem o mesmo, porque o primeiro commit já trazia os três assuntos.
+
+Para ter uma etapa em uma pasta separada, sem mexer no projeto atual, rode na pasta do projeto:
+
+```bash
+git worktree add ../agentes-etapa-03 etapa-03
+cd ../agentes-etapa-03
+```
+
+Lá você pode alterar e quebrar à vontade. Para usar a mesma chave da API, aponte para o `.env` do projeto. Os comandos do guia supõem que a pasta do projeto se chama `agents`:
+
+```bash
+uv run --env-file ../agents/.env agente.py --pasta ../agents/avaliacao/pasta "O que há nesta pasta?"
+```
+
+Para ver só o que mudou de uma etapa para outra:
+
+```bash
+git diff etapa-03 etapa-04 -- '*.py' ':!testes'
+```
+
+Ao terminar, volte à pasta do projeto e remova a cópia. O `--force` descarta o que você mudou nela:
+
+```bash
+git worktree remove --force ../agentes-etapa-03
+```
+
+Os nomes de arquivos mudaram com o tempo. Cada capítulo diz onde o mesmo código está hoje.

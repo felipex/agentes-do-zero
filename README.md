@@ -13,14 +13,13 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Guia de estudo
 
-Capítulos curtos, para ler nesta ordem. Cada um traz a ideia, o caminho no código, o porquê das escolhas e exercícios.
+Capítulos curtos, na ordem em que o agente foi construído. Cada um conta o problema que apareceu, o que mudou no código, o porquê das escolhas e traz exercícios. As tags `etapa-NN` do git guardam o agente como ele era em cada etapa.
 
-1. [O loop](docs/01-o-loop.md)
-2. [Ferramentas](docs/02-ferramentas.md)
-3. [Segurança](docs/03-seguranca.md)
-4. [Contexto e custo](docs/04-contexto-e-custo.md)
+Comece pelo [índice do guia](docs/README.md). A Parte 1, o primeiro agente, está pronta:
 
-Os próximos: streaming; instruções, skills e memória; MCP; avaliação.
+1. [O loop e a primeira ferramenta](docs/01-o-loop.md)
+2. [Custo](docs/02-custo.md)
+3. [Primeiros guardrails](docs/03-primeiros-guardrails.md)
 
 ## Estado atual
 

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 RAIZ = Path(__file__).parent.parent
-CAPITULOS = sorted((RAIZ / "docs").glob("*.md"))
+CAPITULOS = sorted((RAIZ / "docs").rglob("*.md"))
 
 
 @pytest.fixture

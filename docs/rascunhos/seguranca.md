@@ -1,10 +1,10 @@
 # 3. Segurança
 
-**No código:** [`seguranca/pasta.py`](../seguranca/pasta.py) (o que o agente enxerga), [`seguranca/permissoes.py`](../seguranca/permissoes.py) (o que pode rodar), [`seguranca/hooks.py`](../seguranca/hooks.py) (o que roda sempre) e [`docs/exemplos/pedidos_perigosos.py`](exemplos/pedidos_perigosos.py) (demonstração).
+**No código:** [`seguranca/pasta.py`](../../seguranca/pasta.py) (o que o agente enxerga), [`seguranca/permissoes.py`](../../seguranca/permissoes.py) (o que pode rodar), [`seguranca/hooks.py`](../../seguranca/hooks.py) (o que roda sempre) e [`docs/exemplos/pedidos_perigosos.py`](../exemplos/pedidos_perigosos.py) (demonstração).
 
 ## A ideia
 
-No [capítulo 2](02-ferramentas.md), vimos que o modelo acredita no que uma ferramenta devolve. Agora imagine que o texto devolvido contenha uma ordem.
+No [capítulo 2](ferramentas.md), vimos que o modelo acredita no que uma ferramenta devolve. Agora imagine que o texto devolvido contenha uma ordem.
 
 Para o modelo, tudo é texto na mesma conversa: as suas instruções, a sua pergunta e o conteúdo dos arquivos. Ele tenta distinguir o que é ordem do que é só informação, e costuma acertar, mas não há garantia. Colocar uma ordem dentro de um conteúdo que o modelo vai ler se chama **injeção de prompt**.
 

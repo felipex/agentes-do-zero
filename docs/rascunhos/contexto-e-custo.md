@@ -1,10 +1,10 @@
 # 4. Contexto e custo
 
-**No código:** [`docs/exemplos/historico.py`](exemplos/historico.py) (exemplo), [`nucleo/uso.py`](../nucleo/uso.py) (o medidor e o limite de gasto) e [`nucleo/contexto.py`](../nucleo/contexto.py) (o resumo).
+**No código:** [`docs/exemplos/historico.py`](../exemplos/historico.py) (exemplo), [`nucleo/uso.py`](../../nucleo/uso.py) (o medidor e o limite de gasto) e [`nucleo/contexto.py`](../../nucleo/contexto.py) (o resumo).
 
 ## A ideia
 
-No [capítulo 1](01-o-loop.md), vimos que o modelo não guarda nada: a cada chamada, o programa reenvia a conversa inteira. Três palavras ajudam a pensar nisso:
+No [capítulo 1](../01-o-loop.md), vimos que o modelo não guarda nada: a cada chamada, o programa reenvia a conversa inteira. Três palavras ajudam a pensar nisso:
 
 - **Token:** o pedaço de texto que o modelo lê e escreve, em geral um pouco menor que uma palavra. A cobrança é por token, e os de saída custam mais que os de entrada.
 - **Contexto:** tudo o que é enviado em uma chamada: instruções, descrições das ferramentas, perguntas, respostas e resultados.
