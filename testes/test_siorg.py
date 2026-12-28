@@ -1,3 +1,4 @@
+import io
 import json
 import subprocess
 import sys
@@ -8,7 +9,12 @@ import cliente_mcp
 import ferramentas
 
 SIORG = cliente_mcp.SERVIDORES["siorg_mcp"]
-CONSULTAR = "mcp__siorg_mcp__consultar_codigo"
+CONSULTAR = "mcp__siorg_mcp__consultar_unidade"
+sys.path.append(str(cliente_mcp.RAIZ / "servidores_mcp"))
+import siorg as logica  # noqa: E402
+import siorg_mcp  # noqa: E402
+
+# O bloqueio de internet do conftest não vale para o servidor iniciado como programa: nele, só use códigos inválidos.
 META = {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28"}}
 
 
@@ -33,8 +39,60 @@ def siorg(monkeypatch, pasta, responder):
     ferramentas.desconectar_mcp()
 
 
-def test_o_agente_consulta_um_codigo(siorg, chamar):
-    assert chamar(CONSULTAR, {"codigo": "123"}) == "Resposta provisória para o código 123"
+@pytest.fixture
+def api(monkeypatch):
+    """Troca a API do SIORG por uma resposta pronta e devolve os endereços consultados."""
+    def _api(resposta):
+        def abrir(url, timeout):
+            enderecos.append(url)
+            if isinstance(resposta, Exception):
+                raise resposta
+            return io.BytesIO(resposta if isinstance(resposta, bytes) else json.dumps(resposta).encode())
+        enderecos = []
+        monkeypatch.setattr(logica, "urlopen", abrir)
+        return enderecos
+    return _api
+
+
+def unidade(sigla, nome):
+    return {"servico": {"codigoErro": 0, "mensagem": "ok"}, "unidade": {"sigla": sigla, "nome": nome}}
+
+
+@pytest.mark.parametrize("sigla, nome, esperado", [
+    ("UFCA", "Universidade Federal do Cariri", "UFCA - Universidade Federal do Cariri"),
+    ("Ba Ap", "Base de Apoio ", "Ba Ap - Base de Apoio"),
+    (None, "Sem Sigla", "Sem Sigla"),
+])
+def test_devolve_sigla_e_nome(api, sigla, nome, esperado):
+    enderecos = api(unidade(sigla, nome))
+    resposta = json.loads(siorg_mcp.responder(json.dumps(
+        pedido("tools/call", name="consultar_unidade", arguments={"codigo": "122391"}))))
+    assert resposta["result"]["content"][0]["text"] == esperado and not resposta["result"]["isError"]
+    assert enderecos == ["https://estruturaorganizacional.dados.gov.br/doc/unidade-organizacional/122391"]
+
+
+def test_unidade_que_nao_existe(api):
+    api({"servico": {"codigoErro": 102, "mensagem": "Unidade não encontrada."}, "unidade": None})
+    with pytest.raises(ValueError, match="99: Unidade não encontrada"):
+        logica.consultar_unidade("99")
+
+
+@pytest.mark.parametrize("ruim", [
+    TimeoutError("detalhe interno"), b"<html>", b"[]", {}, {"servico": {"codigoErro": 0}, "unidade": None},
+])
+def test_falha_da_api_vira_erro_sem_detalhes(api, ruim):
+    api(ruim)
+    resposta = json.loads(siorg_mcp.responder(json.dumps(
+        pedido("tools/call", name="consultar_unidade", arguments={"codigo": "122391"}))))
+    assert resposta["result"]["isError"]
+    assert resposta["result"]["content"][0]["text"] == "a API do SIORG não respondeu como esperado"
+
+
+def test_codigo_invalido_nao_chega_a_api(api):
+    enderecos = api(unidade("X", "Y"))
+    with pytest.raises(ValueError):
+        logica.consultar_unidade("../outra")
+    assert enderecos == []
 
 
 @pytest.mark.parametrize("argumentos", [
@@ -52,11 +110,11 @@ def test_pedido_ruim_recebe_erro_e_nao_derruba_o_servidor():
         ({"id": 1, "method": "tools/list", "params": {"_meta": 1}}, -32602),
         ({"id": 1, "method": "initialize"}, -32022), (pedido("outro"), -32601),
         (pedido("tools/call", name="outra"), -32602),
-        (pedido("tools/call", name="consultar_codigo", arguments=[]), -32602),
+        (pedido("tools/call", name="consultar_unidade", arguments=[]), -32602),
     ]
     *erros, ultima = enviar(*(p for p, _ in ruins), pedido("tools/list"))
     assert [r["error"]["code"] for r in erros] == [codigo for _, codigo in ruins]
-    assert ultima["id"] == 7 and ultima["result"]["tools"][0]["name"] == "consultar_codigo"
+    assert ultima["id"] == 7 and ultima["result"]["tools"][0]["name"] == "consultar_unidade"
 
 
 def test_notificacao_nao_tem_resposta():

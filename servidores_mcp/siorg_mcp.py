@@ -7,18 +7,18 @@ Protocolo: https://modelcontextprotocol.io/specification/2026-07-28
 import json
 import sys
 
-from siorg import consultar_codigo
+from siorg import consultar_unidade
 
 VERSAO = "2026-07-28"
 IDENTIDADE = {"io.modelcontextprotocol/serverInfo": {"name": "siorg_mcp", "version": "0.1.0"}}
 
 # O que o modelo lê para decidir quando e como usar a ferramenta.
 FERRAMENTA = {
-    "name": "consultar_codigo",
-    "description": "Recebe um código do SIORG e devolve o texto correspondente",
+    "name": "consultar_unidade",
+    "description": "Devolve a sigla e o nome de uma unidade do governo federal, a partir do código dela no SIORG",
     "inputSchema": {
         "type": "object",
-        "properties": {"codigo": {"type": "string", "description": "Só algarismos, por exemplo: 123"}},
+        "properties": {"codigo": {"type": "string", "description": "Só algarismos, por exemplo: 122391"}},
         "required": ["codigo"],
         "additionalProperties": False,
     },
@@ -54,8 +54,8 @@ def executar(metodo: str, parametros: dict) -> dict:
         if parametros.get("name") != FERRAMENTA["name"]:
             raise ErroDoProtocolo(-32602, "Ferramenta desconhecida")
         try:
-            texto, falhou = consultar_codigo(objeto(parametros.get("arguments", {})).get("codigo")), False
-        except ValueError as erro:  # erro da ferramenta, não do protocolo: o modelo lê e pode corrigir o pedido
+            texto, falhou = consultar_unidade(objeto(parametros.get("arguments", {})).get("codigo")), False
+        except (ValueError, RuntimeError) as erro:  # erro da ferramenta, não do protocolo: o modelo lê e pode corrigir
             texto, falhou = str(erro), True
         return {"content": [{"type": "text", "text": texto}], "isError": falhou}
     raise ErroDoProtocolo(-32601, "Método desconhecido")
