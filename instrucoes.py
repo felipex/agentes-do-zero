@@ -1,8 +1,9 @@
-"""O prompt de sistema: o texto do config, as skills disponíveis e as rules.
+"""O prompt de sistema: o texto do config, as skills disponíveis, as lembranças e as rules.
 
 Rules são instruções do projeto, lidas do AGENTS.md da pasta. O arquivo é texto de fora: influencia o modelo, mas não muda permissões, que ficam no código.
 """
 import config
+from memoria import resumir_lembrancas
 from pasta import resolver
 from skills import resumir_skills
 
@@ -10,7 +11,7 @@ ARQUIVO = "AGENTS.md"
 
 
 def montar_sistema() -> str:
-    return config.SISTEMA + resumir_skills() + ler_instrucoes()
+    return config.SISTEMA + resumir_skills() + resumir_lembrancas() + ler_instrucoes()
 
 
 def ler_instrucoes() -> str:

@@ -14,6 +14,7 @@ SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só cr
 
 PASTA_SKILLS = Path(__file__).parent / "skills"
 LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar
+MEMORIA = Path(__file__).parent / ".memoria.md"  # oculto pelo mesmo motivo; você pode editar
 
 MAX_PASSOS = 10  # por pergunta
 MAX_TENTATIVAS = 5  # novas tentativas em erros temporários da API (429, 5xx, conexão), com espera crescente
@@ -23,6 +24,8 @@ MAX_CARACTERES_RECENTES = 40_000  # do fim da conversa, que fica inteiro; cerca 
 MIN_CARACTERES_RESUMO = 4_000  # da parte antiga; menos que isso não compensa resumir
 MAX_CARACTERES_RESULTADO_RESUMO = 2_000  # de cada resultado de ferramenta enviado para o resumo
 MAX_CARACTERES_INSTRUCOES = 8_000  # do AGENTS.md, reenviado e cobrado em toda chamada
+MAX_CARACTERES_LEMBRANCA = 300  # de cada uma
+MAX_CARACTERES_MEMORIA = 4_000  # de todas; reenviadas e cobradas em toda chamada
 MAX_CARACTERES_ARQUIVO = 20_000
 MAX_RESULTADOS_BUSCA = 50  # linhas encontradas
 MAX_CARACTERES_LINHA = 200  # por linha encontrada

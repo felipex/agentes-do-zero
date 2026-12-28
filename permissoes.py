@@ -19,6 +19,9 @@ REGRAS = {
     "restaurar_arquivo": Regra.CONFIRMAR,
     "executar_comando": Regra.CONFIRMAR,  # a lista de comandos fica em comandos.py
     "salvar_municipios_csv": Regra.CONFIRMAR,
+    "guardar_lembranca": Regra.CONFIRMAR,  # vale para todas as conversas seguintes
+    "esquecer_lembranca": Regra.CONFIRMAR,
+    "listar_lembrancas": Regra.PERMITIR,
     "carregar_skill": Regra.PERMITIR,  # só lê a pasta skills/ do projeto
     "listar_municipios": Regra.PERMITIR,  # só envia a sigla da UF, sempre para o mesmo endereço público
 }

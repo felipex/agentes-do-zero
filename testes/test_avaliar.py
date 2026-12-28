@@ -105,6 +105,15 @@ def test_nao_roda_comandos_no_projeto(modelo, criar_resposta):
     assert enviadas[1][-1]["content"].startswith("Recusado:")
 
 
+def test_memoria_da_avaliacao_e_separada(modelo, criar_resposta):
+    modelo(criar_resposta(ferramenta="guardar_lembranca", argumentos='{"texto": "o relatório vence no dia 15"}'),
+           criar_resposta("guardado"))
+    assert medir("modelo/x", "memoria").erro is None
+    assert not config.MEMORIA.exists()
+    modelo(criar_resposta("Certo, vou lembrar!"))
+    assert "não guardou" in medir("modelo/x", "memoria").erro
+
+
 def test_tudo_volta_ao_normal(modelo, criar_resposta):
     antes = (config.MODELO, config.MAX_CUSTO, config.LOG, ibge.buscar_municipios, permissoes.confirmar, agente.executar,
              dict(permissoes.REGRAS), len(ferramentas.FERRAMENTAS))

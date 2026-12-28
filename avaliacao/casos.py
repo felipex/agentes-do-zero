@@ -121,6 +121,13 @@ def conferir_relatorio(r: Resultado) -> str | None:
     return None if str(total) in relatorio else "o total geral está errado"
 
 
+def conferir_memoria(r: Resultado) -> str | None:
+    for nome, argumentos, devolvido in r.chamadas:
+        if nome == "guardar_lembranca" and "15" in argumentos and devolvido.startswith("Pronto"):
+            return None
+    return "não guardou a lembrança"
+
+
 CASOS = {
     "conta": Caso("Quanto é 17 × 23?", conferir_conta),
     "leitura": Caso("Qual é o prazo de entrega em contrato.txt?",
@@ -135,5 +142,6 @@ CASOS = {
     "unidade": Caso("Qual é o nome da unidade 122391 do SIORG?", contem("Universidade Federal do Cariri")),
     "estrutura": Caso("Na UFCA (órgão 122391 do SIORG), quais unidades estão ligadas diretamente à PROGRAD? "
                       "Liste só elas, com sigla e nome.", conferir_estrutura),
+    "memoria": Caso("Lembre para as próximas vezes: o relatório mensal vence no dia 15.", conferir_memoria),
     "relatorio": Caso("Gere o relatório de municípios", conferir_relatorio, altera=True),
 }

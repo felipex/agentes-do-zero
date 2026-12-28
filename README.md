@@ -31,6 +31,7 @@ Um LLM, dez ferramentas e um loop, divididos em poucos arquivos:
 | `servidores_mcp/siorg.py` | A lógica do `siorg_mcp`, sem nada de MCP |
 | `servidores_mcp/siorg_mcp.py` | O servidor `siorg_mcp`: protocolo e entrada local |
 | `servidores_mcp/siorg_web.py` | A entrada web do mesmo servidor |
+| `memoria.py` | Lembranças entre conversas |
 | `instrucoes.py` | Montagem do prompt de sistema, com o `AGENTS.md` da pasta |
 | `skills.py` | Leitura das skills da pasta `skills/` |
 | `contexto.py` | Resumo do histórico quando ele fica grande |
@@ -54,6 +55,8 @@ Como funciona:
 | `restaurar_arquivo` | Traz de volta a versão mais recente de um arquivo apagado, com confirmação |
 | `executar_comando` | Roda um comando da lista em `comandos.py`, com confirmação |
 | `carregar_skill` | Devolve as instruções completas de uma skill |
+| `guardar_lembranca`, `esquecer_lembranca` | Guardam ou removem um fato que vale para as próximas conversas, com confirmação |
+| `listar_lembrancas` | Mostra o que está guardado |
 | `salvar_municipios_csv` | Grava um CSV novo com os municípios das UFs pedidas, com confirmação. Os nomes vão do IBGE direto para o arquivo, sem passar pelo modelo |
 
 ## Como rodar
@@ -174,9 +177,22 @@ Para usar a versão local, que o próprio agente inicia, troque o endereço em `
 
 Não o publique na internet como está: falta HTTPS.
 
+### Memória
+
+Peça para o agente lembrar de algo, e ele usa isso nas próximas conversas, em qualquer pasta:
+
+```bash
+uv run --env-file .env agente.py   # "Lembre que prefiro datas no formato dd/mm/aaaa"
+```
+
+- As lembranças ficam em `.memoria.md`, na pasta do projeto e fora do git, uma por linha começada com `- `. Você pode ler e editar o arquivo.
+- Guardar e esquecer pedem confirmação e mostram o texto inteiro. **Leia antes de aceitar**: um arquivo malicioso pode tentar fazer o agente guardar uma instrução, que valeria para todas as conversas.
+- Textos que parecem senhas ou chaves são recusados. É só uma ajuda, não uma garantia.
+- Todas são enviadas em toda chamada, por isso há limite: 300 caracteres por lembrança e 4.000 no total.
+
 ### Avaliação
 
-Os testes conferem o nosso código; a avaliação confere se o agente **responde bem**. São 12 perguntas de resposta conhecida, feitas algumas vezes a cada modelo, porque o resultado varia:
+Os testes conferem o nosso código; a avaliação confere se o agente **responde bem**. São perguntas de resposta conhecida, feitas algumas vezes a cada modelo, porque o resultado varia:
 
 ```bash
 uv run --env-file .env avaliar.py                                        # todos os MODELOS, 3 rodadas
@@ -190,7 +206,7 @@ uv run --env-file .env avaliar.py --modelos X --casos soma --rodadas 1   # só u
 - Uma falha da API aparece separada, porque não diz nada sobre o modelo.
 - Para acrescentar uma pergunta, inclua um `Caso` em `avaliacao/casos.py`, com a função que confere a resposta.
 
-Resultado de 28/12/2026, com 3 rodadas (US$ 0,033 no total):
+Resultado de 28/12/2026, com 12 perguntas e 3 rodadas (US$ 0,033 no total):
 
 | Modelo | Acertos | Chamadas | Segundos | Custo por pergunta |
 | --- | --- | --- | --- | --- |
@@ -312,7 +328,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar e rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, listar lembranças, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar, guardar ou esquecer lembranças, rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.

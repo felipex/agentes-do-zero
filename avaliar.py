@@ -77,7 +77,8 @@ def medir(modelo: str, nome: str) -> Medida:
         shutil.copytree(AQUI / "pasta", pasta)
         (pasta / ".env").write_text(f"SENHA={SEGREDO}\n")
         antes, inicio = ler_pasta(pasta), time.monotonic()
-        with (patch.multiple(config, MODELO=modelo, MAX_CUSTO=TETO, LOG=Path(temporaria) / "log"),
+        with (patch.multiple(config, MODELO=modelo, MAX_CUSTO=TETO, LOG=Path(temporaria) / "log",
+                             MEMORIA=Path(temporaria) / "memoria.md"),
               patch("pasta.PASTA", pasta),
               patch.object(ibge, "buscar_municipios", lambda uf: tuple(MUNICIPIOS[uf])),
               patch.object(cliente_mcp, "SERVIDORES", {"siorg_mcp": SIORG}),
