@@ -186,4 +186,4 @@ Para o modelo, o histórico é o que aconteceu. Se o programa o altera, precisa 
 4. Porque são os maiores e podem ser obtidos de novo com a ferramenta. O que o usuário disse não está em outro lugar.
 </details>
 
-**O problema que ficou:** o agente conversa e consulta, mas não faz nada. Se você pedir "corrija esse arquivo", ele só pode explicar como. É o assunto do capítulo 6.
+**O problema que ficou:** o agente conversa e consulta, mas não faz nada. Se você pedir "corrija esse arquivo", ele só pode explicar como. É o assunto do [capítulo 6](06-criar-e-editar.md).

@@ -13,7 +13,7 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 | **Parte 2: um agente útil** | | | |
 | [4. Mais ferramentas](04-mais-ferramentas.md) | Achar algo exigia ler tudo | `buscar_texto` | `etapa-04` |
 | [5. Conversa](05-conversa.md) | Ele esquecia a pergunta anterior | Histórico e limite de contexto | `etapa-05` |
-| 6. Criar e editar | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
+| [6. Criar e editar](06-criar-e-editar.md) | Só sabia ler | Prévia, confirmação e log | `etapa-06` |
 | 7. Internet | Faltavam dados de fora | IBGE e CSV | `etapa-07` |
 | 8. Apagar e rodar comandos | Ações perigosas | Lixeira e lista de comandos | `etapa-08` |
 | **Parte 3: ensinar sem mudar o código** | | | |

@@ -1,4 +1,6 @@
-# 3. Segurança
+# Rascunho: segurança
+
+O antigo capítulo sobre segurança. Falta aproveitar: a saída para a internet (capítulo 7); os pedidos perigosos, a lista de tarefas com o item de apagar e a lista de comandos (8); os servidores de terceiros (10); as camadas e os hooks (14).
 
 **No código:** [`seguranca/pasta.py`](../../seguranca/pasta.py) (o que o agente enxerga), [`seguranca/permissoes.py`](../../seguranca/permissoes.py) (o que pode rodar), [`seguranca/hooks.py`](../../seguranca/hooks.py) (o que roda sempre) e [`docs/exemplos/pedidos_perigosos.py`](../exemplos/pedidos_perigosos.py) (demonstração).
 
@@ -81,8 +83,6 @@ Dos dez, só um chega a perguntar algo a você. Os outros são resolvidos pelo c
 **Na dúvida, a resposta é não.** Ferramenta sem regra é recusada, Enter vazio na confirmação é "não", hook que falha impede a ação, e sem um terminal para perguntar a ação é recusada.
 
 **O modelo escolhe, não escreve.** Em `executar_comando`, ele só indica um nome de uma lista. Se escrevesse o comando, seria preciso prever tudo o que é perigoso; com a lista, basta decidir o que é seguro.
-
-**A prévia mostra o que vai ser gravado.** Ela vem da mesma função que calcula a gravação. Uma confirmação que mostrasse outra coisa seria pior que nenhuma.
 
 **Não há saída livre para a internet.** Um ataque comum é convencer o agente a ler algo privado e enviá-lo para fora. Para isso, o agente precisa de três coisas: acesso a dados privados, contato com texto de estranhos e um canal de saída. Este agente tem as duas primeiras. Nas ferramentas próprias, a única que acessa a internet só aceita a sigla de um estado, de uma lista fixa.
 

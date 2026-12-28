@@ -22,6 +22,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 3. [Primeiros guardrails](docs/03-primeiros-guardrails.md)
 4. [Mais ferramentas](docs/04-mais-ferramentas.md)
 5. [Conversa](docs/05-conversa.md)
+6. [Criar e editar](docs/06-criar-e-editar.md)
 
 ## Estado atual
 
