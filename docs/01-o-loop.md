@@ -18,9 +18,90 @@ Um agente é um modelo dentro de um loop:
 
 O modelo nunca executa nada. Ele escreve "quero `ler_caminho` com `contrato.txt`", e quem age é o programa.
 
-## Veja funcionando
+## Escreva o seu loop
 
-Na pasta da `etapa-03`:
+Antes de ver o agente do projeto, escreva um. O arquivo [`meu_loop.py`](exemplos/meu_loop.py) já tem uma ferramenta, que conta letras, e o esqueleto do loop. Faltam quatro passos, cada um com uma a três linhas.
+
+Você não precisa de chave nem gasta nada: o programa conversa com um **modelo de mentira**, que responde no mesmo formato da API, mas segue um roteiro. Na pasta do projeto, rode:
+
+```bash
+uv run docs/exemplos/meu_loop.py
+```
+
+```
+Falta o passo 1.
+```
+
+Abra o arquivo, troque `falta(1)` pelo seu código e rode de novo. O programa vai dizer qual é o próximo passo.
+
+**Passo 1: envie a conversa.** Quem fala com a API é `cliente.chat.completions.create(...)`. Ela recebe `model`, `messages` e `tools`, e os três valores já existem no arquivo.
+
+**Passo 2: saiba quando parar.** O modelo devolveu uma resposta ou um pedido? Os pedidos ficam em `mensagem.tool_calls`, que vem vazio quando não há nenhum. O texto fica em `mensagem.content`.
+
+**Passo 3: execute a ferramenta.** Os argumentos estão em `pedido.function.arguments` e chegam como **texto**, em JSON: `'{"palavra": "banana", "letra": "a"}'`. Transforme-os em um dicionário com `json.loads` antes de chamar `contar_letra`.
+
+**Passo 4: devolva o resultado.** Acrescente a `mensagens` um dicionário com três chaves: `role`, igual a `"tool"`; `tool_call_id`, com o `pedido.id`; e `content`, com o resultado.
+
+Quando os quatro estiverem prontos, a saída será esta:
+
+```
+volta 1: o modelo pediu contar_letra({"palavra": "banana", "letra": "a"})
+volta 1: o modelo pediu contar_letra({"palavra": "abracadabra", "letra": "a"})
+3 em 'banana' e 5 em 'abracadabra'.
+```
+
+Tente antes de abrir a solução. Se travar em um passo, veja só ele.
+
+<details><summary>Uma solução</summary>
+
+```python
+def agente(cliente, pergunta: str) -> str:
+    mensagens = [{"role": "user", "content": pergunta}]
+    for volta in range(1, MAX_PASSOS + 1):
+        # PASSO 1
+        resposta = cliente.chat.completions.create(model=MODELO, messages=mensagens, tools=FERRAMENTAS)
+
+        mensagem = resposta.choices[0].message
+        mensagens.append(mensagem.model_dump(exclude_none=True))
+
+        # PASSO 2
+        if not mensagem.tool_calls:
+            return mensagem.content
+
+        for pedido in mensagem.tool_calls:
+            print(f"volta {volta}: o modelo pediu {pedido.function.name}({pedido.function.arguments})")
+            # PASSO 3
+            resultado = contar_letra(**json.loads(pedido.function.arguments))
+            # PASSO 4
+            mensagens.append({"role": "tool", "tool_call_id": pedido.id, "content": resultado})
+    return f"Parei no limite de {MAX_PASSOS} voltas."
+```
+</details>
+
+Isso já é um agente. Agora quebre-o de propósito, uma mudança de cada vez, e preveja o que acontece antes de rodar:
+
+1. Tire `tools=FERRAMENTAS` do passo 1.
+2. Mude `MAX_PASSOS` para `1`.
+3. Apague a linha do passo 4.
+
+<details><summary>O que observar</summary>
+
+1. O modelo responde que não recebeu nenhuma ferramenta. Ele só conhece as que você envia, em cada chamada.
+2. As duas contagens rodam, mas a saída é `Parei no limite de 1 voltas.` Os resultados só chegariam ao modelo na volta seguinte.
+3. O modelo de mentira avisa que o resultado não está na conversa. Um modelo de verdade pode reagir pior, como mostra o exercício 3.
+</details>
+
+Desfaça as mudanças. Se você já tem uma chave, troque o modelo de mentira pelo de verdade. O loop é o mesmo:
+
+```bash
+uv run --env-file .env docs/exemplos/meu_loop.py --api
+```
+
+Agora ninguém escreveu o roteiro: é o modelo que decide se pede a ferramenta, quantas vezes e em que ordem. O texto da resposta também será outro. Para recomeçar o exercício do zero, use `git restore docs/exemplos/meu_loop.py`.
+
+## O agente do projeto
+
+O primeiro agente do projeto tem o mesmo loop, com uma ferramenta mais útil: ler arquivos. Na pasta da `etapa-03`:
 
 ```bash
 uv run --env-file ../agents/.env agente.py --pasta ../agents/avaliacao/pasta "Qual é o prazo de entrega em contrato.txt?"
@@ -36,11 +117,9 @@ O prazo de entrega previsto em contrato.txt é 14 de março de 2027 [...]
 
 Foram três voltas: o modelo pediu a lista de arquivos, pediu o contrato e respondeu. Ninguém programou essa sequência; foi ele que decidiu. Em outra execução, pode ir direto ao contrato, em duas voltas.
 
-## O que escrevemos
-
 ### A ferramenta
 
-Uma ferramenta tem dois lados. O que o modelo vê é uma descrição, em `FERRAMENTAS`:
+Como `contar_letra`, ela tem dois lados. O que o modelo vê é uma descrição, em `FERRAMENTAS`:
 
 ```python
 "name": "ler_caminho",
@@ -54,7 +133,7 @@ Uma só ferramenta faz as duas coisas, listar e ler, para começar com o menor a
 
 ### O loop
 
-O centro do `agente.py`, sem a parte de custo e de erros:
+O centro do `agente.py`, sem a parte de custo e de erros. Procure nele os seus quatro passos:
 
 ```python
 mensagens = [{"role": "system", "content": config.SISTEMA}, {"role": "user", "content": pergunta}]
@@ -68,7 +147,11 @@ for passo in range(1, config.MAX_PASSOS + 1):
 return f"Parei no limite de {config.MAX_PASSOS} passos."
 ```
 
-A primeira mensagem, com `role` igual a `system`, é o **prompt de sistema**: as instruções que o programa dá ao modelo antes da pergunta. O texto fica no `config.py`.
+Há três diferenças para o seu:
+
+- **Uma mensagem a mais no começo.** A que tem `role` igual a `system` é o **prompt de sistema**: as instruções que o programa dá ao modelo antes da pergunta. O texto fica no `config.py`.
+- **`executar` reúne os passos 3 e 4.** Ela roda a ferramenta e devolve a mensagem com o resultado, já com o `tool_call_id`.
+- **O fim é percebido por `finish_reason`**, o motivo que a API dá para a resposta ter terminado. O seu olha `tool_calls`, e a seção "O que mudou depois" conta qual dos dois é melhor.
 
 `mensagens` é toda a memória do agente. Ela cresce a cada volta e é reenviada inteira:
 
@@ -100,7 +183,7 @@ O loop deixa o modelo escolher os passos. Isso só é uma vantagem quando você 
 
 No segundo caso, um agente também funcionaria, mas poderia pular um arquivo ou gastar voltas a mais. Com os passos no código, isso não acontece, e o custo é mais fácil de prever.
 
-A pergunta deste capítulo, sobre um arquivo que já sabemos qual é, também não precisava de um agente. Ela está aqui porque é pequena e deixa ver o loop.
+A pergunta sobre o prazo em `contrato.txt`, um arquivo que já sabemos qual é, também não precisava de um agente. Ela está aqui porque é pequena e deixa ver o loop.
 
 ## Por que a resposta varia
 
@@ -117,7 +200,7 @@ Por isso, os exercícios dizem "4 de 5" em vez de "funciona", e uma execução s
 
 ## O que mudou depois
 
-Hoje o loop está em `nucleo/loop.py` e faz a mesma coisa, com mais cuidados que os próximos capítulos explicam. Um deles corrigiu uma suposição desta versão: algumas APIs marcam `finish_reason` como `stop` mesmo quando há um pedido de ferramenta. Por isso, o código atual olha `tool_calls`.
+Hoje o loop está em `nucleo/loop.py` e faz a mesma coisa, com mais cuidados que os próximos capítulos explicam. Um deles corrigiu uma suposição desta versão: algumas APIs marcam `finish_reason` como `stop` mesmo quando há um pedido de ferramenta. Por isso, o código atual olha `tool_calls`, como o que você escreveu.
 
 ## Exercícios
 
@@ -153,7 +236,7 @@ Roda, mas a saída é `Parei no limite de 1 passos.` O resultado só chegaria ao
 
 ### 3. O resultado que sumiu
 
-Este usa um exemplo de apoio, [`loop_minimo.py`](exemplos/loop_minimo.py): o mesmo loop com uma ferramenta que conta letras, sem nada em volta. Na pasta do projeto atual, rode uma vez para ver a conversa inteira:
+Você já apagou o resultado com o modelo de mentira. E com um de verdade? Este exercício usa o [`loop_minimo.py`](exemplos/loop_minimo.py), o mesmo loop que você escreveu, já pronto e mostrando a conversa inteira no fim. Na pasta do projeto atual, rode uma vez para vê-la:
 
 ```bash
 uv run --env-file .env docs/exemplos/loop_minimo.py
