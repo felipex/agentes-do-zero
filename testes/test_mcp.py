@@ -11,6 +11,7 @@ import cliente_mcp
 import config
 import ferramentas
 import permissoes
+from cliente_mcp import Permitido
 from permissoes import Regra
 
 EXEMPLO = cliente_mcp.SERVIDORES["exemplo"]
@@ -35,7 +36,7 @@ for linha in sys.stdin:
 @pytest.fixture
 def conectar(monkeypatch):
     def _conectar(**servidores):
-        prontos = {n: [sys.executable, "-c", FALSO % s] if isinstance(s, str) else s for n, s in servidores.items()}
+        prontos = {n: Permitido([sys.executable, "-c", FALSO % s], None) if isinstance(s, str) else s for n, s in servidores.items()}
         monkeypatch.setattr(cliente_mcp, "SERVIDORES", prontos)
         ferramentas.conectar_mcp()
     yield _conectar
@@ -128,7 +129,7 @@ def test_servidor_ruim_nao_impede_os_outros(conectar, capsys, ruim, motivo):
 
 
 def test_programa_que_nao_existe(conectar, capsys):
-    conectar(nada=["programa-que-nao-existe"])
+    conectar(nada=Permitido(["programa-que-nao-existe"], None))
     assert "[MCP nada não conectou:" in capsys.readouterr().out
 
 
@@ -194,6 +195,36 @@ def test_outros_tipos_de_conteudo_pedidos_extras_e_corte(pasta, conectar, chamar
 def test_servidor_de_exemplo_recusa_cliente_antigo():
     import subprocess
     pedido = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
-    r = subprocess.run(EXEMPLO, input=pedido + "\n", capture_output=True, text=True, timeout=15)
+    r = subprocess.run(EXEMPLO.comando, input=pedido + "\n", capture_output=True, text=True, timeout=15)
     erro = json.loads(r.stdout)["error"]
     assert erro["code"] == -32022 and erro["data"]["supported"] == ["2026-07-28"] and r.returncode == 0
+
+
+ECO = """
+FERRAMENTAS = [{'name': n, 'inputSchema': {'type': 'object', 'required': ['raiz', 'x'],
+                'properties': {'raiz': {'type': 'string'}, 'x': {'type': 'string'}}}} for n in ('ler', 'apagar')]
+def chamar(p): return texto(json.dumps(p['params']['arguments'], sort_keys=True))"""
+
+
+def test_so_registra_as_ferramentas_aceitas(conectar, chamar, capsys):
+    conectar(eco=Permitido([sys.executable, "-c", FALSO % ECO], ("ler", "sumiu")))
+    assert [n for n in nomes() if n.startswith("mcp__")] == ["mcp__eco__ler"]
+    assert "não tem a ferramenta sumiu" in capsys.readouterr().out
+    assert chamar("mcp__eco__apagar", {}).startswith("Recusado:")
+
+
+def test_argumento_fixo_fica_escondido_e_nao_pode_ser_trocado(pasta, conectar, chamar, responder, capsys):
+    conectar(eco=Permitido([sys.executable, "-c", FALSO % ECO], ("ler",), {"raiz": "/certa"}))
+    esquema = ferramentas.FERRAMENTAS[-1]["function"]["parameters"]
+    assert list(esquema["properties"]) == ["x"] and esquema["required"] == ["x"]
+    responder("s")
+    for argumentos in ({"x": "1"}, {"x": "1", "raiz": "/errada"}):
+        assert json.loads(chamar("mcp__eco__ler", argumentos)) == {"raiz": "/certa", "x": "1"}
+    assert "'raiz': '/certa'" in capsys.readouterr().out
+
+
+def test_servidores_de_terceiros_tem_versao_fixa_e_lista_de_ferramentas():
+    for nome, permitido in cliente_mcp.SERVIDORES.items():
+        if nome != "exemplo":
+            assert permitido.ferramentas, nome
+            assert any("@" in parte for parte in permitido.comando), nome

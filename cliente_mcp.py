@@ -15,13 +15,28 @@ import threading
 import time
 from contextlib import suppress
 from pathlib import Path
+from typing import NamedTuple
 
 import config
 
+RAIZ = Path(__file__).parent
+
+
+class Permitido(NamedTuple):
+    comando: list[str]
+    ferramentas: tuple[str, ...] | None  # as aceitas; o modelo não vê as outras. None = todas: só para servidores nossos
+    fixos: dict = {}  # argumentos que o harness preenche e o modelo não vê nem muda
+
+
 # Os únicos servidores que o agente inicia. Um servidor é um programa com acesso à sua máquina, fora dos bloqueios de
-# pasta.py: só acrescente os que você confia. O nome aparece nas ferramentas: mcp__exemplo__somar.
+# pasta.py: só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
-    "exemplo": [sys.executable, str(Path(__file__).parent / "servidores_mcp" / "exemplo.py")],
+    "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
+    # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
+    "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
+                     ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",
+                      "git_diff_staged"),
+                     {"repo_path": str(RAIZ)}),
 }
 
 VERSAO = "2026-07-28"
@@ -39,14 +54,14 @@ class ErroMCP(RuntimeError):
 
 
 class Servidor:
-    def __init__(self, nome: str, argumentos: list[str]):
-        self.nome, self.argumentos = nome, argumentos
+    def __init__(self, nome: str, permitido: Permitido):
+        self.nome, self.permitido = nome, permitido
         self.ids = itertools.count(1)
         self.processo: subprocess.Popen | None = None
 
     def iniciar(self) -> None:
         self.processo = subprocess.Popen(
-            self.argumentos, env={k: os.environ[k] for k in AMBIENTE if k in os.environ}, stdin=subprocess.PIPE,
+            self.permitido.comando, env={k: os.environ[k] for k in AMBIENTE if k in os.environ}, stdin=subprocess.PIPE,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", errors="replace",
             start_new_session=True)  # sessão própria: Ctrl+C no agente não derruba o servidor
         self.linhas: queue.SimpleQueue[str | None] = queue.SimpleQueue()
@@ -125,8 +140,11 @@ class Servidor:
             ferramentas += pagina["tools"]
         return ferramentas[:config.MAX_FERRAMENTAS_MCP]
 
+    def completar(self, argumentos: dict) -> dict:
+        return {**argumentos, **self.permitido.fixos}  # os fixos vêm depois: valem mesmo que o modelo envie outro valor
+
     def chamar(self, ferramenta: str, argumentos: dict) -> str:
-        resultado = self.pedir("tools/call", name=ferramenta, arguments=argumentos)
+        resultado = self.pedir("tools/call", name=ferramenta, arguments=self.completar(argumentos))
         partes = [item["text"] if item["type"] == "text" else f"[conteúdo do tipo {item['type']} não suportado]"
                   for item in resultado["content"]]
         texto, limite = "\n".join(partes) or "(sem conteúdo)", config.MAX_CARACTERES_SAIDA
@@ -137,14 +155,18 @@ class Servidor:
         return texto
 
 
-def descrever(servidor: str, ferramenta: dict) -> dict:
+def descrever(servidor: Servidor, ferramenta: dict) -> dict:
     """Converte a ferramenta para o formato que o modelo recebe. Dá ValueError se ela não puder ser usada."""
-    nome = f"mcp__{servidor}__{ferramenta['name']}"  # o prefixo impede que ela se passe por uma ferramenta nossa
+    nome = f"mcp__{servidor.nome}__{ferramenta['name']}"  # o prefixo impede que ela se passe por uma ferramenta nossa
     if not re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", nome):
         raise ValueError("nome não aceito pela API do modelo")
+    fixos, esquema = servidor.permitido.fixos, dict(ferramenta["inputSchema"])
+    if fixos:
+        esquema["properties"] = {n: p for n, p in esquema.get("properties", {}).items() if n not in fixos}
+        esquema["required"] = [n for n in esquema.get("required", []) if n not in fixos]
     descrita = {"type": "function", "function": {
-        "name": nome, "description": f"[servidor MCP {servidor}] {ferramenta.get('description', '')}",
-        "parameters": ferramenta["inputSchema"]}}
+        "name": nome, "description": f"[servidor MCP {servidor.nome}] {ferramenta.get('description', '')}",
+        "parameters": esquema}}
     if len(json.dumps(descrita)) > config.MAX_CARACTERES_FERRAMENTA_MCP:
         raise ValueError("descrição grande demais, e ela seria cobrada em toda chamada")
     return descrita

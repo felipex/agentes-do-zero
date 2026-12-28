@@ -110,14 +110,21 @@ description: O que a skill faz e quando usar
 
 ### MCP
 
-MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. O servidor de exemplo soma números e diz a data de hoje:
+MCP é um protocolo para usar ferramentas que vêm de outros programas, os servidores. Ao iniciar, o agente abre os que estão em `SERVIDORES`, no `cliente_mcp.py`, e junta as ferramentas deles às suas, com o nome `mcp__servidor__ferramenta`. Hoje são dois:
+
+| Servidor | O que oferece |
+| --- | --- |
+| `exemplo` | O nosso: soma números e diz a data de hoje |
+| `git` | O [`mcp-server-git`](https://github.com/modelcontextprotocol/servers/tree/main/src/git), do projeto oficial do MCP: histórico, commits e diferenças deste repositório, só para leitura. É baixado pelo `uvx` no primeiro uso |
 
 ```bash
-uv run --env-file .env agente.py   # e pergunte: que dia é hoje?
+uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 ```
 
 - Toda ferramenta de MCP pede confirmação. Para liberar uma de só leitura, acrescente o nome completo dela a `REGRAS`, no `permissoes.py`.
-- Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia.
+- Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia, com a versão fixa e a lista das ferramentas aceitas.
+- O histórico do git inclui arquivos que já foram retirados do repositório, e o modelo pode vê-los.
+- Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
 - O servidor não recebe a `LLM_API_KEY` nem outras variáveis do ambiente, além das básicas.
 - O cliente só fala a versão 2026-07-28 do protocolo, por entrada e saída padrão. Servidores mais antigos são recusados com um aviso.
 

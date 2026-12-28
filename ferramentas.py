@@ -165,10 +165,14 @@ regras_mcp: set[str] = set()  # as que não foram definidas em permissoes.py
 
 def conectar_mcp() -> None:
     """Inicia os servidores da lista e registra as ferramentas deles junto das nossas. Um que falhe não impede os outros."""
-    for nome, argumentos in cliente_mcp.SERVIDORES.items():
-        servidor = Servidor(nome, argumentos)
+    for nome, permitido in cliente_mcp.SERVIDORES.items():
+        servidor = Servidor(nome, permitido)
         try:
             encontradas = servidor.listar()
+            if permitido.ferramentas is not None:
+                encontradas = [f for f in encontradas if f["name"] in permitido.ferramentas]
+                for falta in sorted(set(permitido.ferramentas) - {f["name"] for f in encontradas}):
+                    print(f"[MCP {nome}: o servidor não tem a ferramenta {falta}]")
             total = sum(registrar_mcp(servidor, ferramenta) for ferramenta in encontradas)
         except (ErroMCP, OSError) as erro:
             motivo = str(erro)
@@ -185,7 +189,7 @@ def conectar_mcp() -> None:
 def registrar_mcp(servidor: Servidor, ferramenta: dict) -> bool:
     original = ferramenta["name"]
     try:
-        descrita = cliente_mcp.descrever(servidor.nome, ferramenta)
+        descrita = cliente_mcp.descrever(servidor, ferramenta)
     except (KeyError, ValueError) as erro:
         print(f"[MCP {servidor.nome}: ferramenta {visivel(str(original))[:80]} ignorada: {erro}]")
         return False
@@ -197,7 +201,7 @@ def registrar_mcp(servidor: Servidor, ferramenta: dict) -> bool:
         return servidor.chamar(original, argumentos)
 
     def mostrar(**argumentos) -> str:
-        linhas = "\n".join(f"  {chave!r}: {valor!r}" for chave, valor in argumentos.items())
+        linhas = "\n".join(f"  {chave!r}: {valor!r}" for chave, valor in servidor.completar(argumentos).items())
         return f"servidor MCP: {servidor.nome} (programa externo)\nferramenta: {original}\n{linhas or '  (sem argumentos)'}"
 
     FERRAMENTAS.append(descrita)
