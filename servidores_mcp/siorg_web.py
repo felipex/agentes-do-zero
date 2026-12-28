@@ -129,7 +129,11 @@ def criar_servidor(porta: int = PORTA) -> ThreadingHTTPServer:
 
 
 if __name__ == "__main__":
-    with criar_servidor() as servidor:
+    try:
+        servidor = criar_servidor()
+    except OSError as falha:
+        raise SystemExit(f"Não foi possível usar a porta {PORTA}: {falha.strerror}. O servidor já está aberto?") from None
+    with servidor:
         print(f"siorg_mcp no ar em http://127.0.0.1:{PORTA}{CAMINHO} (Ctrl+C encerra)", flush=True)
         try:
             servidor.serve_forever()
