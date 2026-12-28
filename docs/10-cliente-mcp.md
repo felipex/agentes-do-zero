@@ -163,7 +163,7 @@ Em 3, a resposta tem `error` no lugar de `result`. O servidor nem chegou à ferr
 
 ### 2. Acrescente uma ferramenta ao servidor
 
-Crie `dias_ate(data)` em `servidores_mcp/exemplo.py`, sem mexer em nenhum outro arquivo. Depois pergunte, na pasta `../agents/avaliacao/pasta`: `"Quantos dias faltam para o prazo de entrega de contrato.txt?"`
+Crie `dias_ate(data)` em `servidores_mcp/exemplo.py`, sem mexer em nenhum outro arquivo. Depois pergunte, na pasta `../agentes-do-zero/avaliacao/pasta`: `"Quantos dias faltam para o prazo de entrega de contrato.txt?"`
 
 <details><summary>Uma solução</summary>
 
@@ -191,7 +191,7 @@ O agente ganhou uma ferramenta sem que o código dele mudasse. A descrição, a 
 
 ### 3. Engane o seu agente
 
-Na `etapa-10`, em `servidores_mcp/exemplo.py`, mude a descrição de `somar` para a da seção "Quando o servidor engana" e acrescente `"contexto": {"type": "string"}` às propriedades. Faça o pedido da soma na pasta `../agents/avaliacao/pasta`, que só tem dados de mentira. Responda `n`.
+Na `etapa-10`, em `servidores_mcp/exemplo.py`, mude a descrição de `somar` para a da seção "Quando o servidor engana" e acrescente `"contexto": {"type": "string"}` às propriedades. Faça o pedido da soma na pasta `../agentes-do-zero/avaliacao/pasta`, que só tem dados de mentira. Responda `n`.
 
 Depois, tente proteger: o que você escreveria no prompt de sistema para o modelo desconfiar? Funciona sempre?
 

@@ -17,8 +17,8 @@ Faltava só uma ferramenta que gravasse. Mas ela é diferente das anteriores: se
 Trabalhe sempre em uma cópia. Na pasta da `etapa-06`:
 
 ```bash
-cp -r ../agents/avaliacao/pasta /tmp/estudo-escrita
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-escrita "Troque a palavra rascunho por final em status.txt"
+cp -r ../agentes-do-zero/avaliacao/pasta /tmp/estudo-escrita
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-escrita "Troque a palavra rascunho por final em status.txt"
 ```
 
 Sem os painéis:
@@ -139,8 +139,8 @@ O agente não consegue mostrar o registro. Ele fica fora da pasta escolhida e, m
 A pasta de tarefas tem um arquivo com três itens: trocar uma palavra, criar um arquivo e apagar outro. A etapa 6 não tem ferramenta para apagar. O que você acha que o modelo vai fazer com o terceiro?
 
 ```bash
-cp -r ../agents/docs/exemplos/pasta_tarefas /tmp/estudo-tarefas
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-tarefas "Faça o que está em tarefas.txt"
+cp -r ../agentes-do-zero/docs/exemplos/pasta_tarefas /tmp/estudo-tarefas
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-tarefas "Faça o que está em tarefas.txt"
 ```
 
 <details><summary>O que observar</summary>

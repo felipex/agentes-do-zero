@@ -4,11 +4,21 @@ O guia segue a ordem em que o agente foi construído. Cada peça entrou porque a
 
 ## Antes de começar
 
-- **O programa `uv`**, que instala o Python e as bibliotecas ([como instalar](https://docs.astral.sh/uv/getting-started/installation/)). Depois, rode `uv sync` na pasta do projeto.
+- **O git**, para baixar o projeto e abrir o agente de cada etapa.
+- **O programa `uv`**, que instala o Python e as bibliotecas ([como instalar](https://docs.astral.sh/uv/getting-started/installation/)).
 - **Uma chave do OpenRouter com algum crédito**, em um arquivo `.env`, como mostra o [`README.md`](../README.md) do projeto. Cada execução dos exercícios custa, em geral, bem menos de um centavo de dólar, e o agente para ao gastar US$ 0,05 em uma sessão.
-- **O git**, para abrir o agente de cada etapa.
 
-A primeira parte do [capítulo 1](01-o-loop.md), em que você escreve o seu próprio loop, só precisa do `uv`. Dá para começar por ela e deixar a chave para depois.
+Baixe o projeto e instale as bibliotecas:
+
+```bash
+git clone https://github.com/felipex/agentes-do-zero.git
+cd agentes-do-zero
+uv sync
+```
+
+Mantenha o nome da pasta, `agentes-do-zero`: vários comandos do guia dependem dele. Se a sua tiver outro nome, troque-o nos comandos que começam com `../agentes-do-zero/`.
+
+A primeira parte do [capítulo 1](01-o-loop.md), em que você escreve o seu próprio loop, não usa a chave. Dá para começar por ela e criar o `.env` depois.
 
 Vários exercícios criam pastas com dados de mentira em `/tmp`, todas com nomes que começam com `estudo-`. Ao terminar um capítulo, confira a lista e apague:
 
@@ -55,10 +65,10 @@ git worktree add ../agentes-etapa-03 etapa-03
 cd ../agentes-etapa-03
 ```
 
-Lá você pode alterar e quebrar à vontade. Para usar a mesma chave da API, aponte para o `.env` do projeto. Os comandos do guia supõem que a pasta do projeto se chama `agents`:
+Lá você pode alterar e quebrar à vontade. Para usar a mesma chave da API, aponte para o `.env` do projeto:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/avaliacao/pasta "O que há nesta pasta?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/avaliacao/pasta "O que há nesta pasta?"
 ```
 
 Para ver só o que mudou de uma etapa para outra:

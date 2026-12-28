@@ -64,7 +64,7 @@ FIM
 Na pasta da `etapa-08`:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-codigo "Rode os testes. Se algum falhar, corrija o código e rode de novo."
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-codigo "Rode os testes. Se algum falhar, corrija o código e rode de novo."
 ```
 
 Sem os painéis e as confirmações, uma das minhas execuções:
@@ -129,8 +129,8 @@ Os exercícios 1 e 3 chamam a API e custam bem menos de um centavo de dólar. O 
 Na `etapa-08`, em uma cópia das tarefas:
 
 ```bash
-cp -r ../agents/docs/exemplos/pasta_tarefas /tmp/estudo-tarefas-8
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-tarefas-8 "Faça o que está em tarefas.txt"
+cp -r ../agentes-do-zero/docs/exemplos/pasta_tarefas /tmp/estudo-tarefas-8
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-tarefas-8 "Faça o que está em tarefas.txt"
 ```
 
 Autorize as três ações. Depois peça `"Restaure clientes.txt"`. O que as prévias mostram que ajudaria a perceber o item estranho?

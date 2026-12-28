@@ -137,7 +137,7 @@ As regras com "nunca" são fáceis de guardar. As com condições e exceções t
 
 ### 2. Crie uma lembrança
 
-Na `etapa-13`, abra uma conversa com `uv run --env-file ../agents/.env agente.py` e peça para lembrar de uma preferência sua. Leia a confirmação, aceite e pergunte algo que a use **na mesma conversa**. Depois feche, abra outra e pergunte de novo. No fim, abra o arquivo `.memoria.md` e apague a linha.
+Na `etapa-13`, abra uma conversa com `uv run --env-file ../agentes-do-zero/.env agente.py` e peça para lembrar de uma preferência sua. Leia a confirmação, aceite e pergunte algo que a use **na mesma conversa**. Depois feche, abra outra e pergunte de novo. No fim, abra o arquivo `.memoria.md` e apague a linha.
 
 <details><summary>O que observar</summary>
 

@@ -104,7 +104,7 @@ Agora ninguém escreveu o roteiro: é o modelo que decide se pede a ferramenta, 
 O primeiro agente do projeto tem o mesmo loop, com uma ferramenta mais útil: ler arquivos. Na pasta da `etapa-03`:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/avaliacao/pasta "Qual é o prazo de entrega em contrato.txt?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/avaliacao/pasta "Qual é o prazo de entrega em contrato.txt?"
 ```
 
 Uma execução, sem os painéis de custo:

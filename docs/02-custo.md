@@ -113,7 +113,7 @@ Na segunda, a resposta aparece, mesmo com o limite ultrapassado: ela já estava 
 Volte o limite para `0.05`. O arquivo `salas.txt` tem 250 linhas, e a pergunta é sobre uma só:
 
 ```bash
-uv run --env-file ../agents/.env agente.py --pasta ../agents/docs/exemplos/pasta_salas "Onde está a chave da sala 120?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta ../agentes-do-zero/docs/exemplos/pasta_salas "Onde está a chave da sala 120?"
 ```
 
 Compare o `contexto` antes e depois da leitura.

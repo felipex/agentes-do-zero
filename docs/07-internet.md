@@ -105,7 +105,7 @@ Os exercícios 1 e 2 chamam a API do modelo e custam bem menos de um centavo de 
 ```bash
 mkdir /tmp/estudo-ibge
 echo "Pasta de estudos." > /tmp/estudo-ibge/leiame.txt
-uv run --env-file ../agents/.env agente.py --pasta /tmp/estudo-ibge "Quantos municípios tem o Ceará?"
+uv run --env-file ../agentes-do-zero/.env agente.py --pasta /tmp/estudo-ibge "Quantos municípios tem o Ceará?"
 ```
 
 ### 1. Derrube a internet
