@@ -31,14 +31,15 @@ class Permitido(NamedTuple):
     ferramentas: tuple[str, ...] | None  # as aceitas; o modelo não vê as outras. None = todas: só para servidores nossos
     fixos: dict = {}  # argumentos que o harness preenche e o modelo não vê nem muda
     limite: int | None = None  # caracteres de cada resultado. None = config.MAX_CARACTERES_SAIDA
+    confiavel: bool = False  # True: todas as ferramentas dele executam sem perguntar. Só para servidores feitos por você
 
 
 # Os únicos servidores que o agente usa. Um servidor local é um programa com acesso à sua máquina, fora dos bloqueios de
 # pasta.py; um na web recebe os argumentos que o modelo escrever. Só acrescente os que você confia, com a versão fixa. O nome aparece nas ferramentas: mcp__exemplo__somar.
 SERVIDORES = {
-    "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None),
+    "exemplo": Permitido([sys.executable, str(RAIZ / "servidores_mcp" / "exemplo.py")], None, confiavel=True),
     "siorg_mcp": Permitido("http://127.0.0.1:8765/mcp", None,  # abra antes: python servidores_mcp/siorg_web.py
-                           limite=100_000),  # cabe a AGU, com 1.222 unidades
+                           limite=100_000, confiavel=True),  # no limite, cabe a AGU, com 1.222 unidades
     # Só leitura, e só neste repositório. O servidor também oferece commit, reset, merge e outras que alteram.
     "git": Permitido(["uvx", "mcp-server-git@2026.12.25", "--repository", str(RAIZ)],
                      ("git_log", "git_show", "git_diff", "git_diff_summary", "git_diff_unstaged",

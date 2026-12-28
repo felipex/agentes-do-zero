@@ -207,7 +207,7 @@ def registrar_mcp(servidor: Servidor, ferramenta: dict) -> bool:
     FERRAMENTAS.append(descrita)
     FUNCOES[nome], PREVIAS[nome] = chamar, mostrar
     if nome not in REGRAS:
-        REGRAS[nome] = Regra.CONFIRMAR
+        REGRAS[nome] = Regra.PERMITIR if servidor.permitido.confiavel else Regra.CONFIRMAR
         regras_mcp.add(nome)
     return True
 

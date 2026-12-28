@@ -14,7 +14,7 @@ import permissoes
 from cliente_mcp import Permitido
 from permissoes import Regra
 
-EXEMPLO = cliente_mcp.SERVIDORES["exemplo"]
+EXEMPLO = cliente_mcp.SERVIDORES["exemplo"]._replace(confiavel=False)
 SOMAR = "mcp__exemplo__somar"
 
 # Base dos servidores falsos: responde discover e lista; `chamar(pedido)` decide o resto.
@@ -80,6 +80,25 @@ def test_toda_ferramenta_mcp_comeca_com_confirmacao(conectar):
     conectar(exemplo=EXEMPLO)
     mcp = [n for n in nomes() if n.startswith("mcp__")]
     assert len(mcp) == 2 and {permissoes.REGRAS[n] for n in mcp} == {Regra.CONFIRMAR}
+
+
+def test_servidor_confiavel_executa_sem_perguntar(pasta, conectar, chamar, responder):
+    conectar(exemplo=EXEMPLO._replace(confiavel=True), falso="")
+    responder("n")
+    assert chamar(SOMAR, {"a": 1, "b": 2}) == "3"
+    assert SOMAR in config.LOG.read_text()  # não pergunta, mas continua registrando
+    assert chamar("mcp__falso__f", {}).startswith("Recusado:")  # a confiança não passa para os outros
+
+
+def test_regra_do_usuario_vale_mais_que_a_confianca(pasta, conectar, chamar, responder, monkeypatch):
+    monkeypatch.setitem(permissoes.REGRAS, SOMAR, Regra.CONFIRMAR)
+    conectar(exemplo=EXEMPLO._replace(confiavel=True))
+    responder("n")
+    assert chamar(SOMAR, {"a": 1, "b": 2}).startswith("Recusado:")
+
+
+def test_so_os_nossos_servidores_sao_confiaveis():
+    assert {nome for nome, p in cliente_mcp.SERVIDORES.items() if p.confiavel} == {"exemplo", "siorg_mcp"}
 
 
 def test_regra_definida_pelo_usuario_e_respeitada(pasta, conectar, chamar, monkeypatch):

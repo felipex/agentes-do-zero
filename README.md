@@ -125,7 +125,8 @@ MCP é um protocolo para usar ferramentas que vêm de outros programas, os servi
 uv run --env-file .env agente.py   # e pergunte: o que mudou no último commit?
 ```
 
-- Toda ferramenta de MCP pede confirmação. Para liberar uma de só leitura, acrescente o nome completo dela a `REGRAS`, no `permissoes.py`.
+- As ferramentas de MCP pedem confirmação, menos as de servidores marcados com `confiavel=True` em `SERVIDORES`: hoje, o `exemplo` e o `siorg_mcp`. Marque só os que você mesmo fez, porque vale para todas as ferramentas do servidor, inclusive as que ele ganhar depois.
+- Para mudar uma ferramenta só, acrescente o nome completo dela a `REGRAS`, no `permissoes.py`; essa regra vale mais que a do servidor.
 - Um servidor é um programa com acesso à sua máquina: os bloqueios de pasta não valem para ele. Só acrescente os que você confia, com a versão fixa e a lista das ferramentas aceitas.
 - O histórico do git inclui arquivos que já foram retirados do repositório, e o modelo pode vê-los.
 - Para desligar um servidor, tire-o da lista: as descrições das ferramentas são cobradas em toda chamada.
@@ -261,7 +262,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Proteções
 
-- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills e consultar o IBGE são livres; criar, editar, apagar, restaurar e rodar comandos e usar ferramentas de MCP mostram o que vai acontecer e perguntam antes.
+- **Nada muda sem confirmação**: listar, ler, buscar, carregar skills, consultar o IBGE e usar servidores MCP confiáveis são livres; criar, editar, apagar, restaurar e rodar comandos e usar os outros servidores MCP mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
