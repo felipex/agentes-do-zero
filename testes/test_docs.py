@@ -86,3 +86,23 @@ def test_conferencia():
     saida = subprocess.run([sys.executable, RAIZ / "docs" / "exemplos" / "conferencia.py"], capture_output=True,
                            text=True, check=True).stdout
     assert saida.count("ENGANOU aceitou") == 2 and "2 engano(s) em 6" in saida
+
+
+@pytest.mark.parametrize("argumentos, resumiu", [([], True), (["--sem-resumo"], False)])
+def test_resumo(modelo, criar_resposta, monkeypatch, capsys, argumentos, resumiu):
+    especificacao = importlib.util.spec_from_file_location("resumo", RAIZ / "docs" / "exemplos" / "resumo.py")
+    exemplo = importlib.util.module_from_spec(especificacao)
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    especificacao.loader.exec_module(exemplo)
+    for nome in ("MAX_CONTEXTO", "MAX_CARACTERES_RECENTES", "MIN_CARACTERES_RESUMO", "LOG", "MEMORIA"):
+        monkeypatch.setattr(exemplo.config, nome, getattr(exemplo.config, nome))  # o exemplo troca; isto desfaz no fim
+    monkeypatch.setattr(exemplo.pasta, "PASTA", exemplo.pasta.PASTA)
+    monkeypatch.setattr(sys, "argv", ["resumo.py", *argumentos])
+    primeiras = [criar_resposta(ferramenta="ler_caminho", argumentos='{"caminho": "salas.txt"}'), criar_resposta("30")]
+    for resposta in primeiras:
+        resposta.usage.prompt_tokens = 9_000
+    enviadas = modelo(*primeiras, *[criar_resposta("o resumo")] * resumiu, *[criar_resposta("ok")] * 4)
+    exemplo.main()
+    assert len(enviadas) == 6 + resumiu
+    assert ("--- o resumo que ficou" in capsys.readouterr().out) == resumiu
+    assert any("Sala 120" in str(m) or "sala 120" in str(m) for m in enviadas[1])

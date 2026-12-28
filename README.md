@@ -29,6 +29,7 @@ Comece pelo [índice do guia](docs/README.md). Já estão prontos:
 10. [Cliente MCP](docs/10-cliente-mcp.md)
 11. [Servidor MCP](docs/11-servidor-mcp.md)
 12. [Avaliação](docs/12-avaliacao.md)
+13. [Resumo e memória](docs/13-resumo-e-memoria.md)
 
 ## Estado atual
 

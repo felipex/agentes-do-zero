@@ -176,4 +176,4 @@ Isso não prova que o prompt é inútil. Mostra que **essas duas perguntas** nã
 4. Para avisar de uma piora. Não serve para escolher entre modelos.
 </details>
 
-**O problema que ficou:** cada pergunta da avaliação começa do zero. No uso real, a conversa cresce até não caber mais, e, quando você fecha o programa, o agente esquece tudo. É o assunto do capítulo 13.
+**O problema que ficou:** cada pergunta da avaliação começa do zero. No uso real, a conversa cresce até não caber mais, e, quando você fecha o programa, o agente esquece tudo. É o assunto do [capítulo 13](13-resumo-e-memoria.md).
