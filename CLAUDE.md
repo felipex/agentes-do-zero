@@ -38,7 +38,8 @@ Comportamentos a preservar:
 - O orçamento é verificado no início de cada pergunta e antes de executar a ferramenta e fazer outra chamada; uma resposta final já paga é sempre entregue. Custo ausente e sem estimativa interrompe o loop.
 - O pedido de ferramenta é detectado por `message.tool_calls`, não só por `finish_reason`, porque algumas APIs devolvem `stop`. Com outro `finish_reason` (ex.: `length`), o pedido pode estar cortado e não é executado.
 - Pedido e resultados de ferramentas entram juntos no histórico, e um resultado nunca é apagado, só trocado: a API rejeita pedido sem resultado.
-- Escrita: `preparar_*` valida e calcula o resultado sem gravar; a prévia e a gravação usam a mesma função, para que o usuário aprove o que será gravado. Pedido inválido falha antes de perguntar. `gravar` abre o log (`config.LOG`) primeiro: sem log, não altera.
+- Escrita: `preparar_*` valida e calcula o resultado sem gravar; a prévia e a gravação usam a mesma função, para que o usuário aprove o que será gravado. Pedido inválido falha antes de perguntar. Toda alteração acontece dentro de `registrar`, que abre o log (`config.LOG`) primeiro: sem log, não altera.
+- Lixeira: nada é excluído de verdade. `apagar_arquivo` move para `PASTA/.lixeira/AAAAMMDD-HHMMSS-micros_nome`, e `restaurar_arquivo` escolhe a versão mais recente pelo nome.
 - Todo texto vindo do modelo mostrado na confirmação passa por `visivel`, para que caracteres de controle não disfarcem o conteúdo.
 - Uma recusa volta ao modelo como `Recusado: ...`. A confirmação vem só do terminal; sem terminal interativo, a ação é recusada.
 - Erros da API são repetidos pelo SDK (`MAX_TENTATIVAS`) e depois viram uma mensagem de uma linha, sem traceback.

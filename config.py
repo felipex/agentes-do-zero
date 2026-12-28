@@ -9,7 +9,7 @@ JANELA = 1_048_576  # context_length do MODELO em https://openrouter.ai/api/v1/m
 PRECO_ENTRADA = None
 PRECO_SAIDA = None
 
-SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie ou edite arquivos se o usuário pedir. "
+SISTEMA = ("Você explora uma pasta de arquivos para responder perguntas. Só crie, edite, apague ou restaure arquivos se o usuário pedir. "
            "Responda em português.")
 
 LOG = Path(__file__).parent / ".alteracoes.log"  # oculto: o agente não consegue ler nem alterar

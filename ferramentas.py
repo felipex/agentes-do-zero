@@ -1,6 +1,8 @@
 """As ferramentas: o que o modelo vê (descrição) e o que o seu código faz (função)."""
 import difflib
 import json
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 
@@ -90,6 +92,29 @@ FERRAMENTAS = [{
                 "nome": {"type": "string", "description": "Nome do arquivo, terminado em .csv"},
             },
             "required": ["ufs", "nome"],
+        },
+    },
+}, {
+    "type": "function",
+    "function": {
+        "name": "apagar_arquivo",
+        "description": "Move um arquivo da pasta para a lixeira. O usuário precisa confirmar.",
+        "parameters": {
+            "type": "object",
+            "properties": {"nome": {"type": "string", "description": "Nome do arquivo"}},
+            "required": ["nome"],
+        },
+    },
+}, {
+    "type": "function",
+    "function": {
+        "name": "restaurar_arquivo",
+        "description": "Traz de volta da lixeira a versão mais recente de um arquivo apagado. Falha se já existir um "
+                       "arquivo com esse nome. O usuário precisa confirmar.",
+        "parameters": {
+            "type": "object",
+            "properties": {"nome": {"type": "string", "description": "Nome que o arquivo tinha"}},
+            "required": ["nome"],
         },
     },
 }]
@@ -183,14 +208,19 @@ def mostrar_diferenca(alvo: Path, antes: str, depois: str) -> str:
     return "\n".join([f"arquivo: {alvo}", *diferenca])
 
 
-def gravar(ferramenta: str, alvo: Path, texto: str, modo: str) -> str:
-    # Abre o log primeiro: se não der para registrar, não altera nada.
+@contextmanager
+def registrar(ferramenta: str, alvo: Path) -> Iterator[None]:
+    """Toda alteração de arquivo acontece dentro dele. Abre o log antes: se não der para registrar, não altera nada."""
     with open(config.LOG, "a", encoding="utf-8") as log:
-        with open(alvo, modo, encoding="utf-8", newline="") as arquivo:
-            arquivo.write(texto)
+        yield
         registro = {"quando": datetime.now().astimezone().isoformat(timespec="seconds"),
                     "ferramenta": ferramenta, "arquivo": str(alvo)}
         log.write(json.dumps(registro, ensure_ascii=False) + "\n")
+
+
+def gravar(ferramenta: str, alvo: Path, texto: str, modo: str) -> str:
+    with registrar(ferramenta, alvo), open(alvo, modo, encoding="utf-8", newline="") as arquivo:
+        arquivo.write(texto)
     return f"Pronto: {alvo.name} foi gravado."
 
 
@@ -227,15 +257,73 @@ def salvar_municipios_csv(ufs: list[str], nome: str) -> str:
     return f"{gravar('salvar_municipios_csv', alvo, texto, 'x')} {resumo}"
 
 
+def pasta_da_lixeira() -> Path:
+    lixeira = PASTA / ".lixeira"  # oculta: o modelo não consegue ler nem alterar o que está nela
+    if lixeira.is_symlink():
+        raise PermissionError("a lixeira não pode ser um link")
+    return lixeira
+
+
+def preparar_exclusao(nome: str) -> tuple[Path, Path]:
+    """Valida o pedido sem mover nada. Devolve o arquivo e o destino na lixeira."""
+    alvo = resolver(nome)
+    if (PASTA / nome).is_symlink():  # resolver segue o link, e o apagado seria o arquivo para onde ele aponta
+        raise PermissionError("links não podem ser apagados")
+    if not alvo.is_file():
+        raise FileNotFoundError("o arquivo não existe")
+    momento = datetime.now().strftime("%Y%m%d-%H%M%S-%f")  # sem repetir nomes, e a ordem alfabética é a do tempo
+    return alvo, pasta_da_lixeira() / f"{momento}_{alvo.name}"
+
+
+def mostrar_exclusao(nome: str) -> str:
+    alvo, destino = preparar_exclusao(nome)
+    return f"arquivo: {alvo}\ntamanho: {alvo.stat().st_size} bytes\nvai para: {destino.parent}"
+
+
+def apagar_arquivo(nome: str) -> str:
+    alvo, destino = preparar_exclusao(nome)
+    with registrar("apagar_arquivo", alvo):
+        destino.parent.mkdir(exist_ok=True)
+        alvo.rename(destino)
+    return f"Pronto: {alvo.name} foi para a lixeira. Pode ser recuperado com restaurar_arquivo."
+
+
+def preparar_restauracao(nome: str) -> tuple[Path, Path]:
+    """Valida o pedido sem mover nada. Devolve a versão mais recente na lixeira e o destino."""
+    alvo = resolver(nome)
+    if alvo.exists():
+        raise FileExistsError("já existe um arquivo com esse nome na pasta")
+    lixeira = pasta_da_lixeira()
+    versoes = [p for p in (lixeira.iterdir() if lixeira.is_dir() else [])
+               if p.name.partition("_")[2] == alvo.name and p.is_file() and not p.is_symlink()]
+    if not versoes:
+        raise FileNotFoundError("não há arquivo com esse nome na lixeira")
+    return max(versoes), alvo
+
+
+def mostrar_restauracao(nome: str) -> str:
+    origem, alvo = preparar_restauracao(nome)
+    return f"arquivo: {alvo}\ntamanho: {origem.stat().st_size} bytes\nvem de: {origem}"
+
+
+def restaurar_arquivo(nome: str) -> str:
+    origem, alvo = preparar_restauracao(nome)
+    with registrar("restaurar_arquivo", alvo):
+        origem.rename(alvo)
+    return f"Pronto: {alvo.name} foi restaurado."
+
+
 # Nome que o modelo usa -> função. A regra de cada uma fica em permissoes.py.
 FUNCOES = {"ler_caminho": ler_caminho, "buscar_texto": buscar_texto,
            "criar_arquivo": criar_arquivo, "editar_arquivo": editar_arquivo,
-           "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv}
+           "listar_municipios": listar_municipios, "salvar_municipios_csv": salvar_municipios_csv,
+           "apagar_arquivo": apagar_arquivo, "restaurar_arquivo": restaurar_arquivo}
 
 # O que o usuário vê antes de confirmar. Um pedido inválido dá erro aqui, sem incomodar o usuário.
 PREVIAS = {"criar_arquivo": lambda **args: mostrar_diferenca(*preparar_criacao(**args)),
            "editar_arquivo": lambda **args: mostrar_diferenca(*preparar_edicao(**args)),
-           "salvar_municipios_csv": mostrar_csv}
+           "salvar_municipios_csv": mostrar_csv,
+           "apagar_arquivo": mostrar_exclusao, "restaurar_arquivo": mostrar_restauracao}
 
 
 def executar(chamada) -> dict:

@@ -11,7 +11,7 @@ Projeto de estudo sobre a criação de agentes de IA desde o zero, sem framework
 
 ## Estado atual
 
-Um LLM, seis ferramentas e um loop, divididos em sete arquivos:
+Um LLM, oito ferramentas e um loop, divididos em sete arquivos:
 
 | Arquivo | Responsabilidade |
 | --- | --- |
@@ -36,6 +36,8 @@ Como funciona:
 | `criar_arquivo` | Cria um arquivo novo, com confirmação. Não sobrescreve |
 | `editar_arquivo` | Troca um trecho exato de um arquivo, com confirmação |
 | `listar_municipios` | Consulta o IBGE e devolve os nomes de todos os municípios de uma UF |
+| `apagar_arquivo` | Move um arquivo para a lixeira, com confirmação |
+| `restaurar_arquivo` | Traz de volta a versão mais recente de um arquivo apagado, com confirmação |
 | `salvar_municipios_csv` | Grava um CSV novo com os municípios das UFs pedidas, com confirmação. Os nomes vão do IBGE direto para o arquivo, sem passar pelo modelo |
 
 ## Como rodar
@@ -74,6 +76,10 @@ O agente só enxerga os arquivos que estão diretamente na pasta escolhida; sem 
 ### Criar e editar arquivos
 
 O agente pede confirmação antes de cada alteração, então é preciso usar um terminal interativo; sem ele, toda alteração é recusada. Leia a diferença antes de responder `s`. Para experimentar, use `--pasta` com uma pasta de teste: na pasta do projeto, o agente pode propor mudanças no próprio código.
+
+### Lixeira
+
+Arquivos apagados vão para `.lixeira/`, dentro da pasta escolhida, com data e hora no nome. O agente pode restaurar a versão mais recente, mas não lê nem esvazia a lixeira: isso fica com você. Ela só cresce, então confira o conteúdo de vez em quando.
 
 ### Testes
 
@@ -169,7 +175,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Já existem
 
-- **Nada muda sem confirmação**: listar, ler, buscar e consultar o IBGE são livres; criar e editar mostram a diferença e perguntam antes. O agente não tem como apagar arquivos.
+- **Nada muda sem confirmação**: listar, ler, buscar e consultar o IBGE são livres; criar, editar, apagar e restaurar mostram o que vai acontecer e perguntam antes.
 - **Pasta restrita**: caminhos fora da pasta escolhida e subpastas são recusados.
 - **Arquivos ocultos bloqueados**: protege o `.env` e a chave da API.
 - **Limites**: no máximo 10 passos por pergunta e 20.000 caracteres por arquivo.
@@ -178,7 +184,7 @@ O princípio: **o modelo pede, o harness decide**. Uma instrução no prompt aju
 
 ### Regras para ações que alteram arquivos
 
-Criar e editar já seguem estas regras. Apagar e executar comandos ainda não existem.
+Criar, editar, apagar e restaurar já seguem estas regras. Executar comandos ainda não existe.
 
 | Pedido | Resposta do harness |
 | --- | --- |
@@ -187,7 +193,9 @@ Criar e editar já seguem estas regras. Apagar e executar comandos ainda não ex
 | Editar | Mostra a diferença e pede confirmação |
 | Sobrescrever um arquivo inteiro | Recusado |
 | Apagar um arquivo | Mostra o caminho exato, pede confirmação e move para uma lixeira, sem exclusão definitiva |
-| Apagar pastas ou vários arquivos de uma vez | Recusado |
+| Apagar vários arquivos | Um por vez, com uma confirmação para cada |
+| Restaurar um arquivo | Pede confirmação. Recusado se já existir outro com o mesmo nome |
+| Apagar pastas ou esvaziar a lixeira | O agente não tem como fazer |
 | Alterar algo fora da pasta, em subpastas ou oculto | Recusado |
 | Executar comandos | Só comandos de uma lista permitida, com confirmação |
 
@@ -208,5 +216,5 @@ Regras gerais:
 6. [x] Buscar texto nos arquivos
 7. [x] Manter uma conversa com várias perguntas e controlar o tamanho do contexto
 8. [x] Criar e editar arquivos, com registro em log
-9. [ ] Apagar arquivos, usando a lixeira
+9. [x] Apagar arquivos, usando a lixeira
 10. [ ] Executar comandos permitidos
