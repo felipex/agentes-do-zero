@@ -7,6 +7,7 @@ Protocolo: https://modelcontextprotocol.io/specification/2026-07-28/basic/transp
 """
 import base64
 import json
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from siorg_mcp import responder
@@ -52,11 +53,35 @@ def conferir_cabecalhos(cabecalhos, corpo: str) -> str | None:
     return None
 
 
+def descrever_chamada(corpo: str, resposta: str) -> str:
+    """O que mostrar na tela: quem chamou, o que pediu e o que recebeu."""
+    try:
+        pedido = json.loads(corpo)
+        parametros = pedido.get("params", {})
+        cliente = parametros.get("_meta", {}).get("io.modelcontextprotocol/clientInfo", {}).get("name", "?")
+        partes = [f"cliente={cliente!r}", repr(pedido.get("method"))]
+        if pedido.get("method") == "tools/call":
+            partes += [repr(parametros.get("name")), repr(parametros.get("arguments"))]
+    except (ValueError, RecursionError, TypeError, AttributeError):
+        partes = ["pedido malformado"]
+    resposta = json.loads(resposta)
+    if "error" in resposta:
+        fim = f"erro: {resposta['error']['message']}"
+    elif "content" in resposta["result"]:
+        texto = resposta["result"]["content"][0]["text"]
+        fim = f"{'erro' if resposta['result']['isError'] else 'ok'}: {texto.splitlines()[0]!r}"
+    else:
+        fim = "ok"
+    # repr impede que quebras de linha e outros caracteres de controle do pedido criem linhas falsas na tela.
+    return " ".join(parte[:200] for parte in partes) + f" -> {fim[:200]}"
+
+
 class Entrada(BaseHTTPRequestHandler):
     timeout = 10  # segundos sem receber nada; sem isso, um cliente parado prenderia a conexão para sempre
     server_version, sys_version = "siorg_mcp", ""  # não informa a versão do Python
 
     def do_POST(self) -> None:
+        inicio = time.monotonic()
         # Navegadores enviam Origin. Recusar todos impede que uma página aberta neste computador use o servidor.
         if self.headers.get("Origin") is not None:
             return self.enviar(403, erro(-32600, "Pedidos de páginas web não são aceitos"))
@@ -73,12 +98,19 @@ class Entrada(BaseHTTPRequestHandler):
         resposta = conferir_cabecalhos(self.headers, corpo) or responder(corpo)
         if resposta is None:  # notificação
             return self.enviar(202)
+        self.detalhe = f"{descrever_chamada(corpo, resposta)} ({time.monotonic() - inicio:.1f} s)"
         self.enviar(STATUS.get(json.loads(resposta).get("error", {}).get("code"), 200), resposta)
 
     def do_GET(self) -> None:
         self.enviar(405)
 
     do_DELETE = do_GET
+
+    detalhe = ""
+
+    def log_request(self, code="-", size="-") -> None:
+        """Uma linha na tela por pedido atendido; quem chama é o próprio http.server."""
+        print(f"{time.strftime('%H:%M:%S')} HTTP {int(code)} {self.detalhe or ascii(self.requestline)[:200]}", flush=True)
 
     def enviar(self, status: int, corpo: str = "") -> None:
         dados = corpo.encode()

@@ -21,7 +21,6 @@ UFCA = {"servico": {"codigoErro": 0}, "unidade": {"sigla": "UFCA", "nome": "Univ
 @pytest.fixture
 def porta(monkeypatch):
     monkeypatch.setattr(siorg, "urlopen", lambda *_, **__: io.BytesIO(json.dumps(UFCA).encode()))
-    monkeypatch.setattr(siorg_web.Entrada, "log_message", lambda *_: None)
     with siorg_web.criar_servidor(0) as servidor:  # 0: o sistema escolhe uma porta livre
         threading.Thread(target=servidor.serve_forever, args=(0.01,), daemon=True).start()
         yield servidor.server_address[1]
@@ -58,6 +57,23 @@ def test_lista_e_usa_as_ferramentas(porta):
     status, resposta = enviar(porta, pedido())
     assert status == 200 and resposta["id"] == 7
     assert resposta["result"]["content"][0]["text"] == "UFCA - Universidade Federal do Cariri"
+
+
+def test_mostra_cada_chamada_na_tela(porta, capsys):
+    p = pedido()
+    p["params"]["_meta"]["io.modelcontextprotocol/clientInfo"] = {"name": "agente\n12:00:00 HTTP 200 falso"}
+    enviar(porta, p)
+    enviar(porta, pedido(arguments={"codigo": "abc"}))
+    enviar(porta, pedido("tools/list"))
+    enviar(porta, "não é json")
+    enviar(porta, pedido(), Origin="https://site.exemplo")
+    certa, errada, lista, malformada, recusada = capsys.readouterr().out.splitlines()
+    assert "HTTP 200 cliente='agente\\n12:00:00 HTTP 200 falso' 'tools/call' 'consultar_unidade' {'codigo': '122391'}" in certa
+    assert "-> ok: 'UFCA - Universidade Federal do Cariri' (" in certa
+    assert "-> erro: 'o código precisa ter de 1 a 10 algarismos'" in errada
+    assert "cliente='?' 'tools/list' -> ok" in lista
+    assert "HTTP 400 pedido malformado -> erro:" in malformada
+    assert "HTTP 403 'POST /mcp HTTP/1.1'" in recusada
 
 
 def test_so_atende_este_computador():

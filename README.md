@@ -140,6 +140,8 @@ O mesmo servidor também funciona por HTTP: fica sempre no ar e atende vários c
 python3 servidores_mcp/siorg_web.py     # deixe rodando; Ctrl+C encerra
 ```
 
+Cada chamada recebida aparece nesse terminal: quem chamou, a ferramenta, o código, o resultado e o tempo.
+
 Em outro terminal:
 
 ```bash
